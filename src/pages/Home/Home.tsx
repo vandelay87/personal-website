@@ -12,12 +12,16 @@ import styles from './Home.module.css'
 
 const MAX_KITCHEN_RECIPES = 3
 
+/** Each link section shows only its newest rows; `rows` must be ordered newest first. */
+const MAX_LINK_SECTION_ROWS = 3
+
 interface LinkRow {
   title: string
   description: string
   href: string
 }
 
+// Newest first: LinkSection shows only the first MAX_LINK_SECTION_ROWS.
 const APPS_ROWS: LinkRow[] = [
   {
     title: 'Paper Plane',
@@ -44,9 +48,7 @@ const APPS_ROWS: LinkRow[] = [
   },
 ]
 
-const MAX_HOME_BLOG_POSTS = 3
-
-const BLOG_ROWS: LinkRow[] = posts.slice(0, MAX_HOME_BLOG_POSTS).map((post) => ({
+const BLOG_ROWS: LinkRow[] = posts.map((post) => ({
   title: post.title,
   description: `${formatDate(post.date)} · ${post.readingTime} min read`,
   href: `/blog/${post.slug}`,
@@ -76,7 +78,7 @@ const LinkSection: FC<LinkSectionProps> = ({ headingId, eyebrow, allHref, allLab
       </Link>
     </div>
     <ul className={styles.rowList}>
-      {rows.map((row) => (
+      {rows.slice(0, MAX_LINK_SECTION_ROWS).map((row) => (
         <li key={row.href}>
           <Link to={row.href} icon="↗" nudge="up-right" className={styles.row}>
             <span>
