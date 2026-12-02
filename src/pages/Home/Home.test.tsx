@@ -5,11 +5,35 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { axe } from 'vitest-axe'
 import { APP_LINKS } from '../../constants/appLinks'
+import type { PostMeta } from '../Blog/posts'
 import Home from './Home'
 
 vi.mock('@api/recipes', () => ({
   fetchRecipes: vi.fn(),
 }))
+
+// Four posts, newest first (the order `posts` guarantees), so the Home blog
+// section has more posts than it may show.
+vi.mock('../Blog/posts', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../Blog/posts')>()
+  const post = (slug: string, title: string, date: string): PostMeta => ({
+    slug,
+    title,
+    date,
+    description: `${title} description`,
+    tags: [],
+    readingTime: 5,
+  })
+  return {
+    ...original,
+    posts: [
+      post('fourth-post', 'Fourth post', '2026-11-01'),
+      post('third-post', 'Third post', '2026-10-01'),
+      post('second-post', 'Second post', '2026-09-01'),
+      post('first-post', 'First post', '2026-08-01'),
+    ],
+  }
+})
 
 const mockRecipes: RecipeIndex[] = [
   {
@@ -78,14 +102,34 @@ describe('Home', () => {
     const pokedexHeading = screen.getByRole('heading', { level: 3, name: 'Pokedex' })
     expect(pokedexHeading.closest('a')).toHaveAttribute('href', APP_LINKS.Pokedex)
 
-    const sandboxHeading = screen.getByRole('heading', { level: 3, name: 'Sand box' })
-    expect(sandboxHeading.closest('a')).toHaveAttribute('href', APP_LINKS.Sandbox)
-
     const storybookHeading = screen.getByRole('heading', { level: 3, name: 'Storybook' })
     expect(storybookHeading.closest('a')).toHaveAttribute('href', APP_LINKS.Storybook)
 
+    const paperPlaneHeading = screen.getByRole('heading', { level: 3, name: 'Paper Plane' })
+    expect(paperPlaneHeading.closest('a')).toHaveAttribute('href', APP_LINKS.PaperPlane)
+
     const section = heading.closest('section')!
     expect(within(section).getByRole('link', { name: 'All apps' })).toHaveAttribute('href', '/apps')
+  })
+
+  it('shows only the 3 most recent apps', () => {
+    renderHome()
+    const section = screen
+      .getByRole('heading', { level: 2, name: /apps & experiments/i })
+      .closest('section')!
+    const rowTitles = within(section)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent)
+    expect(rowTitles).toEqual(['Paper Plane', 'Storybook', 'Pokedex'])
+  })
+
+  it('shows only the 3 most recent blog posts', () => {
+    renderHome()
+    const section = screen.getByRole('heading', { level: 2, name: /the blog/i }).closest('section')!
+    const rowTitles = within(section)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent)
+    expect(rowTitles).toEqual(['Fourth post', 'Third post', 'Second post'])
   })
 
   it('renders the blog link section with post rows', () => {
