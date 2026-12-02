@@ -96,16 +96,6 @@ describe('Apps', () => {
     ).toBeInTheDocument()
   })
 
-  it('passes a responsive srcSet through to the Paper Plane card image', () => {
-    renderApps()
-    const card = screen.getByRole('heading', { name: 'Paper Plane' }).closest('article')
-    expect(card).not.toBeNull()
-
-    const image = within(card as HTMLElement).getByRole('img')
-    const srcSet = image.getAttribute('srcSet') ?? image.getAttribute('srcset')
-    expect(srcSet?.split(',').length).toBeGreaterThan(1)
-  })
-
   it('orders the cards most-recent-first: Paper Plane, Storybook, Pokedex, Sand box', () => {
     renderApps()
     const headings = screen.getAllByRole('heading', { level: 2 })
@@ -117,16 +107,12 @@ describe('Apps', () => {
     ])
   })
 
-  it('passes a responsive srcSet through to the Storybook card image, generated via vite-imagetools', () => {
+  it('passes a responsive srcSet through to every card image, generated via vite-imagetools', () => {
     renderApps()
-    const storybookHeading = screen.getByRole('heading', { name: 'Storybook' })
-    const storybookCard = storybookHeading.closest('article')
-    expect(storybookCard).not.toBeNull()
-
-    const image = within(storybookCard as HTMLElement).getByRole('img')
-    const srcSet = image.getAttribute('srcSet') ?? image.getAttribute('srcset')
-    expect(srcSet).toBeTruthy()
-    expect(srcSet?.split(',').length).toBeGreaterThan(1)
+    for (const card of screen.getAllByTestId('card-mock')) {
+      const srcSet = within(card).getByRole('img').getAttribute('srcset')
+      expect(srcSet?.split(',').length).toBeGreaterThan(1)
+    }
   })
 
   it('renders an "In progress" aside with a link to the blog', () => {
