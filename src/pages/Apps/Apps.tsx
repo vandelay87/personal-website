@@ -22,7 +22,7 @@ const APPS: AppCardProps[] = [
     image: {
       src: paperPlaneImgSrc,
       srcSet: paperPlaneImgSrcSet,
-      alt: 'A stick figure on a hill-top about to throw a paper plane, with distance markers below',
+      alt: 'A stick figure on a hill-top about to throw a paper plane over distance markers, beside a panel showing the plane\'s wing shape',
     },
     href: APP_LINKS.PaperPlane,
     tag: 'Canvas · Game',
