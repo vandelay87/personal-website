@@ -2,6 +2,8 @@ import { Grid, Link, Typography } from '@akli-dev/ui'
 import AppCard from '@components/AppCard'
 import type { AppCardProps } from '@components/AppCard'
 import type { FC } from 'react'
+import paperPlaneImgSrc from '../../assets/paper-plane.webp'
+import paperPlaneImgSrcSet from '../../assets/paper-plane.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset'
 import pokedexImgSrc from '../../assets/pokedex.webp'
 import pokedexImgSrcSet from '../../assets/pokedex.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset'
 import imgSrc from '../../assets/sand-box.webp'
@@ -13,6 +15,18 @@ import { pluralize } from '../../utils/pluralize'
 import styles from './Apps.module.css'
 
 const APPS: AppCardProps[] = [
+  {
+    title: 'Paper Plane',
+    description:
+      'Shape a paper plane from one A4 sheet, throw it off a hill and chase the all-time leaderboard.',
+    image: {
+      src: paperPlaneImgSrc,
+      srcSet: paperPlaneImgSrcSet,
+      alt: 'A stick figure on a hill-top about to throw a paper plane, with distance markers below',
+    },
+    href: APP_LINKS.PaperPlane,
+    tag: 'Canvas · Game',
+  },
   {
     title: 'Storybook',
     description:

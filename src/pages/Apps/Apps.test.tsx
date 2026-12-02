@@ -35,12 +35,12 @@ describe('Apps', () => {
     renderApps()
     const list = screen.getByRole('list')
     expect(list).toBeInTheDocument()
-    expect(screen.getAllByTestId('card-mock')).toHaveLength(3)
+    expect(screen.getAllByTestId('card-mock')).toHaveLength(4)
   })
 
   it('renders a pluralized count label for multiple apps', () => {
     renderApps()
-    expect(screen.getByText('3 apps')).toBeInTheDocument()
+    expect(screen.getByText('4 apps')).toBeInTheDocument()
   })
 
   it('renders the correct card description', () => {
@@ -83,10 +83,34 @@ describe('Apps', () => {
     ).toBeInTheDocument()
   })
 
-  it('orders the cards most-recent-first: Storybook, Pokedex, Sand box', () => {
+  it('renders the Paper Plane card with correct title, description, and link', () => {
+    renderApps()
+    expect(screen.getByRole('heading', { level: 2, name: 'Paper Plane' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Shape a paper plane from one A4 sheet, throw it off a hill and chase the all-time leaderboard.'
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'https://plane.akli.dev' })
+    ).toBeInTheDocument()
+  })
+
+  it('passes a responsive srcSet through to the Paper Plane card image', () => {
+    renderApps()
+    const card = screen.getByRole('heading', { name: 'Paper Plane' }).closest('article')
+    expect(card).not.toBeNull()
+
+    const image = within(card as HTMLElement).getByRole('img')
+    const srcSet = image.getAttribute('srcSet') ?? image.getAttribute('srcset')
+    expect(srcSet?.split(',').length).toBeGreaterThan(1)
+  })
+
+  it('orders the cards most-recent-first: Paper Plane, Storybook, Pokedex, Sand box', () => {
     renderApps()
     const headings = screen.getAllByRole('heading', { level: 2 })
     expect(headings.map((heading) => heading.textContent)).toEqual([
+      'Paper Plane',
       'Storybook',
       'Pokedex',
       'Sand box',
