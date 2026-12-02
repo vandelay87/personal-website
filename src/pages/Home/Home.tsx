@@ -20,6 +20,12 @@ interface LinkRow {
 
 const APPS_ROWS: LinkRow[] = [
   {
+    title: 'Paper Plane',
+    description:
+      'Shape a paper plane from one A4 sheet, throw it off a hill and chase the all-time leaderboard.',
+    href: APP_LINKS.PaperPlane,
+  },
+  {
     title: 'Storybook',
     description: 'The interactive design system and component catalog for akli.dev.',
     href: APP_LINKS.Storybook,

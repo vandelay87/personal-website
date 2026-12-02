@@ -84,6 +84,9 @@ describe('Home', () => {
     const storybookHeading = screen.getByRole('heading', { level: 3, name: 'Storybook' })
     expect(storybookHeading.closest('a')).toHaveAttribute('href', APP_LINKS.Storybook)
 
+    const paperPlaneHeading = screen.getByRole('heading', { level: 3, name: 'Paper Plane' })
+    expect(paperPlaneHeading.closest('a')).toHaveAttribute('href', APP_LINKS.PaperPlane)
+
     const section = heading.closest('section')!
     expect(within(section).getByRole('link', { name: 'All apps' })).toHaveAttribute('href', '/apps')
   })
