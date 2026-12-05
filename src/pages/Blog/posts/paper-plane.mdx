@@ -5,7 +5,7 @@ description: Why I built a small design-then-throw browser game with a shared le
 tags: [game, typescript, react, aws, lambda, physics]
 hero:
   stem: paper-plane-fly
-  alt: "The Paper Plane Fly page: a paper-craft thrower on a hill-top holding a plane, with distance markers along the ground below"
+  alt: "The Paper Plane Fly page: a stick-figure thrower on a hill-top, a paper plane mid-flight along a dotted path, and distance markers along the ground"
   caption: "Paper Plane, running at plane.akli.dev"
 ---
 
@@ -25,7 +25,7 @@ A good score-chasing game needs an idea you understand in one sentence. "Throw t
 
 The trouble with a pure throwing game is that it runs out of depth fast. Once you've found the perfect flick, you're done. The twist that keeps Paper Plane interesting is that you design the plane too.
 
-<PostImage stem="paper-plane-hangar" alt="The Hangar page: a top-down wing outline on an A4 sheet with draggable control points, a paper budget readout, and fold controls" caption="The Hangar, where you shape the wing and choose your folds" />
+<PostImage stem="paper-plane-hangar" alt="The Hangar page: a top-down wing outline on an A4 sheet with draggable control points, a paper budget readout, and fold controls" caption="The Hangar, where you shape the wing and choose your folds" maxWidth="500px" />
 
 In the Hangar you drag control points to shape the wing. The other side mirrors it. You choose how many times to fold the nose, how far to bend the elevator, and how much of each wingtip to fold up. Every plane comes from the same single sheet of A4, so a bigger wing means fewer nose folds. That paper budget is what makes it a trade-off rather than a race to the biggest wing.
 
@@ -129,7 +129,7 @@ The tests feed the same physical flick in at 60, 120 and 240 Hz and at mouse rat
 
 There's also a keyboard throw: the arrow keys aim, and holding Space winds up a power meter. It needs the same kind of judgement as the flick, so neither input has an edge.
 
-<PostImage stem="paper-plane-leaderboard" alt="The Leaderboard page listing ranked entries with names, distances and small plane silhouettes, with a replay playing" caption="The leaderboard, with silhouettes and replays of each entry" />
+<PostImage stem="paper-plane-leaderboard" alt="The Leaderboard page listing the top 10 entries by rank, each with a small plane silhouette, a display name, a distance and a Replay link" caption="The leaderboard, with a silhouette and a replay for each entry" maxWidth="600px" />
 
 ## What I want to change
 
