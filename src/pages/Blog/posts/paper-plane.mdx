@@ -35,13 +35,13 @@ I hid the numbers on purpose. You never see the exact angle or power of a throw,
 
 ## How it's built
 
-The game is three pieces across three repos, which matches how the rest of akli.dev is organised.
+The game is three pieces across three repos, which matches how the rest of akli.dev is organised. The game and its physics live in [vandelay87/paper-plane](https://github.com/vandelay87/paper-plane) on GitHub.
 
 <FileTree title="paper-plane" content={"packages/\n  core/        # @akli-dev/paper-plane on npm\n    simulate-flight.ts\n    deterministic-math.ts\n    validate-design.ts\n    golden-flights.json\n  web/         # the game at plane.akli.dev\n    game/\n    pages/"} />
 
-- **`core`** is the physics. It's pure TypeScript with no DOM or Node dependencies, published to npm as `@akli-dev/paper-plane`. It knows how to validate a design and fly it.
+- **`core`** is the physics. It's pure TypeScript with no DOM or Node dependencies, published to npm as [`@akli-dev/paper-plane`](https://www.npmjs.com/package/@akli-dev/paper-plane). It knows how to validate a design and fly it.
 - **`web`** is the game itself: React 19, Vite and my own `@akli-dev/ui` components, deployed to S3 behind CloudFront.
-- **The leaderboard** lives in my infrastructure repo as a CDK stack: DynamoDB, an HTTP API and a few Lambdas, modelled on the one behind my Pokedex.
+- **The leaderboard** lives in my [infrastructure repo](https://github.com/vandelay87/akli-infrastructure) as a CDK stack: DynamoDB, an HTTP API and a few Lambdas, modelled on the one behind my [Pokedex](/blog/building-a-pokedex).
 
 Both the browser and the Lambdas install the same `core` package. That one decision drives most of what follows.
 
@@ -75,7 +75,7 @@ Because the protection comes from re-flying rather than secrecy, I'm happy for t
 
 ### Same flight on every machine
 
-Re-flying only works if the browser and Lambda get exactly the same answer. Not close. Bit for bit. If your phone says 84.31 m and the server says 84.30 m, your genuine personal best gets scored differently from what you saw.
+Re-flying only works if the browser and Lambda get exactly the same answer. Not close. Bit for bit. If your phone says 57.0 m and the server says 56.9 m, your genuine personal best gets scored differently from what you saw.
 
 The first thing that breaks this is `Math.sin`. The ECMAScript spec lets engines approximate `Math.sin`, `Math.cos` and `Math.atan2` however they like, so V8 on a server and JavaScriptCore on an iPhone are allowed to disagree in the last bit. Over a few thousand physics steps, one bit becomes a different landing spot.
 
