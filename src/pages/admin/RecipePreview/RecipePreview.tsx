@@ -20,7 +20,7 @@ import {
 } from '@hooks/useImageProcessingPoll'
 import { useMeasuredHeightVar } from '@hooks/useMeasuredHeightVar'
 import { applyStepReadiness, type Recipe } from '@models/recipe'
-import { useCallback, useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { MAIN_LANDMARK_ID } from '../../../constants/mainLandmark'
@@ -71,9 +71,7 @@ const RecipePreview: FC = () => {
   const { id } = useParams<{ id: string }>()
   const { getAccessToken, logout } = useAuth()
   const navigate = useNavigate()
-  const bannerRef = useRef<HTMLDivElement>(null)
-
-  useMeasuredHeightVar(bannerRef, '--banner-height')
+  const bannerRef = useMeasuredHeightVar<HTMLDivElement>('--banner-height')
 
   const [recipe, setRecipe] = useState<Recipe | undefined>()
   const [loading, setLoading] = useState(true)
@@ -169,8 +167,7 @@ const RecipePreview: FC = () => {
 
   // While loading, the recipe's status isn't known: the banner keeps its
   // place untinted (so the article doesn't jump) with skeleton actions, and
-  // stays the page's status region. Both states render this one banner, so
-  // React keeps the same node and `bannerRef`'s height observer carries over.
+  // stays the page's status region.
   const isDraft = shownRecipe?.status !== 'published'
   let bannerToneClassName = styles.pending
   let bannerStatus: ReactNode = null
