@@ -3,9 +3,6 @@
    page needs room for the two-column ingredients+method grid below;
    no existing token lands on this literal. */
 .article {
-  /* Full width up to the cap even with no intrinsic content (the loading
-     skeleton has none), so both states share one column width. */
-  width: 100%;
   max-width: 920px;
   margin-inline: auto;
   padding: clamp(28px, 5vw, 48px) var(--space-6) clamp(64px, 9vw, 96px);

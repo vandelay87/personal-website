@@ -48,7 +48,6 @@ const ROLE_HINT: Record<AdminRole, string> = {
 const UserManagementError = ({ onRetry }: { onRetry: () => void }) => (
   <div className={styles.page}>
     <StateBox
-      variant="error"
       icon={iconWarning}
       heading="Couldn't load users"
       body="Something went wrong reaching the server. Check your connection and try again."
@@ -58,16 +57,15 @@ const UserManagementError = ({ onRetry }: { onRetry: () => void }) => (
 )
 
 // Shared by the loaded page and its loading skeleton so both keep the same
-// header. While loading, the subtitle slot is the region's status line and
-// the Invite button is disabled (there's no list to invite into yet).
+// header. While loading, the subtitle slot is the region's status line.
 const UserManagementHeader = ({
   subtitle,
   loading = false,
-  onInvite,
+  action,
 }: {
   subtitle: ReactNode
   loading?: boolean
-  onInvite?: () => void
+  action?: ReactNode
 }) => (
   <div className={styles.header}>
     <div>
@@ -82,11 +80,7 @@ const UserManagementHeader = ({
         {subtitle}
       </Typography>
     </div>
-    {(loading || onInvite) && (
-      <Button onClick={onInvite} disabled={loading} iconLeft={iconInvite}>
-        Invite user
-      </Button>
-    )}
+    {action}
   </div>
 )
 
@@ -104,7 +98,16 @@ const SKELETON_ROWS = [
 // speaks for the whole region.
 const UserManagementLoading = () => (
   <div className={styles.page}>
-    <UserManagementHeader subtitle="Loading users…" loading />
+    <UserManagementHeader
+      subtitle="Loading users…"
+      loading
+      // Disabled until there's a list to invite into.
+      action={
+        <Button disabled iconLeft={iconInvite}>
+          Invite user
+        </Button>
+      }
+    />
     <ul className={styles.list} aria-hidden="true">
       {SKELETON_ROWS.map((row, index) => (
         <li key={index} className={styles.row}>
@@ -386,7 +389,13 @@ const UserManagementContent = ({
     <div className={styles.page}>
       <UserManagementHeader
         subtitle={subtitle}
-        onInvite={inviteFormOpen ? undefined : () => setInviteFormOpen(true)}
+        action={
+          !inviteFormOpen && (
+            <Button onClick={() => setInviteFormOpen(true)} iconLeft={iconInvite}>
+              Invite user
+            </Button>
+          )
+        }
       />
 
       {renderBody()}

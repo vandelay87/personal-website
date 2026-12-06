@@ -8,7 +8,8 @@
 
 /* The frame: size (inline aspectRatio/height), border and radius stay
    here; the Skeleton fills it with the shimmer and is clipped to this
-   radius by `overflow: hidden`. */
+   radius by `overflow: hidden`. The surface fill shows during Skeleton's
+   delayed fade-in. */
 .inner {
   overflow: hidden;
   background-color: var(--color-surface);

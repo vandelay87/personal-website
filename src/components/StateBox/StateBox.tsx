@@ -9,10 +9,9 @@ export interface StateBoxAction {
   icon?: ReactNode
 }
 
-// Loading states use a Skeleton of the content instead (see each page's
-// `*Loading` fallback), so `error` is the only variant left.
+// The error state only: loading states use a Skeleton of the content
+// instead (see each page's `*Loading` fallback).
 export interface StateBoxProps {
-  variant: 'error'
   icon: ReactNode
   heading: ReactNode
   body: ReactNode
@@ -20,7 +19,6 @@ export interface StateBoxProps {
 }
 
 const StateBox: FC<StateBoxProps> = ({ icon, heading, body, action }) => {
-
   return (
     <div className={`${stateBox.box} ${stateBox.error}`}>
       <div className={`${stateBox.icon} ${stateBox.iconError}`}>{icon}</div>

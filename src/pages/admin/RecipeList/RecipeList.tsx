@@ -43,7 +43,6 @@ const iconPreviewAction = <IconPreview size={14} />
 
 const RecipeListError = ({ onRetry }: { onRetry: () => void }) => (
   <StateBox
-    variant="error"
     icon={iconWarning}
     heading="Couldn't load recipes"
     body="Something went wrong reaching the server. Check your connection and try again."

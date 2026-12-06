@@ -8,7 +8,6 @@ describe('StateBox', () => {
     it('renders the icon, heading, and body', () => {
       render(
         <StateBox
-          variant="error"
           icon={<span data-testid="error-icon">!</span>}
           heading="Couldn't load recipes"
           body="Something went wrong reaching the server."
@@ -29,7 +28,6 @@ describe('StateBox', () => {
 
       render(
         <StateBox
-          variant="error"
           icon={<span aria-hidden="true">!</span>}
           heading="Couldn't load recipes"
           body="Something went wrong."
@@ -46,7 +44,6 @@ describe('StateBox', () => {
     it('renders no action button when action is omitted', () => {
       render(
         <StateBox
-          variant="error"
           icon={<span aria-hidden="true">!</span>}
           heading="Couldn't load recipes"
           body="Something went wrong."
