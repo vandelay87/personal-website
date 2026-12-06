@@ -71,7 +71,7 @@ const RecipePreview: FC = () => {
   const { id } = useParams<{ id: string }>()
   const { getAccessToken, logout } = useAuth()
   const navigate = useNavigate()
-  const bannerRef = useMeasuredHeightVar<HTMLDivElement>('--banner-height')
+  const bannerRef = useMeasuredHeightVar('--banner-height')
 
   const [recipe, setRecipe] = useState<Recipe | undefined>()
   const [loading, setLoading] = useState(true)

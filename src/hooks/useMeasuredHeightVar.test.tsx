@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react'
-import { createElement, type FC } from 'react'
+import type { FC } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useMeasuredHeightVar } from './useMeasuredHeightVar'
@@ -40,19 +40,24 @@ beforeEach(() => {
 afterEach(() => {
   window.ResizeObserver = originalResizeObserver
   document.documentElement.style.removeProperty('--test-height')
+  document.documentElement.style.removeProperty('--other-height')
   vi.restoreAllMocks()
 })
 
 // Renders the hook the way a caller does: the returned ref goes on a real
 // element, so React's own ref attach / ref-cleanup semantics are exercised.
-const Harness: FC<{ show?: boolean; nodeKey?: string }> = ({ show = true, nodeKey = 'a' }) => {
-  const ref = useMeasuredHeightVar('--test-height')
-  return show ? createElement('div', { key: nodeKey, ref, 'data-testid': nodeKey }) : null
+const Harness: FC<{ show?: boolean; nodeKey?: string; propertyName?: string }> = ({
+  show = true,
+  nodeKey = 'a',
+  propertyName = '--test-height',
+}) => {
+  const ref = useMeasuredHeightVar(propertyName)
+  return show ? <div key={nodeKey} ref={ref} data-testid={nodeKey} /> : null
 }
 
 describe('useMeasuredHeightVar', () => {
   it('sets the CSS custom property on document.documentElement when the observed element resizes', () => {
-    const { getByTestId } = render(createElement(Harness))
+    const { getByTestId } = render(<Harness />)
     const element = getByTestId('a')
 
     const [observer] = ControllableResizeObserver.instances
@@ -65,7 +70,7 @@ describe('useMeasuredHeightVar', () => {
   })
 
   it('skips the write when a later firing rounds to the same height (caching)', () => {
-    const { getByTestId } = render(createElement(Harness))
+    const { getByTestId } = render(<Harness />)
     const element = getByTestId('a')
     const [observer] = ControllableResizeObserver.instances
     const setPropertySpy = vi.spyOn(document.documentElement.style, 'setProperty')
@@ -88,10 +93,10 @@ describe('useMeasuredHeightVar', () => {
   })
 
   it('does nothing until the element exists, then attaches when it appears after mount', () => {
-    const { rerender, getByTestId } = render(createElement(Harness, { show: false }))
+    const { rerender, getByTestId } = render(<Harness show={false} />)
     expect(ControllableResizeObserver.instances).toHaveLength(0)
 
-    rerender(createElement(Harness, { show: true }))
+    rerender(<Harness show />)
     const element = getByTestId('a')
 
     const [observer] = ControllableResizeObserver.instances
@@ -103,10 +108,10 @@ describe('useMeasuredHeightVar', () => {
   })
 
   it('disconnects from the old node and observes the new one when the element is swapped', () => {
-    const { rerender, getByTestId } = render(createElement(Harness, { nodeKey: 'a' }))
+    const { rerender, getByTestId } = render(<Harness nodeKey="a" />)
     const [oldObserver] = ControllableResizeObserver.instances
 
-    rerender(createElement(Harness, { nodeKey: 'b' }))
+    rerender(<Harness nodeKey="b" />)
     const newElement = getByTestId('b')
 
     expect(oldObserver.disconnect).toHaveBeenCalledTimes(1)
@@ -122,11 +127,27 @@ describe('useMeasuredHeightVar', () => {
   })
 
   it('disconnects the observer on unmount', () => {
-    const { unmount } = render(createElement(Harness))
+    const { unmount } = render(<Harness />)
     const [observer] = ControllableResizeObserver.instances
 
     unmount()
 
     expect(observer.disconnect).toHaveBeenCalledTimes(1)
+  })
+
+  it('writes the new property when the property name changes, even if the height has not', () => {
+    const { rerender, getByTestId } = render(<Harness />)
+    const element = getByTestId('a')
+    act(() => {
+      ControllableResizeObserver.instances[0].fire(makeEntry(48, element))
+    })
+
+    rerender(<Harness propertyName="--other-height" />)
+    const newObserver = ControllableResizeObserver.instances[1]
+    act(() => {
+      newObserver.fire(makeEntry(48, element))
+    })
+
+    expect(document.documentElement.style.getPropertyValue('--other-height')).toBe('48px')
   })
 })

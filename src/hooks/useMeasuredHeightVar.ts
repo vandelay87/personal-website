@@ -10,14 +10,16 @@ import { useCallback, useRef, type RefCallback } from 'react'
 // observer follows the element itself: it attaches whenever a node mounts
 // (even one that first appears after the component mounted), and React 19's
 // ref-callback cleanup disconnects it when that node is replaced or unmounts.
-export const useMeasuredHeightVar = <T extends HTMLElement = HTMLElement>(
-  propertyName: string
-): RefCallback<T> => {
+export const useMeasuredHeightVar = (propertyName: string): RefCallback<HTMLElement> => {
   const lastHeightRef = useRef<number | null>(null)
 
   return useCallback(
-    (element: T | null) => {
+    (element: HTMLElement | null) => {
       if (!element) return
+
+      // Each attach starts with an empty cache, so the first measurement is
+      // always written, even under a new property name.
+      lastHeightRef.current = null
 
       // entry.borderBoxSize, not getBoundingClientRect() — borderBoxSize is by
       // definition the content+padding+border box, so it already includes the
