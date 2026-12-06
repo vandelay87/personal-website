@@ -2,7 +2,7 @@ import {
   Button,
   IconPreview,
   Link,
-  Loading,
+  Skeleton,
   ThemeToggle,
   Typography,
   iconEdit,
@@ -12,7 +12,7 @@ import {
 } from '@akli-dev/ui'
 import { isSessionError } from '@api/auth'
 import { fetchRecipeByIdAdmin, publishRecipe } from '@api/recipes'
-import RecipeDetailView from '@components/RecipeDetailView'
+import RecipeDetailView, { RecipeDetailViewSkeleton } from '@components/RecipeDetailView'
 import { useAuth } from '@contexts/AuthContext'
 import {
   useImageProcessingPoll,
@@ -20,7 +20,7 @@ import {
 } from '@hooks/useImageProcessingPoll'
 import { useMeasuredHeightVar } from '@hooks/useMeasuredHeightVar'
 import { applyStepReadiness, type Recipe } from '@models/recipe'
-import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { MAIN_LANDMARK_ID } from '../../../constants/mainLandmark'
@@ -138,17 +138,10 @@ const RecipePreview: FC = () => {
     }
   }, [recipe, getAccessToken])
 
-  if (loading) {
-    return (
-      <main id={MAIN_LANDMARK_ID} tabIndex={-1} className={styles.main}>
-        <div className={styles.stateWrapper}>
-          <Loading />
-        </div>
-      </main>
-    )
-  }
+  // A refetch (route id change) shows the skeleton, not the old recipe.
+  const shownRecipe = loading ? undefined : recipe
 
-  if (notFound || !recipe) {
+  if (!loading && (notFound || !shownRecipe)) {
     return (
       <main id={MAIN_LANDMARK_ID} tabIndex={-1} className={styles.main}>
         <div className={`${stateBox.box} ${styles.notFoundBox}`}>
@@ -174,15 +167,74 @@ const RecipePreview: FC = () => {
     )
   }
 
-  const editHref = `/admin/recipes/${recipe.id}/edit`
-  const isDraft = recipe.status !== 'published'
-  const bannerToneClassName = isDraft ? styles.draft : styles.published
+  // While loading, the recipe's status isn't known: the banner keeps its
+  // place untinted (so the article doesn't jump) with skeleton actions, and
+  // stays the page's status region. Both states render this one banner, so
+  // React keeps the same node and `bannerRef`'s height observer carries over.
+  const isDraft = shownRecipe?.status !== 'published'
+  let bannerToneClassName = styles.pending
+  let bannerStatus: ReactNode = null
+  let bannerMessage = 'Loading recipe…'
+  let bannerActions: ReactNode = (
+    <>
+      <Skeleton width="77px" height="38px" radius="var(--radius)" />
+      <Skeleton width="112px" height="36px" radius="var(--radius)" />
+    </>
+  )
+
+  if (shownRecipe) {
+    bannerToneClassName = isDraft ? styles.draft : styles.published
+    bannerStatus = (
+      <span aria-hidden="true" className={styles.statusIcon}>
+        {isDraft ? <IconPreview size={17} /> : iconStatusPublished}
+      </span>
+    )
+    bannerMessage = isDraft
+      ? 'Preview — this recipe is not yet published.'
+      : 'This recipe is published.'
+    bannerActions = (
+      <>
+        <Link
+          to={`/admin/recipes/${shownRecipe.id}/edit`}
+          icon={iconEdit}
+          iconSide="left"
+          nudge="none"
+          variant="ghost"
+          className={styles.editLink}
+        >
+          Edit
+        </Link>
+        {isDraft ? (
+          <Button
+            onClick={handlePublish}
+            size="sm"
+            loading={publishing}
+            iconLeft={iconPublish}
+            className={styles.publishButton}
+          >
+            Publish
+          </Button>
+        ) : (
+          <Link
+            to={`/recipes/${shownRecipe.slug}`}
+            icon={iconViewPublic}
+            iconSide="right"
+            nudge="up-right"
+            variant="solid"
+            className={styles.viewLink}
+          >
+            View public page
+          </Link>
+        )}
+      </>
+    )
+  }
 
   return (
     <div className={styles.container}>
       <div
         ref={bannerRef}
-        className={[styles.banner, bannerToneClassName].join(' ')}
+        className={`${styles.banner} ${bannerToneClassName}`}
         role="status"
         aria-live="polite"
       >
@@ -198,48 +250,13 @@ const RecipePreview: FC = () => {
               Recipes
             </Link>
             <span aria-hidden="true" className={styles.bannerDivider} />
-            <span aria-hidden="true" className={styles.statusIcon}>
-              {isDraft ? <IconPreview size={17} /> : iconStatusPublished}
-            </span>
+            {bannerStatus}
             <Typography variant="body" className={styles.bannerMessage}>
-              {isDraft
-                ? 'Preview — this recipe is not yet published.'
-                : 'This recipe is published.'}
+              {bannerMessage}
             </Typography>
           </div>
           <div className={styles.bannerActions}>
-            <Link
-              to={editHref}
-              icon={iconEdit}
-              iconSide="left"
-              nudge="none"
-              variant="ghost"
-              className={styles.editLink}
-            >
-              Edit
-            </Link>
-            {isDraft ? (
-              <Button
-                onClick={handlePublish}
-                size="sm"
-                loading={publishing}
-                iconLeft={iconPublish}
-                className={styles.publishButton}
-              >
-                Publish
-              </Button>
-            ) : (
-              <Link
-                to={`/recipes/${recipe.slug}`}
-                icon={iconViewPublic}
-                iconSide="right"
-                nudge="up-right"
-                variant="solid"
-                className={styles.viewLink}
-              >
-                View public page
-              </Link>
-            )}
+            {bannerActions}
             <ThemeToggle />
           </div>
         </div>
@@ -248,9 +265,13 @@ const RecipePreview: FC = () => {
       <main
         id={MAIN_LANDMARK_ID}
         tabIndex={-1}
-        className={[styles.main, styles.mainWithBanner].join(' ')}
+        className={`${styles.main} ${styles.mainWithBanner}`}
       >
-        <RecipeDetailView recipe={recipe} />
+        {shownRecipe ? (
+          <RecipeDetailView recipe={shownRecipe} />
+        ) : (
+          <RecipeDetailViewSkeleton />
+        )}
       </main>
     </div>
   )

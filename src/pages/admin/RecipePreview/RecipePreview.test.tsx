@@ -254,11 +254,14 @@ describe('RecipePreview page', () => {
   })
 
   // Supporting — loading state while the fetch is pending.
-  it('shows a loading indicator while the recipe is being fetched', () => {
+  it('shows a recipe skeleton with one status line while the recipe is being fetched', async () => {
     vi.mocked(fetchRecipeByIdAdmin).mockReturnValue(new Promise(() => {}))
-    renderPreview('rec-draft')
+    const { container } = renderPreview('rec-draft')
 
-    expect(screen.getByRole('status', { name: /loading/i })).toBeInTheDocument()
+    // getByRole throws if a spinner's own status sat alongside this one.
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
+    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   // Supporting — not-found path when the server 404s.

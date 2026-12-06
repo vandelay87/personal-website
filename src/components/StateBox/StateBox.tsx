@@ -1,4 +1,4 @@
-import { Button, Loading, Typography } from '@akli-dev/ui'
+import { Button, Typography } from '@akli-dev/ui'
 import type { FC, ReactNode } from 'react'
 
 import stateBox from '../../styles/stateBox.module.css'
@@ -9,27 +9,16 @@ export interface StateBoxAction {
   icon?: ReactNode
 }
 
-export type StateBoxProps =
-  | { variant: 'loading'; label?: string }
-  | {
-      variant: 'error'
-      icon: ReactNode
-      heading: ReactNode
-      body: ReactNode
-      action?: StateBoxAction
-    }
+// The error state only: loading states use a Skeleton of the content
+// instead (see each page's `*Loading` fallback).
+export interface StateBoxProps {
+  icon: ReactNode
+  heading: ReactNode
+  body: ReactNode
+  action?: StateBoxAction
+}
 
-const StateBox: FC<StateBoxProps> = (props) => {
-  if (props.variant === 'loading') {
-    return (
-      <div className={`${stateBox.box} ${stateBox.loading}`}>
-        <Loading label={props.label} />
-      </div>
-    )
-  }
-
-  const { icon, heading, body, action } = props
-
+const StateBox: FC<StateBoxProps> = ({ icon, heading, body, action }) => {
   return (
     <div className={`${stateBox.box} ${stateBox.error}`}>
       <div className={`${stateBox.icon} ${stateBox.iconError}`}>{icon}</div>

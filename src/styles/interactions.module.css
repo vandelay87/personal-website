@@ -1,7 +1,7 @@
 /* Shared interaction-utility classes — CSS Modules port of the design
    system's `_helpers.css` (`.ds-*`) behaviors: link icon nudge, card
-   lift+zoom, chip/tag/suggest/upload/danger-iconbtn hovers, spinner,
-   shimmer. See docs/prds/paper-redesign.md (line 71) — the `.ds-*` global
+   lift+zoom, chip/tag/suggest/upload/danger-iconbtn hovers, spinner.
+   See docs/prds/paper-redesign.md (line 71) — the `.ds-*` global
    class contract is intentionally NOT shipped; component `.module.css`
    files consume these via `composes: x from '../../styles/interactions.module.css';`
    (relative path from a component two levels down in src/components/<Name>/ —
@@ -226,33 +226,13 @@
   border-width: 2px;
 }
 
-/* ── Shimmer (processing placeholders) ────────────────────────
-   Distinct technique from the existing `shimmer` keyframe shipped in
-   `@akli-dev/ui`'s CSS (translateX sweep of an overlay pseudo-element, used
-   by Image's blur placeholder) — this ports _helpers.css's own
-   background-position sweep on a gradient background, so it gets its own
-   keyframe (`shimmerSweep`) rather than overloading the existing one. */
-.shimmer {
-  background: linear-gradient(
-    100deg,
-    var(--color-surface) 30%,
-    var(--color-hover) 50%,
-    var(--color-surface) 70%
-  );
-  background-size: 200% 100%;
-  /* 1.3s not in the duration token scale; kept literal per _helpers.css spec.
-     `global(...)` required — see the .spinner comment above. */
-  animation: global(shimmerSweep) 1.3s linear infinite;
-}
-
 /* ── Reduced motion ────────────────────────────────────────────
    Disables the transitions/hover-transforms defined in this file (not
    just their timing) that `@akli-dev/ui`'s shipped CSS has no way to know
-   about. `.spinner`/`.shimmer` need no entry here — their
-   `spin`/`shimmerSweep` keyframes are already neutered under reduced
-   motion at the keyframe level in `@akli-dev/ui`'s CSS, so re-disabling
-   `animation` here would just duplicate that same outcome through a
-   second mechanism. */
+   about. `.spinner` needs no entry here — its `spin` keyframe is already
+   neutered under reduced motion at the keyframe level in `@akli-dev/ui`'s
+   CSS, so re-disabling `animation` here would just duplicate that same
+   outcome through a second mechanism. */
 @media (prefers-reduced-motion: reduce) {
   .linkIcon {
     transition: none;

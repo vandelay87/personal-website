@@ -243,10 +243,23 @@
   }
 }
 
+/* ── Loading skeleton ──────────────────────────────────────────────────
+   The skeleton rows reuse the classes above; these two only cover what
+   the left-out pieces would have supplied. `.skeletonRowTop` holds the
+   height of the StatusBadge (27px measured), and `.skeletonTitle` lets the
+   title's `text` Skeleton take a percentage of the row's width. */
+.skeletonRowTop {
+  min-height: 27px;
+}
+
+.skeletonTitle {
+  flex: 1;
+}
+
 /* ── Empty state — shared box shape from stateBox.module.css. stateBox is
    imported directly in RecipeList.tsx and composed in JS rather than via
    `composes:` here, so Rollup can dedupe the shared rules across lazy
-   admin chunks. Loading/error states are handled by the shared StateBox
+   admin chunks. The error state is handled by the shared StateBox
    component (src/components/StateBox) instead — see issue #304. ──────── */
 
 .emptyBox {

@@ -6,41 +6,15 @@
   border-radius: var(--radius-md);
 }
 
+/* The frame: size (inline aspectRatio/height), border and radius stay
+   here; the Skeleton fills it with the shimmer and is clipped to this
+   radius by `overflow: hidden`. The surface fill shows during Skeleton's
+   delayed fade-in. */
 .inner {
-  position: relative;
   overflow: hidden;
   background-color: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
-}
-
-/* ── Shimmer overlay ───────────────────────────────────────
-   Ported from interactions.module.css's `.shimmer` (itself a port of
-   _helpers.css .ds-shimmer — a sweeping gradient highlight), replacing
-   the previous plain opacity pulse to match the design's actual
-   "shimmer placeholder" treatment. */
-.overlay {
-  composes: shimmer from '../../styles/interactions.module.css';
-  position: absolute;
-  inset: 0;
-}
-
-/* ── Reduced-motion fallbacks ────────────────────────────── */
-/* The composed `.shimmer` already relies on the global `shimmerSweep`
-   keyframe being neutered under reduced motion (see
-   src/styles/interactions.module.css), but these two paths are kept for
-   defense-in-depth / explicitness, matching this component's pre-existing
-   dual (class + media-query) strategy. */
-.root.reducedMotion .overlay {
-  animation: none;
-  background-position: 0 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overlay {
-    animation: none;
-    background-position: 0 0;
-  }
 }
 
 /* ── Caption ─────────────────────────────────────────────── */
