@@ -22,12 +22,13 @@ const ProcessingPlaceholder: FC<ProcessingPlaceholderProps> = ({
     .filter(Boolean)
     .join(' ')
 
-  // The frame clips the Skeleton to its own radius, so the Skeleton itself
-  // stays square-cornered. Skeleton handles reduced motion on its own.
+  // The frame keeps the size (border included, as before) and clips the
+  // Skeleton filling it to its own radius, so the Skeleton stays
+  // square-cornered. Skeleton handles reduced motion on its own.
   return (
     <figure className={rootClassName}>
-      <div className={styles.inner}>
-        <Skeleton aspectRatio={aspectRatio} height={height} radius="0" />
+      <div className={styles.inner} style={{ aspectRatio, height }}>
+        <Skeleton height="100%" radius="0" />
       </div>
       <figcaption className={small ? 'sr-only' : styles.caption}>{caption}</figcaption>
     </figure>

@@ -5,14 +5,14 @@ import interactions from '../../../styles/interactions.module.css'
 import text from '../../../styles/text.module.css'
 import styles from './RecipeEditor.module.css'
 
-const SkeletonField: FC<{ label: string; height?: string; hint?: boolean }> = ({
-  label,
+const SkeletonField: FC<{ labelWidth: string; height?: string; hint?: boolean }> = ({
+  labelWidth,
   height = '45px',
   hint = false,
 }) => (
   <div className={styles.field}>
     <span className={styles.fieldLabel}>
-      <Skeleton shape="text" width={label} />
+      <Skeleton shape="text" width={labelWidth} />
     </span>
     <Skeleton height={height} radius="var(--radius-md)" />
     {hint && (
@@ -55,9 +55,9 @@ const RecipeEditorSkeleton: FC = () => (
     <div className={styles.editorGrid} aria-hidden="true">
       <div className={styles.formColumn}>
         <div className={styles.basics}>
-          <SkeletonField label="32px" />
-          <SkeletonField label="64px" hint />
-          <SkeletonField label="36px" height="84px" />
+          <SkeletonField labelWidth="32px" />
+          <SkeletonField labelWidth="64px" hint />
+          <SkeletonField labelWidth="36px" height="84px" />
         </div>
 
         {/* fieldset/legend like the real sections: the divider runs
@@ -74,9 +74,9 @@ const RecipeEditorSkeleton: FC = () => (
             <Skeleton shape="text" width="60px" />
           </legend>
           <div className={styles.metadataRow}>
-            <SkeletonField label="56px" />
-            <SkeletonField label="64px" />
-            <SkeletonField label="52px" />
+            <SkeletonField labelWidth="56px" />
+            <SkeletonField labelWidth="64px" />
+            <SkeletonField labelWidth="52px" />
           </div>
         </fieldset>
       </div>

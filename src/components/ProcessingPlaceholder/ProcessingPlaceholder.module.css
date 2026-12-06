@@ -6,8 +6,8 @@
   border-radius: var(--radius-md);
 }
 
-/* The frame: border and radius stay here; the Skeleton inside supplies
-   the size (aspectRatio/height) and the shimmer, and is clipped to this
+/* The frame: size (inline aspectRatio/height), border and radius stay
+   here; the Skeleton fills it with the shimmer and is clipped to this
    radius by `overflow: hidden`. */
 .inner {
   overflow: hidden;

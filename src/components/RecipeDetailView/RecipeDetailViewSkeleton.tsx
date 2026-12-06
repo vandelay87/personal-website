@@ -84,7 +84,6 @@ const RecipeDetailViewSkeleton: FC = () => (
           <ol className={stepStyles.list}>
             {STEP_LINES.map((lines, index) => (
               <li key={index} className={stepStyles.item}>
-                <Skeleton shape="circle" width="34px" />
                 <div className={stepStyles.content}>
                   <Typography variant="body" className={stepStyles.text}>
                     {lines.map((width, lineIndex) => (
