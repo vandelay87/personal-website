@@ -12,7 +12,6 @@ class ControllableResizeObserver {
   static instances: ControllableResizeObserver[] = []
   callback: ResizeObserverCallback
   observe = vi.fn()
-  unobserve = vi.fn()
   disconnect = vi.fn()
 
   constructor(callback: ResizeObserverCallback) {
