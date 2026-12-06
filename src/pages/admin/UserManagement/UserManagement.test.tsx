@@ -118,11 +118,14 @@ describe('Admin UserManagement page', () => {
   })
 
   describe('loading and error states (AC9)', () => {
-    it('shows a loading indicator while fetching users', async () => {
+    it('shows the page header and a skeleton list with one status line while fetching users', async () => {
       vi.mocked(fetchUsers).mockReturnValue(new Promise(() => {}))
-      await renderUserManagement()
+      const { container } = await renderUserManagement()
 
-      expect(screen.getByRole('status', { name: /loading/i })).toBeInTheDocument()
+      // getByRole throws if a spinner's own status sat alongside this one.
+      expect(screen.getByRole('status')).toHaveTextContent('Loading users…')
+      expect(screen.getByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
+      expect(await axe(container)).toHaveNoViolations()
     })
 
     it('shows an error state with a retry button when fetchUsers rejects', async () => {

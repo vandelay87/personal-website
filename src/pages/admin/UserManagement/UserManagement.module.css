@@ -399,6 +399,6 @@
   }
 }
 
-/* Loading/error states are handled by the shared StateBox component
-   (src/components/StateBox) — see issue #304. No page-local CSS is
-   needed here anymore. */
+/* The error state is handled by the shared StateBox component
+   (src/components/StateBox) — see issue #304. The loading skeleton reuses
+   the row classes above and needs no CSS of its own. */

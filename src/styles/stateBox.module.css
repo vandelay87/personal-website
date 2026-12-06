@@ -15,7 +15,7 @@
    Split across two layers, both registered in order in `src/index.css`
    (`@layer component-defaults, composed-overrides;`):
 
-   - `.box`/`.loading`/`.error`/`.icon`/`.iconError` live in
+   - `.box`/`.error`/`.icon`/`.iconError` live in
      `@layer component-defaults` (same mechanism as Typography.module.css /
      Link.module.css, issue #263) so a consumer's `composes:`-plus-local-
      declaration override deterministically wins for whichever properties
@@ -48,14 +48,6 @@
     align-items: center;
     text-align: center;
     border-radius: var(--radius-xl);
-  }
-
-  /* RecipeList's and UserManagement's loading state — byte-identical
-     border/padding/gap in both source files before this extraction. */
-  .loading {
-    border: var(--border-width) solid var(--color-border);
-    padding: clamp(56px, 9vw, 92px) 24px;
-    gap: 18px;
   }
 
   /* RecipeList's and UserManagement's error state — byte-identical

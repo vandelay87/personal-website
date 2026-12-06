@@ -4,14 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 import StateBox from './StateBox'
 
 describe('StateBox', () => {
-  describe('loading variant', () => {
-    it('renders a status spinner with the given label', () => {
-      render(<StateBox variant="loading" label="Loading recipes…" />)
-
-      expect(screen.getByRole('status', { name: 'Loading recipes…' })).toBeInTheDocument()
-    })
-  })
-
   describe('error variant', () => {
     it('renders the icon, heading, and body', () => {
       render(

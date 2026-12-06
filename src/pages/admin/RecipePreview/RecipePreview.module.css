@@ -59,6 +59,13 @@
   border-block-end-color: color-mix(in srgb, var(--color-success) 30%, var(--color-border));
 }
 
+/* While the recipe loads its status isn't known, so the banner holds its
+   place untinted. */
+.pending {
+  background: var(--color-bg);
+  border-block-end-color: var(--color-border);
+}
+
 .bannerInner {
   display: flex;
   flex-wrap: wrap;
@@ -173,6 +180,10 @@
    page reads as the public Recipe page with an admin-only banner overlaid,
    not an admin-shell page, so it gets the public shell's own sizing. */
 .main {
+  /* A flex item with auto margins shrinks to its content; the loading
+     skeleton has no intrinsic width, so pin it to the column like the
+     loaded article. */
+  width: 100%;
   min-height: 100vh;
   background-color: var(--color-bg);
   color: var(--color-text);
@@ -181,33 +192,27 @@
   margin-inline: auto;
 }
 
-/* Applied only to the loaded-recipe state's `.main`, where the sticky
+/* Applied to the loaded-recipe and loading states' `.main`, where the sticky
    status banner precedes it in normal flow. SC 2.4.11: reserves room
    above the landmark equal to the banner's live-measured rendered height
    (`--banner-height`, kept in sync by a ResizeObserver on the banner
    element — same live-measurement pattern as Header's --header-height),
    so the banner — pinned via `position: sticky` — never fully covers
-   focus/scroll landing here or on a near-top descendant. The
-   loading/not-found states render no banner above them at all (Admin
-   Recipe Preview.dc.html gates the banner behind the same `isRecipe`
-   check as the loaded article), so plain `.main` alone is correct there —
-   there is nothing sticky left to obscure. */
+   focus/scroll landing here or on a near-top descendant. The not-found
+   state renders no banner above it at all (Admin Recipe Preview.dc.html
+   gates the banner behind the same `isRecipe` check as the loaded
+   article), so plain `.main` alone is correct there — there is nothing
+   sticky left to obscure. */
 .mainWithBanner {
   scroll-margin-block-start: var(--banner-height);
-}
-
-.stateWrapper {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-12);
 }
 
 /* ── Not-found state ──────────────────────────────────────────────────
    Matches Admin Recipe Preview.dc.html's not-found block (lines 121-133):
    icon box + h1 + body + ghost back-link, centered. Design literal has no
    border on its own outer wrapper, but this uses the shared
-   stateBox.module.css `.box` shape (same "adapt the established pattern,
-   don't invent a new one" precedent as `.stateWrapper` above), sized/
+   stateBox.module.css `.box` shape ("adapt the established pattern,
+   don't invent a new one"), sized/
    centered per the design's own max-width:520px column. stateBox is
    imported directly in RecipePreview.tsx and composed in JS rather than
    via `composes:` here, so Rollup can dedupe the shared rules across lazy

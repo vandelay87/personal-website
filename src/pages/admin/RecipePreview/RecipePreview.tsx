@@ -2,7 +2,7 @@ import {
   Button,
   IconPreview,
   Link,
-  Loading,
+  Skeleton,
   ThemeToggle,
   Typography,
   iconEdit,
@@ -12,7 +12,7 @@ import {
 } from '@akli-dev/ui'
 import { isSessionError } from '@api/auth'
 import { fetchRecipeByIdAdmin, publishRecipe } from '@api/recipes'
-import RecipeDetailView from '@components/RecipeDetailView'
+import RecipeDetailView, { RecipeDetailViewSkeleton } from '@components/RecipeDetailView'
 import { useAuth } from '@contexts/AuthContext'
 import {
   useImageProcessingPoll,
@@ -138,13 +138,50 @@ const RecipePreview: FC = () => {
     }
   }, [recipe, getAccessToken])
 
+  // The banner keeps its place (neutral, since the status isn't known yet)
+  // so the article doesn't jump when it arrives, and stays the page's
+  // status region. Same element position as the loaded banner, so React
+  // keeps the one node and `bannerRef`'s height observer carries over.
   if (loading) {
     return (
-      <main id={MAIN_LANDMARK_ID} tabIndex={-1} className={styles.main}>
-        <div className={styles.stateWrapper}>
-          <Loading />
+      <div className={styles.container}>
+        <div
+          ref={bannerRef}
+          className={`${styles.banner} ${styles.pending}`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className={styles.bannerInner}>
+            <div className={styles.bannerLeft}>
+              <Link
+                to="/admin/recipes"
+                icon="←"
+                iconSide="left"
+                nudge="left"
+                className={styles.backLink}
+              >
+                Recipes
+              </Link>
+              <span aria-hidden="true" className={styles.bannerDivider} />
+              <Typography variant="body" className={styles.bannerMessage}>
+                Loading recipe…
+              </Typography>
+            </div>
+            <div className={styles.bannerActions}>
+              <Skeleton width="77px" height="38px" radius="9px" />
+              <Skeleton width="112px" height="36px" radius="9px" />
+              <ThemeToggle />
+            </div>
+          </div>
         </div>
-      </main>
+        <main
+          id={MAIN_LANDMARK_ID}
+          tabIndex={-1}
+          className={[styles.main, styles.mainWithBanner].join(' ')}
+        >
+          <RecipeDetailViewSkeleton />
+        </main>
+      </div>
     )
   }
 

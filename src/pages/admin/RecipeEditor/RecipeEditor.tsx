@@ -3,7 +3,6 @@ import {
   IconAlertCircle,
   IconPreview,
   Link,
-  Loading,
   Typography,
   iconLock,
 } from '@akli-dev/ui'
@@ -50,10 +49,10 @@ import {
 } from 'react-router-dom'
 
 import interactions from '../../../styles/interactions.module.css'
-import stateBox from '../../../styles/stateBox.module.css'
 import text from '../../../styles/text.module.css'
 import { pluralize } from '../../../utils/pluralize'
 import styles from './RecipeEditor.module.css'
+import RecipeEditorSkeleton from './RecipeEditorSkeleton'
 
 type EditorMode = Recipe['status']
 
@@ -634,13 +633,7 @@ const RecipeEditor: FC = () => {
   // Block form render while createDraft is in-flight — prevents the user
   // typing into a form whose autosave cannot yet PATCH (no id).
   if (loading || (isNewPath && !form.id && !sessionExpired)) {
-    return (
-      <div className={styles.container}>
-        <div className={`${stateBox.box} ${styles.loadingBox}`}>
-          <Loading label="Loading recipe…" />
-        </div>
-      </div>
-    )
+    return <RecipeEditorSkeleton />
   }
 
   const loginHref = `/admin/login?redirect=${encodeURIComponent(location.pathname)}`

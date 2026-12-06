@@ -309,6 +309,18 @@ describe('RecipeEditor page', () => {
   })
 
   describe('mount — /admin/recipes/new', () => {
+    it('shows an editor skeleton with one status line while the draft is being created', async () => {
+      vi.mocked(createDraft).mockReturnValue(new Promise(() => {}))
+      const { container } = renderEditor('/admin/recipes/new')
+
+      // getByRole throws if a spinner's own status sat alongside this one.
+      expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
+      expect(screen.getByRole('link', { name: /back to recipes/i })).toBeInTheDocument()
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+      await waitFor(() => expect(createDraft).toHaveBeenCalled())
+      expect(await axe(container)).toHaveNoViolations()
+    })
+
     it('calls createDraft on mount', async () => {
       renderEditor('/admin/recipes/new')
 
@@ -377,6 +389,16 @@ describe('RecipeEditor page', () => {
   })
 
   describe('mount — /admin/recipes/:id/edit', () => {
+    it('shows an editor skeleton with one status line while the recipe is being fetched', async () => {
+      vi.mocked(fetchMyRecipes).mockReturnValue(new Promise(() => {}))
+      renderEditor('/admin/recipes/rec-001/edit')
+
+      expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
+      expect(screen.getByRole('link', { name: /back to recipes/i })).toBeInTheDocument()
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+      await waitFor(() => expect(fetchMyRecipes).toHaveBeenCalled())
+    })
+
     it('fetches the recipe and renders title/intro from the response', async () => {
       renderEditor('/admin/recipes/rec-001/edit')
 

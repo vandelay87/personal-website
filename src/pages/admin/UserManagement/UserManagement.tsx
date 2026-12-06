@@ -2,6 +2,7 @@ import {
   Button,
   IconAlertCircle,
   Input,
+  Skeleton,
   Typography,
   iconDelete,
   iconInvite,
@@ -17,7 +18,7 @@ import StatusBadge from '@components/StatusBadge'
 import { useAuth } from '@contexts/AuthContext'
 import { useToast } from '@contexts/ToastContext'
 import type { AdminRole, AdminUser } from '@models/auth'
-import { Suspense, use, useId, useState, type FormEvent } from 'react'
+import { Suspense, use, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useSuspenseResource } from '../../../hooks/useSuspenseResource'
@@ -56,9 +57,75 @@ const UserManagementError = ({ onRetry }: { onRetry: () => void }) => (
   </div>
 )
 
+// Shared by the loaded page and its loading skeleton so both keep the same
+// header. While loading, the subtitle slot is the region's status line and
+// the Invite button is disabled (there's no list to invite into yet).
+const UserManagementHeader = ({
+  subtitle,
+  loading = false,
+  onInvite,
+}: {
+  subtitle: ReactNode
+  loading?: boolean
+  onInvite?: () => void
+}) => (
+  <div className={styles.header}>
+    <div>
+      <Typography variant="heading1" className={styles.heading}>
+        Users
+      </Typography>
+      <Typography
+        variant="body"
+        className={styles.subtitle}
+        role={loading ? 'status' : undefined}
+      >
+        {subtitle}
+      </Typography>
+    </div>
+    {(loading || onInvite) && (
+      <Button onClick={onInvite} disabled={loading} iconLeft={iconInvite}>
+        Invite user
+      </Button>
+    )}
+  </div>
+)
+
+// Varied widths so the rows don't read as a barcode. `role` matches the
+// Admin / Contributor pill widths; rows with `remove` hold the Remove
+// button's slot, as every row but the viewer's own does.
+const SKELETON_ROWS = [
+  { email: '170px', role: '54px', remove: false },
+  { email: '220px', role: '94px', remove: true },
+  { email: '140px', role: '94px', remove: true },
+]
+
+// Same classes as the loaded rows, with Skeleton blocks in place of the
+// content. The list is hidden from assistive tech; the header's status line
+// speaks for the whole region.
 const UserManagementLoading = () => (
   <div className={styles.page}>
-    <StateBox variant="loading" label="Loading users…" />
+    <UserManagementHeader subtitle="Loading users…" loading />
+    <ul className={styles.list} aria-hidden="true">
+      {SKELETON_ROWS.map((row, index) => (
+        <li key={index} className={styles.row}>
+          <div className={styles.rowMain}>
+            <Skeleton shape="circle" width="36px" />
+            <span className={styles.rowEmail}>
+              <Skeleton shape="text" width={row.email} />
+            </span>
+          </div>
+          <div className={styles.rowMeta}>
+            <Skeleton width={row.role} height="24px" radius="var(--radius-full)" />
+            <span className={styles.statusCell}>
+              <Skeleton shape="text" width="72px" />
+            </span>
+            <div className={styles.rowActionSlot}>
+              {row.remove && <Skeleton height="31px" radius="var(--radius)" />}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
   </div>
 )
 
@@ -317,21 +384,10 @@ const UserManagementContent = ({
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <div>
-          <Typography variant="heading1" className={styles.heading}>
-            Users
-          </Typography>
-          <Typography variant="body" className={styles.subtitle}>
-            {subtitle}
-          </Typography>
-        </div>
-        {!inviteFormOpen && (
-          <Button onClick={() => setInviteFormOpen(true)} iconLeft={iconInvite}>
-            Invite user
-          </Button>
-        )}
-      </div>
+      <UserManagementHeader
+        subtitle={subtitle}
+        onInvite={inviteFormOpen ? undefined : () => setInviteFormOpen(true)}
+      />
 
       {renderBody()}
     </div>

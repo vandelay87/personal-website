@@ -209,11 +209,15 @@ describe('Admin RecipeList page', () => {
     expect(screen.getByRole('link', { name: /create/i })).toBeInTheDocument()
   })
 
-  it('shows loading indicator while fetching', async () => {
+  it('shows the page header and a skeleton list with one status line while fetching', async () => {
     vi.mocked(fetchAllRecipes).mockReturnValue(new Promise(() => {}))
-    await renderRecipeList()
+    const { container } = await renderRecipeList()
 
-    expect(screen.getByRole('status', { name: /loading/i })).toBeInTheDocument()
+    // getByRole throws if a spinner's own status sat alongside this one.
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipes…')
+    expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /new recipe/i })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   it('shows error state with retry button when fetch fails', async () => {

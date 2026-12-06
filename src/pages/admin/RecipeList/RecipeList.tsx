@@ -2,6 +2,7 @@ import {
   IconPlus,
   IconPreview,
   Link,
+  Skeleton,
   Typography,
   iconDelete,
   iconDocument,
@@ -25,7 +26,7 @@ import StatusBadge from '@components/StatusBadge'
 import { useAuth } from '@contexts/AuthContext'
 import { useToast } from '@contexts/ToastContext'
 import type { Recipe } from '@models/recipe'
-import { Suspense, use, useEffect, useMemo, useState } from 'react'
+import { Suspense, use, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useSuspenseResource } from '../../../hooks/useSuspenseResource'
@@ -48,6 +49,35 @@ const RecipeListError = ({ onRetry }: { onRetry: () => void }) => (
     body="Something went wrong reaching the server. Check your connection and try again."
     action={{ label: 'Retry', onClick: onRetry, icon: iconRetry }}
   />
+)
+
+// Shared by the loaded page and its loading skeleton so both keep the same
+// header. While loading, the subtitle slot is the region's status line.
+const RecipeListHeader = ({
+  subtitle,
+  loading = false,
+}: {
+  subtitle: ReactNode
+  loading?: boolean
+}) => (
+  <div className={styles.header}>
+    <div>
+      <Typography variant="heading1" className={styles.heading}>
+        Recipes
+      </Typography>
+      <Typography
+        variant="body"
+        className={styles.subtitle}
+        role={loading ? 'status' : undefined}
+      >
+        {subtitle}
+      </Typography>
+    </div>
+    <Link to="/admin/recipes/new" variant="solid" className={styles.newButton}>
+      <IconPlus size={15} />
+      New recipe
+    </Link>
+  </div>
 )
 
 const RecipeListContent = ({
@@ -208,20 +238,7 @@ const RecipeListContent = ({
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <div>
-          <Typography variant="heading1" className={styles.heading}>
-            Recipes
-          </Typography>
-          <Typography variant="body" className={styles.subtitle}>
-            {pluralize(sortedRecipes.length, 'recipe')}
-          </Typography>
-        </div>
-        <Link to="/admin/recipes/new" variant="solid" className={styles.newButton}>
-          <IconPlus size={15} />
-          New recipe
-        </Link>
-      </div>
+      <RecipeListHeader subtitle={pluralize(sortedRecipes.length, 'recipe')} />
 
       {renderBody()}
 
@@ -239,9 +256,56 @@ const RecipeListContent = ({
   )
 }
 
+// Varied widths so the rows don't read as a barcode. `tags` are chip widths.
+const SKELETON_ROWS = [
+  { title: '60%', tags: ['58px', '72px'], updated: '92px' },
+  { title: '45%', tags: ['66px'], updated: '78px' },
+  { title: '70%', tags: ['52px', '80px', '62px'], updated: '100px' },
+  { title: '52%', tags: ['74px', '56px'], updated: '86px' },
+]
+// Measured from the real Edit / Preview (links) and Publish / Delete
+// (buttons), so the skeleton rows wrap at the same widths the real ones do.
+const SKELETON_ACTIONS = [
+  { width: '67px', height: '34px' },
+  { width: '91px', height: '34px' },
+  { width: '96px', height: '31px' },
+  { width: '83px', height: '31px' },
+]
+
+// Same classes as the loaded rows, with Skeleton blocks in place of the
+// content. The list is hidden from assistive tech; the header's status line
+// speaks for the whole region.
 const RecipeListLoading = () => (
   <div className={styles.page}>
-    <StateBox variant="loading" label="Loading recipes…" />
+    <RecipeListHeader subtitle="Loading recipes…" loading />
+    <ul className={styles.list} aria-hidden="true">
+      {SKELETON_ROWS.map((row, index) => (
+        <li key={index} className={styles.row}>
+          <div className={styles.rowMain}>
+            <div className={`${styles.rowTop} ${styles.skeletonRowTop}`}>
+              <Typography variant="heading2" className={`${styles.rowTitle} ${styles.skeletonTitle}`}>
+                <Skeleton shape="text" width={row.title} />
+              </Typography>
+            </div>
+            <ul className={styles.rowMeta}>
+              {row.tags.map((width) => (
+                <li key={width}>
+                  <Skeleton width={width} height="25px" radius="var(--radius-sm)" />
+                </li>
+              ))}
+              <li className={styles.updatedLabel}>
+                <Skeleton shape="text" width={row.updated} />
+              </li>
+            </ul>
+          </div>
+          <div className={styles.rowActions}>
+            {SKELETON_ACTIONS.map((action, actionIndex) => (
+              <Skeleton key={actionIndex} {...action} radius="var(--radius)" />
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
   </div>
 )
 
