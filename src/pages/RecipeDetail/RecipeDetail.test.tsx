@@ -126,6 +126,17 @@ describe('RecipeDetail page', () => {
     })
   })
 
+  it('shows the recipe skeleton with one status line, and no spinner, while fetching', async () => {
+    vi.mocked(fetchRecipe).mockReturnValue(new Promise(() => {}))
+
+    const { container } = renderRecipeDetail(undefined)
+
+    // getByRole throws if a spinner's own status is also present.
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
+    expect(screen.getByRole('link', { name: /all recipes/i })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('shows 404 for non-existent slug', async () => {
     vi.mocked(fetchRecipe).mockRejectedValue(new Error('404 Not Found'))
 

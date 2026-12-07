@@ -44,12 +44,6 @@
   margin-block-end: var(--space-5);
 }
 
-.loadingWrapper {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-12) 0;
-}
-
 .empty {
   text-align: center;
   padding: var(--space-12) 0;

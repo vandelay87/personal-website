@@ -19,4 +19,17 @@ describe('RecipeDetailViewSkeleton', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('shows the page\'s status line in the meta position when given one', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <RecipeDetailViewSkeleton status="Loading recipe…" />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+    expect(screen.queryByRole('separator')).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
 })
