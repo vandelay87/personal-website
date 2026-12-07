@@ -1,6 +1,6 @@
 import { Grid, Image, Link, Typography } from '@akli-dev/ui'
 import { fetchRecipes } from '@api/recipes'
-import RecipeCard from '@components/RecipeCard'
+import RecipeCard, { RecipeCardSkeleton } from '@components/RecipeCard'
 import type { RecipeIndex } from '@models/recipe'
 import { useEffect, useState, type FC, type ReactNode } from 'react'
 import cvFileUrl from '../../assets/Akli-Aissat-CV.pdf'
@@ -99,7 +99,12 @@ const LinkSection: FC<LinkSectionProps> = ({ headingId, eyebrow, allHref, allLab
 const Divider = (): ReactNode => <hr className={styles.divider} aria-hidden="true" />
 
 const Home: FC = () => {
-  const [recipes, setRecipes] = useState<RecipeIndex[]>([])
+  // `undefined` while loading. The kitchen section renders while loading,
+  // with card skeletons, so it doesn't pop in and push the blog down; on
+  // empty or error it collapses. This is a homepage teaser, not the
+  // Recipes page itself, so a failure shows nothing rather than an error.
+  const [recipes, setRecipes] = useState<RecipeIndex[] | undefined>()
+  const loading = recipes === undefined
 
   useEffect(() => {
     let cancelled = false
@@ -108,8 +113,7 @@ const Home: FC = () => {
         if (!cancelled) setRecipes(data.slice(0, MAX_KITCHEN_RECIPES))
       })
       .catch(() => {
-        // Loading/empty/error all render the same way here: no kitchen
-        // section. This is a homepage teaser, not the Recipes page itself.
+        if (!cancelled) setRecipes([])
       })
     return () => {
       cancelled = true
@@ -162,7 +166,7 @@ const Home: FC = () => {
         rows={APPS_ROWS}
       />
 
-      {recipes.length > 0 && (
+      {(loading || recipes.length > 0) && (
         <>
           <Divider />
 
@@ -183,11 +187,20 @@ const Home: FC = () => {
                 A small, growing collection of recipes I keep coming back to —
                 written down so they&apos;re easy to make again.
               </Typography>
+              {loading && (
+                <p role="status" className={styles.kitchenStatus}>
+                  Loading recipes…
+                </p>
+              )}
             </div>
             <Grid minWidth="sm" className={styles.recipeGridSpacing}>
-              {recipes.map((recipe) => (
-                <RecipeCard key={recipe.id} recipe={recipe} eager hideTags />
-              ))}
+              {loading
+                ? Array.from({ length: MAX_KITCHEN_RECIPES }, (_, index) => (
+                    <RecipeCardSkeleton key={index} index={index} hideTags />
+                  ))
+                : recipes.map((recipe) => (
+                    <RecipeCard key={recipe.id} recipe={recipe} eager hideTags />
+                  ))}
             </Grid>
             <div className={styles.browseAll}>
               <Link

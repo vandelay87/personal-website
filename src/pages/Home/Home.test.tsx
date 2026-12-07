@@ -155,18 +155,49 @@ describe('Home', () => {
     )
   })
 
-  it('does not render the kitchen section when there are no recipes', async () => {
-    vi.mocked(fetchRecipes).mockResolvedValue([])
-    renderHome()
-    await waitFor(() => expect(fetchRecipes).toHaveBeenCalled())
-    expect(screen.queryByText(/lately i.ve been cooking/i)).not.toBeInTheDocument()
+  it('shows the kitchen section with card skeletons and one status line, and no spinner, while loading', async () => {
+    vi.mocked(fetchRecipes).mockReturnValue(new Promise(() => {}))
+    const { container } = renderHome()
+
+    const section = screen
+      .getByRole('heading', { name: /lately i.ve been cooking/i })
+      .closest('section')!
+    // getByRole throws if a spinner's own status is also present.
+    expect(within(section).getByRole('status')).toHaveTextContent('Loading recipes…')
+    expect(within(section).getByRole('link', { name: /browse all recipes/i })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('does not render the kitchen section when the API fails', async () => {
+  it('swaps the skeleton for the recipes once they load', async () => {
+    renderHome()
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipes…')
+
+    await waitFor(() => {
+      expect(screen.getByText('Classic Margherita Pizza')).toBeInTheDocument()
+    })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('removes the kitchen section when there are no recipes', async () => {
+    vi.mocked(fetchRecipes).mockResolvedValue([])
+    renderHome()
+    expect(screen.getByText(/lately i.ve been cooking/i)).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(screen.queryByText(/lately i.ve been cooking/i)).not.toBeInTheDocument()
+    })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('removes the kitchen section when the API fails', async () => {
     vi.mocked(fetchRecipes).mockRejectedValue(new Error('500'))
     renderHome()
-    await waitFor(() => expect(fetchRecipes).toHaveBeenCalled())
-    expect(screen.queryByText(/lately i.ve been cooking/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/lately i.ve been cooking/i)).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(screen.queryByText(/lately i.ve been cooking/i)).not.toBeInTheDocument()
+    })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('renders content with no detectable axe violations', async () => {

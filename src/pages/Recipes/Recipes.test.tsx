@@ -100,13 +100,21 @@ describe('Recipes page', () => {
     expect(screen.getByText('Italian Pasta Carbonara')).toBeInTheDocument()
   })
 
-  it('shows loading indicator while fetching', async () => {
+  it('shows the hero and a skeleton with one status line, and no spinner, while fetching', async () => {
     vi.mocked(fetchRecipes).mockReturnValue(new Promise(() => {}))
     vi.mocked(fetchTags).mockReturnValue(new Promise(() => {}))
 
-    await renderRecipes()
+    const { container } = await renderRecipes()
 
-    expect(screen.getByRole('status', { name: /loading/i })).toBeInTheDocument()
+    // getByRole throws if a spinner's own status is also present.
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipes…')
+    expect(
+      screen.getByRole('heading', { level: 1, name: /the meals i cook on repeat/i })
+    ).toBeInTheDocument()
+    // The search box and tag filter are placeholders, not controls yet.
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   it('filters by tag via URL search param (?tag=Italian)', async () => {

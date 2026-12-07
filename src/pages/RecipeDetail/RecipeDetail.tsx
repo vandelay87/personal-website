@@ -1,6 +1,6 @@
-import { Button, Loading } from '@akli-dev/ui'
+import { Button } from '@akli-dev/ui'
 import { fetchRecipe } from '@api/recipes'
-import RecipeDetailView from '@components/RecipeDetailView'
+import RecipeDetailView, { RecipeDetailViewSkeleton } from '@components/RecipeDetailView'
 import { RecipeDataContext } from '@contexts/RecipeDataContext'
 import type { Recipe } from '@models/recipe'
 import NotFound from '@pages/NotFound'
@@ -72,13 +72,7 @@ const RecipeDetailContent: FC<RecipeDetailContentProps> = ({ slug, ssrRecipe }) 
 
   if (notFound) return <NotFound />
 
-  if (loading) {
-    return (
-      <div className={styles.loading}>
-        <Loading />
-      </div>
-    )
-  }
+  if (loading) return <RecipeDetailViewSkeleton status="Loading recipe…" />
 
   if (error) {
     return (

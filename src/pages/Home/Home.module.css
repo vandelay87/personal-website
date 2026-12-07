@@ -281,6 +281,7 @@ a.row {
 }
 
 .kitchenIntro {
+  position: relative;
   max-width: var(--max-w-prose-narrow);
   margin-inline: auto;
   text-align: center;
@@ -302,6 +303,21 @@ a.row {
 .kitchenText {
   font-size: var(--font-size-md);
   line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+/* The loading status line sits in the gap below the intro, out of flow,
+   so the section is the same height loading and loaded: nothing shifts
+   when the cards arrive. */
+.kitchenStatus {
+  composes: metaText from '../../styles/text.module.css';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--space-3));
+  margin: 0;
+  /* Mono and tracking from metaText; 12.5px muted to match the recipe
+     meta line (RecipeDetailView's .meta), as the design has no token. */
+  font-size: 12.5px;
   color: var(--color-text-muted);
 }
 

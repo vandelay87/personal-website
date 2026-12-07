@@ -1,9 +1,9 @@
-import { Button, Grid, Loading, Typography } from '@akli-dev/ui'
+import { Button, Grid, Typography } from '@akli-dev/ui'
 import { fetchRecipes, fetchTags } from '@api/recipes'
 import ErrorBoundary from '@components/ErrorBoundary'
-import RecipeCard from '@components/RecipeCard'
-import RecipeSearch from '@components/RecipeSearch'
-import RecipeTagFilter from '@components/RecipeTagFilter'
+import RecipeCard, { RecipeCardSkeleton } from '@components/RecipeCard'
+import RecipeSearch, { RecipeSearchSkeleton } from '@components/RecipeSearch'
+import RecipeTagFilter, { RecipeTagFilterSkeleton } from '@components/RecipeTagFilter'
 import Tag from '@components/Tag'
 import type { RecipeIndex, Tag as TagModel } from '@models/recipe'
 import { Suspense, use, useState, useMemo, type FC, type ReactNode } from 'react'
@@ -36,13 +36,37 @@ const RecipesHero: FC<{ intro?: ReactNode }> = ({ intro }) => (
   </section>
 )
 
-const RecipesLoading: FC = () => (
+const RECIPES_INTRO = (
   <>
-    <RecipesHero />
-    <div className={styles.loadingWrapper}>
-      <Loading />
-    </div>
+    A small, growing collection of recipes I cook on repeat — written
+    down so they&apos;re easy to make again. I make some of these way
+    more often than I&apos;d like to admit.
   </>
+)
+
+const SKELETON_CARD_COUNT = 6
+
+// The loaded page's layout and classes, with Skeletons in place of the
+// search box, tag filter (tags arrive in the same request as the recipes)
+// and cards. The count row is the region's status line, in the same node
+// the loaded count uses.
+const RecipesLoading: FC = () => (
+  <div className={styles.page}>
+    <RecipesHero intro={RECIPES_INTRO} />
+
+    <div className={styles.countRow}>
+      <span role="status">Loading recipes…</span>
+    </div>
+
+    <RecipeSearchSkeleton />
+    <RecipeTagFilterSkeleton />
+
+    <Grid columns={3}>
+      {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
+        <RecipeCardSkeleton key={index} index={index} hideTags />
+      ))}
+    </Grid>
+  </div>
 )
 
 const RecipesError: FC<{ onRetry: () => void }> = ({ onRetry }) => (
@@ -100,15 +124,7 @@ const RecipesContent: FC<{ resource: Promise<RecipesData> }> = ({ resource }) =>
 
   return (
     <div className={styles.page}>
-      <RecipesHero
-        intro={
-          <>
-            A small, growing collection of recipes I cook on repeat — written
-            down so they&apos;re easy to make again. I make some of these way
-            more often than I&apos;d like to admit.
-          </>
-        }
-      />
+      <RecipesHero intro={RECIPES_INTRO} />
 
       <div className={styles.countRow}>
         <span role="status" aria-live="polite">
