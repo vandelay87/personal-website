@@ -22,7 +22,12 @@ const StatusBadge: FC<StatusBadgeProps> = ({
   className: extraClassName,
   style,
 }) => {
-  const className = [styles.badge, styles[tone], shape === 'pill' && styles.pill, extraClassName]
+  const className = [
+    styles.badge,
+    styles[tone],
+    shape === 'pill' && styles.pill,
+    extraClassName,
+  ]
     .filter(Boolean)
     .join(' ')
 

@@ -15,6 +15,7 @@ Today, the slug is server-assigned at draft creation (`createDraft` returns `{id
 Combined with the current image URL shape — `https://images.akli.dev/recipes/<uuid>/cover-medium.webp` — this means recipe images carry an opaque 36-character identifier in the URL, even though the public recipe page already uses a slug (`/recipes/spaghetti-bolognese`).
 
 The sibling backend PRD changes the API contract so:
+
 - Draft creation accepts an optional slug (or returns a `draft-<8chars>` placeholder).
 - PATCH accepts slug; server returns `409` if it's taken or if the recipe already has uploaded images.
 - The upload-URL endpoint stops returning `key` — image keys are now derived from `(recipe.slug, imageType[, stepId])` on the frontend.
@@ -102,11 +103,11 @@ When validation error from server:
 
 ### Lock states
 
-| Recipe state | Slug input behaviour |
-|---|---|
-| New draft, no images | Editable; auto-fills from title until manually edited |
-| Draft with uploaded image (cover or any step) | Read-only; lock icon + hint shown |
-| Recipe being patched, server returns `slug_taken` | Editable; inline error |
+| Recipe state                                       | Slug input behaviour                                                                           |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| New draft, no images                               | Editable; auto-fills from title until manually edited                                          |
+| Draft with uploaded image (cover or any step)      | Read-only; lock icon + hint shown                                                              |
+| Recipe being patched, server returns `slug_taken`  | Editable; inline error                                                                         |
 | Recipe being patched, server returns `slug_locked` | Should never happen (frontend lock prevents the PATCH) — surface as a generic error if it does |
 
 ### Validation (client-side, mirrors server)
@@ -138,22 +139,23 @@ Call sites change:
 + recipeImageUrl(recipe.slug, `step-${step.stepId}`, 'thumb')
 ```
 
-The `imageType` parameter uses a template literal type — `'cover' | \`step-${string}\`` — so a typo like `'cover2'` or `'step_1'` fails at compile time. The `string` template parameter accepts the UUID shape (`step-9d904a59-e83f-43b8-9f40-fbdb3008974c`) at runtime; we trust callers to pass a valid stepId since UUID-shape validation belongs to the runtime layer (server-side or `crypto.randomUUID()` output).
+The `imageType` parameter uses a template literal type — `'cover' | \`step-${string}\``— so a typo like`'cover2'`or`'step_1'`fails at compile time. The`string` template parameter accepts the UUID shape (`step-9d904a59-e83f-43b8-9f40-fbdb3008974c`) at runtime; we trust callers to pass a valid stepId since UUID-shape validation belongs to the runtime layer (server-side or `crypto.randomUUID()` output).
 
 ### Recipe data model
 
-| Field | Before | After |
-|---|---|---|
-| `coverImage.key` | `string` | **dropped** — derive from `(recipe.slug, 'cover')` |
-| `coverImage.alt` | `string` | unchanged |
-| `coverImage.processedAt` | `number?` | unchanged (composed server-side) |
-| `step.stepId` | (did not exist) | `string` (UUID) — **new, required** |
-| `step.order` | `number` | unchanged — sort metadata only; does NOT participate in image keys |
-| `step.image.key` | `string` | **dropped** — derive from `(recipe.slug, \`step-${step.stepId}\`)` |
-| `step.image.alt` | `string` | unchanged |
-| `step.image.processedAt` | `number?` | unchanged |
+| Field                    | Before          | After                                                              |
+| ------------------------ | --------------- | ------------------------------------------------------------------ |
+| `coverImage.key`         | `string`        | **dropped** — derive from `(recipe.slug, 'cover')`                 |
+| `coverImage.alt`         | `string`        | unchanged                                                          |
+| `coverImage.processedAt` | `number?`       | unchanged (composed server-side)                                   |
+| `step.stepId`            | (did not exist) | `string` (UUID) — **new, required**                                |
+| `step.order`             | `number`        | unchanged — sort metadata only; does NOT participate in image keys |
+| `step.image.key`         | `string`        | **dropped** — derive from `(recipe.slug, \`step-${step.stepId}\`)` |
+| `step.image.alt`         | `string`        | unchanged                                                          |
+| `step.image.processedAt` | `number?`       | unchanged                                                          |
 
 `src/types/recipe.ts` interfaces:
+
 - `RecipeImage` loses the `key` field.
 - `Step` loses the `image.key` field and **gains a required `stepId: string` field**.
 
@@ -235,7 +237,7 @@ The editor currently lets users reorder steps via drag-and-drop / arrow buttons.
 The hook (`src/hooks/useImageProcessingPoll.ts`) reads `coverImage.key` and `step.image.key` to identify in-flight images. Once those fields are dropped from the data model, the hook **must** change:
 
 - `collectImages` and `unreadyKeysOf` switch from "extract `image.key`" to "compute the expected key from `(recipe.slug, imageType[, step.stepId])`".
-- The hook's emitted `ImageReadyUpdate` shape changes from `{ key, processedAt }` to `{ imageType: 'cover' | \`step-${string}\`, processedAt }`. The editor's `IMAGE_STATUS_UPDATE` reducer action then matches by `imageType` (which embeds the stepId for step images), not by raw key.
+- The hook's emitted `ImageReadyUpdate` shape changes from `{ key, processedAt }` to `{ imageType: 'cover' | \`step-${string}\`, processedAt }`. The editor's `IMAGE_STATUS_UPDATE`reducer action then matches by`imageType` (which embeds the stepId for step images), not by raw key.
 - The reducer's match-by-imageType MUST use the stepId from the recipe, not the step's order — order changes on reorder; stepId doesn't.
 - All hook tests update accordingly.
 
@@ -245,9 +247,9 @@ The frontend computes `slugLocked` from the editor state:
 
 ```ts
 const slugLocked =
-  form.coverImageProcessedAt !== undefined
-  || form.steps.some((s) => s.image?.processedAt !== undefined)
-  || isAnyImageUploading  // pessimistic — lock as soon as user clicks "Choose file"
+  form.coverImageProcessedAt !== undefined ||
+  form.steps.some((s) => s.image?.processedAt !== undefined) ||
+  isAnyImageUploading // pessimistic — lock as soon as user clicks "Choose file"
 ```
 
 `isAnyImageUploading` is **new local component state** in `RecipeEditor` — it does not exist today. The current `ImageUpload` component manages upload-in-flight state internally (`ImageUpload.tsx` line ~50) and exposes only an `onUpload(key)` callback. This PRD changes the contract:
@@ -265,12 +267,12 @@ This catches the race window between "user clicks upload" and "server's `imageSt
 export const sluggify = (input: string): string =>
   input
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')   // strip combining diacritic marks (U+0300–U+036F)
+    .replace(/[̀-ͯ]/g, '') // strip combining diacritic marks (U+0300–U+036F)
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')       // non-alphanumeric → '-'
-    .replace(/-+/g, '-')               // collapse runs of '-'
-    .replace(/^-+|-+$/g, '')           // trim leading/trailing '-'
-    .slice(0, 100)                     // length cap
+    .replace(/[^a-z0-9]+/g, '-') // non-alphanumeric → '-'
+    .replace(/-+/g, '-') // collapse runs of '-'
+    .replace(/^-+|-+$/g, '') // trim leading/trailing '-'
+    .slice(0, 100) // length cap
 ```
 
 The diacritic regex uses an **explicit Unicode escape (`̀-ͯ`)** rather than embedded literal combining marks. Embedded combining marks render as invisible characters in the source file and are fragile under copy/paste, prettier reformatting, or editor encoding mismatches. Implementers must use the escaped form.
@@ -401,4 +403,3 @@ Per `CLAUDE.md` and Phase 1 precedent:
 - [ ] Tests are written before implementation (TDD) for new components/helpers.
 - [ ] `/simplify` is run on the PR diff before opening (per `CLAUDE.md`).
 - [ ] Lockstep deploy with sibling backend PRD.
-

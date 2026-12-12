@@ -13,7 +13,12 @@ describe('fetchUsers', () => {
         ok: true,
         json: () =>
           Promise.resolve([
-            { email: 'admin@example.com', userId: 'u1', role: 'admin', status: 'active' },
+            {
+              email: 'admin@example.com',
+              userId: 'u1',
+              role: 'admin',
+              status: 'active',
+            },
           ]),
       })
     )
@@ -21,7 +26,12 @@ describe('fetchUsers', () => {
     const result = await fetchUsers('token-123')
 
     expect(result).toEqual([
-      { email: 'admin@example.com', userId: 'u1', role: 'admin', status: 'active' },
+      {
+        email: 'admin@example.com',
+        userId: 'u1',
+        role: 'admin',
+        status: 'active',
+      },
     ])
   })
 
@@ -81,9 +91,9 @@ describe('inviteUser', () => {
       })
     )
 
-    await expect(inviteUser('token-123', 'dup@example.com', 'contributor')).rejects.toBeInstanceOf(
-      UserExistsError
-    )
+    await expect(
+      inviteUser('token-123', 'dup@example.com', 'contributor')
+    ).rejects.toBeInstanceOf(UserExistsError)
   })
 })
 

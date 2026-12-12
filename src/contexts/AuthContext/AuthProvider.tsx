@@ -1,6 +1,13 @@
 import * as authApi from '@api/auth'
 import type { AuthResult, AuthTokens, User } from '@models/auth'
-import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FC,
+  type ReactNode,
+} from 'react'
 import { AuthContext } from './context'
 
 const decodeJwtPayload = (token: string): Record<string, unknown> | null => {
@@ -61,23 +68,26 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
   const isAdmin = user?.groups.includes('admin') ?? false
 
-  const login = useCallback(async (email: string, password: string): Promise<AuthResult> => {
-    const result = await authApi.login(email, password)
+  const login = useCallback(
+    async (email: string, password: string): Promise<AuthResult> => {
+      const result = await authApi.login(email, password)
 
-    if (isTokenResult(result)) {
-      localStorage.setItem('accessToken', result.accessToken)
-      localStorage.setItem('idToken', result.idToken)
-      localStorage.setItem('refreshToken', result.refreshToken)
+      if (isTokenResult(result)) {
+        localStorage.setItem('accessToken', result.accessToken)
+        localStorage.setItem('idToken', result.idToken)
+        localStorage.setItem('refreshToken', result.refreshToken)
 
-      const decoded = decodeIdToken(result.idToken)
-      if (decoded) {
-        setUser(decoded)
-        setIsAuthenticated(true)
+        const decoded = decodeIdToken(result.idToken)
+        if (decoded) {
+          setUser(decoded)
+          setIsAuthenticated(true)
+        }
       }
-    }
 
-    return result
-  }, [])
+      return result
+    },
+    []
+  )
 
   const logout = useCallback((): void => {
     authApi.logout()
@@ -112,7 +122,15 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
   }, [])
 
   const value = useMemo(
-    () => ({ user, isAuthenticated, isAdmin, loading, login, logout, getAccessToken }),
+    () => ({
+      user,
+      isAuthenticated,
+      isAdmin,
+      loading,
+      login,
+      logout,
+      getAccessToken,
+    }),
     [user, isAuthenticated, isAdmin, loading, login, logout, getAccessToken]
   )
 

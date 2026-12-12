@@ -31,7 +31,11 @@ describe('StateBox', () => {
           icon={<span aria-hidden="true">!</span>}
           heading="Couldn't load recipes"
           body="Something went wrong."
-          action={{ label: 'Retry', onClick, icon: <span aria-hidden="true">↻</span> }}
+          action={{
+            label: 'Retry',
+            onClick,
+            icon: <span aria-hidden="true">↻</span>,
+          }}
         />
       )
 

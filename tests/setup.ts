@@ -10,7 +10,11 @@ expect.extend(matchers)
 // Shim `jest` global so @testing-library's `waitFor` detects vitest's fake
 // timers (it checks `typeof jest !== 'undefined'` plus `setTimeout.clock`).
 // Without this, `waitFor` silently hangs under `vi.useFakeTimers()`.
-;(globalThis as unknown as { jest: { advanceTimersByTime: (ms: number) => void } }).jest = {
+;(
+  globalThis as unknown as {
+    jest: { advanceTimersByTime: (ms: number) => void }
+  }
+).jest = {
   advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms),
 }
 
@@ -21,7 +25,10 @@ export class MockResizeObserver {
 
   constructor(callback: ResizeObserverCallback) {
     this.observe = vi.fn((element: Element) => {
-      callback([{ target: element } as ResizeObserverEntry], {} as ResizeObserver)
+      callback(
+        [{ target: element } as ResizeObserverEntry],
+        {} as ResizeObserver
+      )
     })
   }
 }
@@ -39,7 +46,10 @@ if (typeof HTMLDialogElement !== 'undefined') {
     this.open = true
   }
 
-  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement, returnValue?: string) {
+  HTMLDialogElement.prototype.close = function (
+    this: HTMLDialogElement,
+    returnValue?: string
+  ) {
     if (returnValue !== undefined) {
       this.returnValue = returnValue
     }

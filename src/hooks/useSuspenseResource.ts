@@ -13,7 +13,9 @@ export interface SuspenseResource<T> {
 // to surface impure work in useMemo. Dev-only network noise, not a
 // production issue — see the `use` API reference's caveats on this exact
 // trade-off.
-export const useSuspenseResource = <T>(fetcher: () => Promise<T>): SuspenseResource<T> => {
+export const useSuspenseResource = <T>(
+  fetcher: () => Promise<T>
+): SuspenseResource<T> => {
   const [retryKey, setRetryKey] = useState(0)
   // Only retryKey should force a refetch — fetcher's identity changing
   // shouldn't retrigger it.

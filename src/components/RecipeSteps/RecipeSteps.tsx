@@ -9,7 +9,6 @@ export interface RecipeStepsProps {
   slug: string
 }
 
-
 const RecipeSteps: FC<RecipeStepsProps> = ({ steps, slug }) => (
   <ol className={styles.list}>
     {steps.map((step, idx) => (
@@ -26,15 +25,19 @@ const RecipeSteps: FC<RecipeStepsProps> = ({ steps, slug }) => (
                 {line}
               </Typography>
             ))}
-          {step.image && (step.image.processedAt ? (
-            <Image
-              src={recipeImageUrl(slug, stepImageType(step.stepId), 'medium')}
-              alt={step.image.alt}
-              className={styles.image}
-            />
-          ) : (
-            <ProcessingPlaceholder aspectRatio="4/3" className={styles.image} />
-          ))}
+          {step.image &&
+            (step.image.processedAt ? (
+              <Image
+                src={recipeImageUrl(slug, stepImageType(step.stepId), 'medium')}
+                alt={step.image.alt}
+                className={styles.image}
+              />
+            ) : (
+              <ProcessingPlaceholder
+                aspectRatio="4/3"
+                className={styles.image}
+              />
+            ))}
         </div>
       </li>
     ))}

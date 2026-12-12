@@ -65,7 +65,11 @@ const ICON_CLASS: Partial<Record<AutosaveStatusValue, string>> = {
   error: styles.iconError,
 }
 
-const AutosaveStatus: FC<AutosaveStatusProps> = ({ status, lastSavedAt, onRetry }) => {
+const AutosaveStatus: FC<AutosaveStatusProps> = ({
+  status,
+  lastSavedAt,
+  onRetry,
+}) => {
   const [now, setNow] = useState<number>(() => Date.now())
 
   useEffect(() => {
@@ -98,7 +102,9 @@ const AutosaveStatus: FC<AutosaveStatusProps> = ({ status, lastSavedAt, onRetry 
             {statusIcon}
           </span>
         )}
-        {status !== 'idle' && <span className={styles.text}>{transitionText}</span>}
+        {status !== 'idle' && (
+          <span className={styles.text}>{transitionText}</span>
+        )}
       </span>
       {status === 'saved' && lastSavedAt !== null && (
         <span aria-hidden="true" className={styles.relativeTime}>
@@ -109,7 +115,9 @@ const AutosaveStatus: FC<AutosaveStatusProps> = ({ status, lastSavedAt, onRetry 
         <button
           type="button"
           className={`${interactions.focusRing} ${styles.retryButton}`}
-          onClick={() => { onRetry() }}
+          onClick={() => {
+            onRetry()
+          }}
         >
           Retry
         </button>

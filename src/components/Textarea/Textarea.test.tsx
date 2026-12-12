@@ -39,7 +39,9 @@ describe('Textarea', () => {
   })
 
   it('produces the expected accessible name via ariaLabel', () => {
-    render(<Textarea value="" ariaLabel="Additional notes" onChange={vi.fn()} />)
+    render(
+      <Textarea value="" ariaLabel="Additional notes" onChange={vi.fn()} />
+    )
 
     expect(screen.getByLabelText('Additional notes')).toBeInTheDocument()
   })

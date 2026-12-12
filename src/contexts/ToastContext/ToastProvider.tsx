@@ -33,14 +33,17 @@ export const ToastProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   }, [])
 
-  const showToast = useCallback((message: string, tone: ToastTone = 'info') => {
-    const id = crypto.randomUUID()
-    setToasts((current) => [...current, { id, message, tone }])
-    timers.current.set(
-      id,
-      setTimeout(() => dismissToast(id), AUTO_DISMISS_MS)
-    )
-  }, [dismissToast])
+  const showToast = useCallback(
+    (message: string, tone: ToastTone = 'info') => {
+      const id = crypto.randomUUID()
+      setToasts((current) => [...current, { id, message, tone }])
+      timers.current.set(
+        id,
+        setTimeout(() => dismissToast(id), AUTO_DISMISS_MS)
+      )
+    },
+    [dismissToast]
+  )
 
   useEffect(() => {
     const timerMap = timers.current
@@ -62,7 +65,11 @@ export const ToastProvider: FC<{ children: ReactNode }> = ({ children }) => {
       >
         <List className={styles.list}>
           {toasts.map((toast) => (
-            <Toast key={toast.id} tone={toast.tone} onDismiss={() => dismissToast(toast.id)}>
+            <Toast
+              key={toast.id}
+              tone={toast.tone}
+              onDismiss={() => dismissToast(toast.id)}
+            >
               {toast.message}
             </Toast>
           ))}

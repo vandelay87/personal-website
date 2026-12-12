@@ -32,7 +32,11 @@ const mockRecipe: Recipe = {
     { item: 'minced beef', quantity: '500', unit: 'g' },
   ],
   steps: [
-    { stepId: '11111111-1111-4111-8111-111111111111', order: 1, text: 'Boil the pasta.' },
+    {
+      stepId: '11111111-1111-4111-8111-111111111111',
+      order: 1,
+      text: 'Boil the pasta.',
+    },
     {
       stepId: '22222222-2222-4222-8222-222222222222',
       order: 2,
@@ -143,7 +147,9 @@ describe('fetchRecipe', () => {
 
     await fetchRecipe('spaghetti-bolognese')
 
-    expect(fetch).toHaveBeenCalledWith('https://api.akli.dev/recipes/spaghetti-bolognese')
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.akli.dev/recipes/spaghetti-bolognese'
+    )
   })
 
   it('throws on HTTP 404', async () => {
@@ -165,7 +171,9 @@ describe('fetchRecipe', () => {
       vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
     )
 
-    await expect(fetchRecipe('spaghetti-bolognese')).rejects.toThrow('Failed to fetch')
+    await expect(fetchRecipe('spaghetti-bolognese')).rejects.toThrow(
+      'Failed to fetch'
+    )
   })
 })
 
@@ -344,7 +352,9 @@ describe('authenticated recipe endpoints', () => {
       )
 
       const mod = await import('./recipes')
-      await expect(mod.fetchRecipeByIdAdmin('bad-token', 'r1')).rejects.toThrow('401')
+      await expect(mod.fetchRecipeByIdAdmin('bad-token', 'r1')).rejects.toThrow(
+        '401'
+      )
     })
 
     it('throws with 404 when recipe is missing', async () => {
@@ -358,7 +368,9 @@ describe('authenticated recipe endpoints', () => {
       )
 
       const mod = await import('./recipes')
-      await expect(mod.fetchRecipeByIdAdmin('token-123', 'missing')).rejects.toThrow('404')
+      await expect(
+        mod.fetchRecipeByIdAdmin('token-123', 'missing')
+      ).rejects.toThrow('404')
     })
   })
 
@@ -394,7 +406,10 @@ describe('authenticated recipe endpoints', () => {
       const published: Recipe = { ...mockRecipe, status: 'published' }
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(published) })
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: () => Promise.resolve(published),
+        })
       )
 
       const result = await publishRecipe('token-123', 'r1')
@@ -430,7 +445,9 @@ describe('authenticated recipe endpoints', () => {
       const draft: Recipe = { ...mockRecipe, status: 'draft' }
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(draft) })
+        vi
+          .fn()
+          .mockResolvedValue({ ok: true, json: () => Promise.resolve(draft) })
       )
 
       const result = await unpublishRecipe('token-123', 'r1')
@@ -465,7 +482,10 @@ describe('authenticated recipe endpoints', () => {
     it('DELETE with token', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(undefined) })
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: () => Promise.resolve(undefined),
+        })
       )
 
       await deleteRecipe('token-123', 'r1')
@@ -488,7 +508,8 @@ describe('authenticated recipe endpoints', () => {
         'fetch',
         vi.fn().mockResolvedValue({
           ok: true,
-          json: () => Promise.resolve({ uploadUrl: 'https://s3.example.com/upload' }),
+          json: () =>
+            Promise.resolve({ uploadUrl: 'https://s3.example.com/upload' }),
         })
       )
 
@@ -515,7 +536,8 @@ describe('authenticated recipe endpoints', () => {
         'fetch',
         vi.fn().mockResolvedValue({
           ok: true,
-          json: () => Promise.resolve({ uploadUrl: 'https://s3.example.com/upload' }),
+          json: () =>
+            Promise.resolve({ uploadUrl: 'https://s3.example.com/upload' }),
         })
       )
 

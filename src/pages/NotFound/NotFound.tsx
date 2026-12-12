@@ -7,8 +7,12 @@ export default function NotFound() {
       <Typography variant="heading1" className={styles.heading}>
         404 - Page Not Found
       </Typography>
-      <Typography variant="bodyLarge" className={styles.subtext}>Oops! The page you are looking for does not exist.</Typography>
-      <a href="/" className={styles.homeLink}>Go back home</a>
+      <Typography variant="bodyLarge" className={styles.subtext}>
+        Oops! The page you are looking for does not exist.
+      </Typography>
+      <a href="/" className={styles.homeLink}>
+        Go back home
+      </a>
     </section>
   )
 }

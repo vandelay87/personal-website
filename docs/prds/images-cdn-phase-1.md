@@ -3,6 +3,7 @@
 > **Sibling PRD:** [`akli-infrastructure/docs/prds/images-cdn-phase-1.md`](../../../akli-infrastructure/docs/prds/images-cdn-phase-1.md) — covers standing up the `images.akli.dev` subdomain, the new CloudFront distribution, OAC for the recipe-images bucket, and the resizer key-shape change. **Must deploy before this PRD ships.**
 >
 > **Epic context:** PRD 2 of 4 in the unified images CDN epic.
+>
 > 1. `akli-infrastructure` phase 1 (sibling above) — subdomain + recipe-images origin.
 > 2. **THIS PRD** — `personal-website` phase 1: switch the frontend over to the new URL pattern and key shape.
 > 3. `akli-infrastructure` phase 2 (future) — add the blog/site bucket as a second origin under the same subdomain.
@@ -18,12 +19,12 @@ The recipe upload→process→serve pipeline is broken at the last hop today. Ev
 
 The sibling PRD changes the production-side contract:
 
-| | Before | After |
-|---|---|---|
-| Domain | `akli.dev/images/...` | `images.akli.dev/...` |
-| `coverImage.key` (in API responses + DynamoDB) | `processed/recipes/<id>/cover` | `recipes/<id>/cover` |
-| `step.image.key` | `processed/recipes/<id>/step-N` | `recipes/<id>/step-N` |
-| Constructed URL | `https://akli.dev/images/processed/recipes/<id>/cover-medium.webp` | `https://images.akli.dev/recipes/<id>/cover-medium.webp` |
+|                                                | Before                                                             | After                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
+| Domain                                         | `akli.dev/images/...`                                              | `images.akli.dev/...`                                    |
+| `coverImage.key` (in API responses + DynamoDB) | `processed/recipes/<id>/cover`                                     | `recipes/<id>/cover`                                     |
+| `step.image.key`                               | `processed/recipes/<id>/step-N`                                    | `recipes/<id>/step-N`                                    |
+| Constructed URL                                | `https://akli.dev/images/processed/recipes/<id>/cover-medium.webp` | `https://images.akli.dev/recipes/<id>/cover-medium.webp` |
 
 The frontend is the only consumer of this contract. There is **no backwards-compat shim** on either side — the two PRDs deploy in lockstep.
 
@@ -38,12 +39,12 @@ The frontend is the only consumer of this contract. There is **no backwards-comp
 ## Non-Goals
 
 - **Migrating blog images** to the new subdomain — phase 2 sibling PRD; blog continues to load from `akli.dev/images/blog/*` unchanged.
-- **Updating the dev S3 upload proxy** (introduced on the `issue-174-manual-qa` branch as `feat(dev): proxy s3 uploads through vite to bypass cors locally`) — the proxy is for *uploads* (PUT to S3 directly via presigned URL), not *reads* (GET via CDN). The cutover doesn't affect uploads at all; the dev proxy stays unchanged whenever it merges to main.
+- **Updating the dev S3 upload proxy** (introduced on the `issue-174-manual-qa` branch as `feat(dev): proxy s3 uploads through vite to bypass cors locally`) — the proxy is for _uploads_ (PUT to S3 directly via presigned URL), not _reads_ (GET via CDN). The cutover doesn't affect uploads at all; the dev proxy stays unchanged whenever it merges to main.
 - **Backwards compatibility** for the old URL pattern. The two PRDs deploy together. There is no period where both URLs work.
 - **`recipeImageUrl` signature change** to `(recipeId, imageType, variant)` — keeping `(key, variant)` is the smaller-blast-radius choice (see Technical Considerations).
 - **Image optimization, format conversion, signed URLs, watermarking, CDN-side resize** — future work.
 - **Restructuring `imageStatus` map keys in DynamoDB** is out of scope for this repo (handled in the infra PRD's migration step).
-(Fixture standardisation across `src/api/recipes.test.ts` and `src/entry-server.test.tsx` is in scope — see the corresponding AC.)
+  (Fixture standardisation across `src/api/recipes.test.ts` and `src/entry-server.test.tsx` is in scope — see the corresponding AC.)
 
 ## User Stories
 
@@ -59,6 +60,7 @@ Frontend behaviour does not change for the user — same components, same layout
 ### URL pattern change
 
 The single `RECIPE_IMAGE_BASE` constant in `src/types/recipe.ts` flips:
+
 ```diff
 - export const RECIPE_IMAGE_BASE = 'https://akli.dev/images'
 + export const RECIPE_IMAGE_BASE = 'https://images.akli.dev'
@@ -69,6 +71,7 @@ The single `RECIPE_IMAGE_BASE` constant in `src/types/recipe.ts` flips:
 ### `meta.ts` refactor (with `buildMetaTags` fix)
 
 `src/meta.ts:143` currently bypasses the helper and builds a relative URL:
+
 ```ts
 const coverMediumPath = `/images/${recipe.coverImage.key}-medium.webp`
 ```
@@ -78,11 +81,15 @@ The downstream `buildMetaTags` (line 90) prepends `BASE_URL` (`'https://akli.dev
 Two coupled changes are needed:
 
 1. **`src/meta.ts` `buildMetaTags`** — make the BASE_URL prefix conditional on the image being relative:
+
    ```ts
    const fullImage = image
-     ? (image.startsWith('http') ? image : `${BASE_URL}${image}`)
+     ? image.startsWith('http')
+       ? image
+       : `${BASE_URL}${image}`
      : undefined
    ```
+
    This preserves existing behaviour for blog images (which still pass relative `/images/blog/...` paths) while correctly handling absolute URLs from `recipeImageUrl`.
 
 2. **`src/meta.ts:143`** — switch the recipe branch to use the shared helper:
@@ -96,6 +103,7 @@ The result: `og:image` and `twitter:image` for recipe pages are absolute `https:
 ### Test fixtures
 
 Two test files hardcode the old key shape and must update:
+
 - `src/components/RecipeSteps/RecipeSteps.test.tsx` — `mockSteps[*].image.key` change from `processed/recipes/recipe-1/step-N` to `recipes/recipe-1/step-N`. Line 47 asserts on the URL produced by `recipeImageUrl` — update the expected URL.
 - `src/pages/RecipeDetail/RecipeDetail.test.tsx` — `mockRecipe.coverImage.key` and `mockRecipe.steps[0].image.key` change similarly.
 
@@ -111,10 +119,12 @@ Two test files hardcode the old key shape and must update:
 ### Function signature: keep `(key, variant)`, do not refactor to `(recipeId, imageType, variant)`
 
 Two viable signatures:
+
 1. **Keep `recipeImageUrl(key: string, variant: RecipeImageVariant)`** — `key` carries the shape `recipes/<id>/cover` (or `recipes/<id>/step-N`). The function is a pure string interpolation; only the constant changes.
 2. Change to `recipeImageUrl(recipeId: string, imageType: 'cover' | 'step', variant, stepOrder?)` — semantically explicit, hides the key shape from callers.
 
 **Pick option 1.** Reasoning:
+
 - The `key` field still exists in the data model and on the wire — it's just shaped differently now. Removing it from the helper signature wouldn't remove it from the wire contract.
 - Several call sites only have a `key` available, not the constituent parts. `ImageUpload.tsx:106` receives `currentKey` as a string prop and doesn't have `recipeId` and `imageType` at the call site without prop drilling. Forcing semantic args would push URL-construction concerns into multiple components.
 - The change is a one-line constant flip plus four-character cleanup (`processed/` removed from a couple of fixtures). Smallest possible blast radius.
@@ -129,6 +139,7 @@ Refactor is in scope because the alternative (patching the inline string) leaves
 The change must ship after the infra PRD's deploys complete (cert + ImagesStack + resizer key change). If frontend deploys first, every recipe image URL points at a domain that doesn't resolve yet → 100% broken. If infra deploys first without frontend, the frontend keeps building old URLs against the old domain that no longer has matching keys at the destination → 100% broken. There's no half-deploy state that's better than the current "all broken" state; we don't need a feature flag, just sequence the deploys.
 
 Suggested sequence:
+
 1. Infra PRD's CDK deploy completes (`cdk deploy --all`).
 2. Run the manual cleanup steps from the infra PRD (delete old `processed/recipes/*` keys, drop stale `imageStatus` entries from DynamoDB).
 3. Verify with `curl https://images.akli.dev/recipes/<id>/cover-medium.webp` after a fresh test upload.
@@ -141,6 +152,7 @@ The dev proxy (currently on the `issue-174-manual-qa` branch — `vite.config.ts
 ### `recipeImageUrl` deserves direct unit tests
 
 Today the helper is tested only indirectly through component snapshots/assertions. Given that this PRD changes the contract through the helper, add a dedicated `src/types/recipe.test.ts` that asserts:
+
 - `recipeImageUrl('recipes/abc/cover', 'medium')` returns `'https://images.akli.dev/recipes/abc/cover-medium.webp'`
 - All three variants (`thumb`, `medium`, `full`) produce the expected suffix
 - Key segments containing realistic UUIDs round-trip correctly (defensive against accidental URL-encoding regressions)
@@ -176,7 +188,7 @@ ACs split into Automated (TDD-able with `pnpm test` / `pnpm lint` before deploy)
 
 - [ ] `src/meta.ts:143` no longer constructs the recipe cover URL inline. The recipe-meta branch calls `recipeImageUrl(recipe.coverImage.key, 'medium')` instead.
 - [ ] `src/meta.ts` imports `recipeImageUrl` from `@models/recipe`.
-- [ ] `src/meta.ts` `buildMetaTags` `fullImage` computation is changed from `image ? \`${BASE_URL}${image}\` : undefined` to a form that skips the BASE_URL prefix when `image` already starts with `http` (e.g. `image.startsWith('http') ? image : \`${BASE_URL}${image}\``). This prevents double-prefixing absolute URLs from `recipeImageUrl`.
+- [ ] `src/meta.ts` `buildMetaTags` `fullImage` computation is changed from `image ? \`${BASE_URL}${image}\` : undefined`to a form that skips the BASE_URL prefix when`image`already starts with`http`(e.g.`image.startsWith('http') ? image : \`${BASE_URL}${image}\``). This prevents double-prefixing absolute URLs from `recipeImageUrl`.
 - [ ] `src/meta.test.ts` recipe fixtures upgrade `coverImage.key` from `'spaghetti-cover'` (unrealistic) to a key matching the production shape (`'recipes/spaghetti-bolognese/cover'`).
 - [ ] `src/meta.test.ts` recipe-branch ACs assert the **full** `og.image` value equals `'https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp'` (not a substring) — this is the regression guard that catches the double-prefix bug if the `buildMetaTags` fix is missed.
 - [ ] `src/meta.test.ts` recipe-branch ACs assert `twitter.image` equals the same absolute URL.

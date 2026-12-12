@@ -5,7 +5,10 @@ import PageShell from './PageShell'
 describe('PageShell', () => {
   it('renders header, main content, and footer in order', () => {
     render(
-      <PageShell header={<div>Header content</div>} footer={<div>Footer content</div>}>
+      <PageShell
+        header={<div>Header content</div>}
+        footer={<div>Footer content</div>}
+      >
         <p>Main content</p>
       </PageShell>
     )
@@ -22,7 +25,9 @@ describe('PageShell', () => {
       </PageShell>
     )
 
-    expect(screen.getByRole('link', { name: /skip to main content/i })).toHaveAttribute('href', '#main')
+    expect(
+      screen.getByRole('link', { name: /skip to main content/i })
+    ).toHaveAttribute('href', '#main')
   })
 
   it('renders children inside a focusable main landmark with id "main"', () => {
@@ -39,7 +44,11 @@ describe('PageShell', () => {
 
   it('applies mainClassName to the main landmark when provided', () => {
     render(
-      <PageShell header={<div>Header</div>} footer={<div>Footer</div>} mainClassName="custom-main">
+      <PageShell
+        header={<div>Header</div>}
+        footer={<div>Footer</div>}
+        mainClassName="custom-main"
+      >
         <p>Content</p>
       </PageShell>
     )

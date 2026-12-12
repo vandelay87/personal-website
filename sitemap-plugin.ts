@@ -5,14 +5,16 @@ import { Plugin } from 'vite'
 
 interface RouteConfig {
   priority?: number
-  changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
+  changefreq?:
+    'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
   lastmod?: string
 }
 
 interface AdditionalRoute {
   route: string
   priority?: number
-  changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
+  changefreq?:
+    'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
 }
 
 interface SitemapOptions {
@@ -20,7 +22,8 @@ interface SitemapOptions {
   pagesDir?: string
   exclude?: string[]
   include?: string[]
-  defaultChangefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
+  defaultChangefreq?:
+    'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
   defaultPriority?: number
   routeConfig?: Record<string, RouteConfig>
   routeMapping?: Record<string, string>
@@ -44,7 +47,12 @@ export const sitemapPlugin = (options: SitemapOptions): Plugin => {
     name: 'sitemap-plugin',
     async writeBundle() {
       try {
-        const discoveredRoutes = await discoverRoutes(pagesDir, include, exclude, routeMapping)
+        const discoveredRoutes = await discoverRoutes(
+          pagesDir,
+          include,
+          exclude,
+          routeMapping
+        )
 
         const allRoutes: Array<{ route: string; filePath?: string }> = [
           ...discoveredRoutes,
@@ -114,7 +122,12 @@ const fileToRoute = (
 
   // Remove pages directory prefix and file extension
   let route = normalizedFilePath
-    .replace(new RegExp(`^${normalizedPagesDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), '')
+    .replace(
+      new RegExp(
+        `^${normalizedPagesDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`
+      ),
+      ''
+    )
     .replace(/\.(tsx?|jsx?)$/, '')
 
   // Remove leading slash if present
@@ -131,7 +144,10 @@ const fileToRoute = (
   if (segments.length === 1) {
     // Single segment: Home.tsx -> /home
     processedSegments = [segments[0]]
-  } else if (segments.length === 2 && segments[0].toLowerCase() === segments[1].toLowerCase()) {
+  } else if (
+    segments.length === 2 &&
+    segments[0].toLowerCase() === segments[1].toLowerCase()
+  ) {
     // Duplicate segments: Home/Home.tsx -> /home
     processedSegments = [segments[0]]
   } else if (segments[segments.length - 1] === 'index') {
@@ -166,7 +182,8 @@ const fileToRoute = (
 export const generateSitemap = (
   hostname: string,
   routes: Array<{ route: string; filePath?: string }>,
-  defaultChangefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never',
+  defaultChangefreq:
+    'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never',
   defaultPriority: number,
   routeConfig: Record<string, RouteConfig>
 ): string => {
@@ -176,7 +193,11 @@ export const generateSitemap = (
 
       // Default priority logic: home page gets 1.0, others get default or configured priority
       const priority =
-        config.priority !== undefined ? config.priority : route === '/' ? 1.0 : defaultPriority
+        config.priority !== undefined
+          ? config.priority
+          : route === '/'
+            ? 1.0
+            : defaultPriority
 
       const changefreq = config.changefreq || defaultChangefreq
 

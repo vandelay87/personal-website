@@ -43,7 +43,10 @@ describe('remarkReadingTime', () => {
     const plugin = remarkReadingTime()
     plugin(tree)
 
-    const esmNode = tree.children[tree.children.length - 1] as unknown as { type: string; value: string }
+    const esmNode = tree.children[tree.children.length - 1] as unknown as {
+      type: string
+      value: string
+    }
     expect(esmNode.type).toBe('mdxjsEsm')
     expect(esmNode.value).toBe('export const readingTime = 1')
   })
@@ -55,15 +58,11 @@ describe('remarkReadingTime', () => {
       children: [
         {
           type: 'paragraph',
-          children: [
-            { type: 'text', value: words },
-          ],
+          children: [{ type: 'text', value: words }],
         },
         {
           type: 'paragraph',
-          children: [
-            { type: 'text', value: 'extra words here' },
-          ],
+          children: [{ type: 'text', value: 'extra words here' }],
         },
       ],
     }
@@ -71,7 +70,10 @@ describe('remarkReadingTime', () => {
     const plugin = remarkReadingTime()
     plugin(tree)
 
-    const esmNode = tree.children[tree.children.length - 1] as unknown as { type: string; value: string }
+    const esmNode = tree.children[tree.children.length - 1] as unknown as {
+      type: string
+      value: string
+    }
     expect(esmNode.value).toBe('export const readingTime = 2')
   })
 
@@ -84,7 +86,10 @@ describe('remarkReadingTime', () => {
     const plugin = remarkReadingTime()
     plugin(tree)
 
-    const esmNode = tree.children[tree.children.length - 1] as unknown as { type: string; value: string }
+    const esmNode = tree.children[tree.children.length - 1] as unknown as {
+      type: string
+      value: string
+    }
     expect(esmNode.value).toBe('export const readingTime = 0')
   })
 })

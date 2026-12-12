@@ -10,5 +10,9 @@ export const injectRecipeDataScript = (data: RecipeData): string => {
 
 export const readRecipeData = (): RecipeData => {
   if (typeof window === 'undefined') return {}
-  return (window as unknown as Record<string, RecipeData | undefined>)[RECIPE_DATA_GLOBAL] ?? {}
+  return (
+    (window as unknown as Record<string, RecipeData | undefined>)[
+      RECIPE_DATA_GLOBAL
+    ] ?? {}
+  )
 }

@@ -11,19 +11,37 @@ describe('recipeImageUrl', () => {
 
   it('builds a step image URL preserving the UUID-shaped step id verbatim', () => {
     expect(
-      recipeImageUrl('beans-on-toast', 'step-9d904a59-e83f-43b8-9f40-fbdb3008974c', 'thumb')
+      recipeImageUrl(
+        'beans-on-toast',
+        'step-9d904a59-e83f-43b8-9f40-fbdb3008974c',
+        'thumb'
+      )
     ).toBe(
       'https://images.akli.dev/recipes/beans-on-toast/step-9d904a59-e83f-43b8-9f40-fbdb3008974c-thumb.webp'
     )
   })
 
   it.each<[ImageVariant, string]>([
-    ['thumb', 'https://images.akli.dev/recipes/spaghetti-bolognese/cover-thumb.webp'],
-    ['medium', 'https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp'],
-    ['full', 'https://images.akli.dev/recipes/spaghetti-bolognese/cover-full.webp'],
-  ])('suffixes the %s variant before the .webp extension', (variant, expected) => {
-    expect(recipeImageUrl('spaghetti-bolognese', 'cover', variant)).toBe(expected)
-  })
+    [
+      'thumb',
+      'https://images.akli.dev/recipes/spaghetti-bolognese/cover-thumb.webp',
+    ],
+    [
+      'medium',
+      'https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp',
+    ],
+    [
+      'full',
+      'https://images.akli.dev/recipes/spaghetti-bolognese/cover-full.webp',
+    ],
+  ])(
+    'suffixes the %s variant before the .webp extension',
+    (variant, expected) => {
+      expect(recipeImageUrl('spaghetti-bolognese', 'cover', variant)).toBe(
+        expected
+      )
+    }
+  )
 
   it('does not URL-encode forward slashes in the derived path', () => {
     const url = recipeImageUrl('beans-on-toast', 'cover', 'medium')

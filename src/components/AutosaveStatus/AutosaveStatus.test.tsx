@@ -18,7 +18,9 @@ describe('AutosaveStatus', () => {
 
   describe('saving state', () => {
     it('renders the "Saving…" text', () => {
-      render(<AutosaveStatus status="saving" lastSavedAt={null} onRetry={noop} />)
+      render(
+        <AutosaveStatus status="saving" lastSavedAt={null} onRetry={noop} />
+      )
 
       expect(screen.getByText(/saving…/i)).toBeInTheDocument()
     })
@@ -48,7 +50,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 10 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const text = (container.textContent ?? '').toLowerCase()
@@ -61,7 +67,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 2 * 60 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const text = (container.textContent ?? '').toLowerCase()
@@ -74,7 +84,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 65 * 60 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const text = (container.textContent ?? '').toLowerCase()
@@ -87,7 +101,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 72 * 60 * 60 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const text = (container.textContent ?? '').toLowerCase()
@@ -100,7 +118,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 10 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const liveRegion = container.querySelector('[role="status"]')
@@ -112,13 +134,17 @@ describe('AutosaveStatus', () => {
 
   describe('error state', () => {
     it('renders "Couldn\'t save" text', () => {
-      render(<AutosaveStatus status="error" lastSavedAt={null} onRetry={noop} />)
+      render(
+        <AutosaveStatus status="error" lastSavedAt={null} onRetry={noop} />
+      )
 
       expect(screen.getByText(/couldn.t save/i)).toBeInTheDocument()
     })
 
     it('renders a Retry button with accessible name', () => {
-      render(<AutosaveStatus status="error" lastSavedAt={null} onRetry={noop} />)
+      render(
+        <AutosaveStatus status="error" lastSavedAt={null} onRetry={noop} />
+      )
 
       const button = screen.getByRole('button', { name: /retry/i })
 
@@ -128,7 +154,9 @@ describe('AutosaveStatus', () => {
     it('invokes onRetry when the Retry button is clicked', () => {
       const onRetry = vi.fn()
 
-      render(<AutosaveStatus status="error" lastSavedAt={null} onRetry={onRetry} />)
+      render(
+        <AutosaveStatus status="error" lastSavedAt={null} onRetry={onRetry} />
+      )
 
       const button = screen.getByRole('button', { name: /retry/i })
 
@@ -152,7 +180,9 @@ describe('AutosaveStatus', () => {
 
   describe('ARIA live region', () => {
     it('uses role="status" and aria-live="polite" on the saving state', () => {
-      render(<AutosaveStatus status="saving" lastSavedAt={null} onRetry={noop} />)
+      render(
+        <AutosaveStatus status="saving" lastSavedAt={null} onRetry={noop} />
+      )
 
       const region = screen.getByRole('status')
 
@@ -165,7 +195,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 10 * 1000)
 
       render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const region = screen.getByRole('status')
@@ -184,7 +218,9 @@ describe('AutosaveStatus', () => {
     })
 
     it('uses aria-live="assertive" on the error state', () => {
-      render(<AutosaveStatus status="error" lastSavedAt={null} onRetry={noop} />)
+      render(
+        <AutosaveStatus status="error" lastSavedAt={null} onRetry={noop} />
+      )
 
       const region = screen.getByRole('status')
 
@@ -206,7 +242,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 10 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       expect((container.textContent ?? '').toLowerCase()).toContain('just now')
@@ -222,7 +262,11 @@ describe('AutosaveStatus', () => {
       const lastSavedAt = new Date(FIXED_NOW.getTime() - 10 * 1000)
 
       const { container } = render(
-        <AutosaveStatus status="saved" lastSavedAt={lastSavedAt} onRetry={noop} />
+        <AutosaveStatus
+          status="saved"
+          lastSavedAt={lastSavedAt}
+          onRetry={noop}
+        />
       )
 
       const liveRegion = container.querySelector('[role="status"]')

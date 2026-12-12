@@ -31,7 +31,8 @@
   border-block-end: var(--border-width) solid;
 }
 
-@supports (backdrop-filter: blur(1px)) and (color: color-mix(in srgb, red 50%, transparent)) {
+@supports (backdrop-filter: blur(1px)) and
+  (color: color-mix(in srgb, red 50%, transparent)) {
   .draft {
     backdrop-filter: saturate(140%) blur(10px);
   }
@@ -50,13 +51,29 @@
    or not backdrop-filter is supported, so it stays out of the @supports
    block above, which now only adds the blur itself. */
 .draft {
-  background: color-mix(in srgb, var(--color-warning) 14%, color-mix(in srgb, var(--color-bg) 78%, transparent));
-  border-block-end-color: color-mix(in srgb, var(--color-warning) 30%, var(--color-border));
+  background: color-mix(
+    in srgb,
+    var(--color-warning) 14%,
+    color-mix(in srgb, var(--color-bg) 78%, transparent)
+  );
+  border-block-end-color: color-mix(
+    in srgb,
+    var(--color-warning) 30%,
+    var(--color-border)
+  );
 }
 
 .published {
-  background: color-mix(in srgb, var(--color-success) 13%, color-mix(in srgb, var(--color-bg) 78%, transparent));
-  border-block-end-color: color-mix(in srgb, var(--color-success) 30%, var(--color-border));
+  background: color-mix(
+    in srgb,
+    var(--color-success) 13%,
+    color-mix(in srgb, var(--color-bg) 78%, transparent)
+  );
+  border-block-end-color: color-mix(
+    in srgb,
+    var(--color-success) 30%,
+    var(--color-border)
+  );
 }
 
 /* While the recipe loads its status isn't known, so the banner holds its

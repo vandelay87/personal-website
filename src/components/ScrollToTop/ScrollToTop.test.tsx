@@ -63,7 +63,9 @@ describe('ScrollToTop', () => {
 
   it('scrolls to anchor element when hash is present', () => {
     const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() }
-    vi.spyOn(document, 'querySelector').mockReturnValue(mockElement as unknown as Element)
+    vi.spyOn(document, 'querySelector').mockReturnValue(
+      mockElement as unknown as Element
+    )
 
     renderWithRouter('/apps#section')
 
@@ -75,7 +77,9 @@ describe('ScrollToTop', () => {
 
   it('moves focus to the anchor element when hash is present', () => {
     const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() }
-    vi.spyOn(document, 'querySelector').mockReturnValue(mockElement as unknown as Element)
+    vi.spyOn(document, 'querySelector').mockReturnValue(
+      mockElement as unknown as Element
+    )
 
     renderWithRouter('/apps#section')
 

@@ -15,11 +15,20 @@ export interface PageShellProps {
   children: ReactNode
 }
 
-const PageShell: FC<PageShellProps> = ({ header, footer, mainClassName, children }) => (
+const PageShell: FC<PageShellProps> = ({
+  header,
+  footer,
+  mainClassName,
+  children,
+}) => (
   <>
     <SkipLink />
     {header}
-    <main id={MAIN_LANDMARK_ID} tabIndex={-1} className={mainClassName ?? styles.main}>
+    <main
+      id={MAIN_LANDMARK_ID}
+      tabIndex={-1}
+      className={mainClassName ?? styles.main}
+    >
       {children}
     </main>
     {footer}

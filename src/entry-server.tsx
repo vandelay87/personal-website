@@ -56,7 +56,9 @@ const buildHeadHtml = (routePath: string, data?: RecipeData): string => {
     lines.push(`<meta name="robots" content="${escapeHtml(meta.robots)}" />`)
   }
 
-  lines.push(`<meta property="og:type" content="${escapeHtml(meta.og.type)}" />`)
+  lines.push(
+    `<meta property="og:type" content="${escapeHtml(meta.og.type)}" />`
+  )
   lines.push(`<meta property="og:url" content="${escapeHtml(meta.og.url)}" />`)
   lines.push(
     `<meta property="og:title" content="${escapeHtml(meta.og.title)}" />`
@@ -115,7 +117,9 @@ export const render = async (
   const context = await handler.query(request)
 
   if (context instanceof Response) {
-    throw new Error(`Unexpected redirect response during SSR: ${context.status}`)
+    throw new Error(
+      `Unexpected redirect response during SSR: ${context.status}`
+    )
   }
 
   const router = createStaticRouter(handler.dataRoutes, context)

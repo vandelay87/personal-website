@@ -29,7 +29,11 @@ const StateBox: FC<StateBoxProps> = ({ icon, heading, body, action }) => {
         {body}
       </Typography>
       {action && (
-        <Button variant="outline" onClick={action.onClick} iconLeft={action.icon}>
+        <Button
+          variant="outline"
+          onClick={action.onClick}
+          iconLeft={action.icon}
+        >
           {action.label}
         </Button>
       )}

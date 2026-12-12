@@ -3,8 +3,16 @@ import * as recipesApi from '@api/recipes'
 import * as authContext from '@contexts/AuthContext'
 import type { Recipe } from '@models/recipe'
 import { act, configure, renderHook, waitFor } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 
 import { useImageProcessingPoll } from './useImageProcessingPoll'
 
@@ -120,7 +128,9 @@ describe('useImageProcessingPoll — state machine', () => {
 
     vi.useFakeTimers()
     try {
-      const { result } = renderHook(() => useImageProcessingPoll(recipe, onReady))
+      const { result } = renderHook(() =>
+        useImageProcessingPoll(recipe, onReady)
+      )
 
       // Advance well past the 60s timeout — nothing should poll or time out.
       await act(async () => {
@@ -140,7 +150,12 @@ describe('useImageProcessingPoll — state machine', () => {
     const recipe = makeRecipe({
       coverImage: { alt: 'cover', processedAt: 1000 },
       steps: [
-        { stepId: 's1', order: 1, text: 'Step 1', image: { alt: 'step', processedAt: 1000 } },
+        {
+          stepId: 's1',
+          order: 1,
+          text: 'Step 1',
+          image: { alt: 'step', processedAt: 1000 },
+        },
       ],
     })
 
@@ -216,7 +231,12 @@ describe('useImageProcessingPoll — state machine', () => {
       makeRecipe({
         coverImage: { alt: 'cover', processedAt: 5000 },
         steps: [
-          { stepId: 'abc', order: 1, text: 'Step 1', image: { alt: 'step', processedAt: 7000 } },
+          {
+            stepId: 'abc',
+            order: 1,
+            text: 'Step 1',
+            image: { alt: 'step', processedAt: 7000 },
+          },
         ],
       })
     )
@@ -256,7 +276,12 @@ describe('useImageProcessingPoll — state machine', () => {
       makeRecipe({
         coverImage: { alt: 'cover', processedAt: 5000 },
         steps: [
-          { stepId: 's1', order: 1, text: 'Step 1', image: { alt: 'step', processedAt: 6000 } },
+          {
+            stepId: 's1',
+            order: 1,
+            text: 'Step 1',
+            image: { alt: 'step', processedAt: 6000 },
+          },
         ],
       })
     )
@@ -310,7 +335,12 @@ describe('useImageProcessingPoll — state machine', () => {
       makeRecipe({
         coverImage: { alt: 'cover', processedAt: 5000 },
         steps: [
-          { stepId: 'step-b', order: 1, text: 'Second', image: { alt: 'b', processedAt: 8000 } },
+          {
+            stepId: 'step-b',
+            order: 1,
+            text: 'Second',
+            image: { alt: 'b', processedAt: 8000 },
+          },
           { stepId: 'step-a', order: 2, text: 'First', image: { alt: 'a' } },
         ],
       })
@@ -350,7 +380,9 @@ describe('useImageProcessingPoll — state machine', () => {
         expect(vi.mocked(authApi.handleSessionError)).toHaveBeenCalled()
       })
 
-      const [errArg, logoutArg, navigateArg] = vi.mocked(authApi.handleSessionError).mock.calls[0]
+      const [errArg, logoutArg, navigateArg] = vi.mocked(
+        authApi.handleSessionError
+      ).mock.calls[0]
       expect(errArg).toBe(authErr)
       expect(logoutArg).toBe(logoutMock)
       expect(navigateArg).toBe(navigateMock)
@@ -414,7 +446,9 @@ describe('useImageProcessingPoll — state machine', () => {
       })
     })
 
-    const { unmount } = renderHook(() => useImageProcessingPoll(recipe, onReady))
+    const { unmount } = renderHook(() =>
+      useImageProcessingPoll(recipe, onReady)
+    )
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalled()
@@ -463,12 +497,17 @@ describe('useImageProcessingPoll — state machine', () => {
     })
 
     const { rerender } = renderHook(
-      ({ recipe }: { recipe: Recipe }) => useImageProcessingPoll(recipe, onReady),
+      ({ recipe }: { recipe: Recipe }) =>
+        useImageProcessingPoll(recipe, onReady),
       { initialProps: { recipe: recipeA } }
     )
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('token-123', 'recipe-a', expect.anything())
+      expect(fetchMock).toHaveBeenCalledWith(
+        'token-123',
+        'recipe-a',
+        expect.anything()
+      )
     })
 
     rerender({ recipe: recipeB })
@@ -477,7 +516,11 @@ describe('useImageProcessingPoll — state machine', () => {
       expect(seenSignals[0].aborted).toBe(true)
     })
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('token-123', 'recipe-b', expect.anything())
+      expect(fetchMock).toHaveBeenCalledWith(
+        'token-123',
+        'recipe-b',
+        expect.anything()
+      )
     })
 
     // Resolving recipe A's request late must NOT trigger onReady for recipe B.
@@ -598,7 +641,10 @@ describe('useImageProcessingPoll — timing', () => {
     )
 
     const { result } = renderHook(() =>
-      useImageProcessingPoll(recipe, onReady, { intervalMs: 500, timeoutMs: 2000 })
+      useImageProcessingPoll(recipe, onReady, {
+        intervalMs: 500,
+        timeoutMs: 2000,
+      })
     )
 
     const initial = fetchMock.mock.calls.length

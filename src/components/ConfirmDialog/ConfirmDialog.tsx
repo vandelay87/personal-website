@@ -1,5 +1,11 @@
 import { Button, Typography } from '@akli-dev/ui'
-import { useEffect, useRef, type FC, type MouseEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  type FC,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 
 import styles from './ConfirmDialog.module.css'
 
@@ -39,7 +45,9 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
 
     if (open) {
       triggerRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null
       if (!dialog.open) dialog.showModal()
       dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus()
     } else if (dialog.open) {

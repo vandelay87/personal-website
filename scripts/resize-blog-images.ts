@@ -36,17 +36,12 @@ const resizeOne = async (sourcePath: string): Promise<void> => {
         .webp({ quality: VARIANT_QUALITIES[variant] })
         .toBuffer()
 
-      await writeFile(
-        join(BLOG_DIR, `${stem}-${variant}.webp`),
-        variantBuffer
-      )
+      await writeFile(join(BLOG_DIR, `${stem}-${variant}.webp`), variantBuffer)
     })
   )
 
   await unlink(absoluteSourcePath)
-  console.log(
-    `resized ${sourcePath} -> ${stem}-{${VARIANTS.join(',')}}.webp`
-  )
+  console.log(`resized ${sourcePath} -> ${stem}-{${VARIANTS.join(',')}}.webp`)
 }
 
 const main = async (): Promise<void> => {

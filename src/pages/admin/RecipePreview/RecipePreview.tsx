@@ -12,7 +12,9 @@ import {
 } from '@akli-dev/ui'
 import { isSessionError } from '@api/auth'
 import { fetchRecipeByIdAdmin, publishRecipe } from '@api/recipes'
-import RecipeDetailView, { RecipeDetailViewSkeleton } from '@components/RecipeDetailView'
+import RecipeDetailView, {
+  RecipeDetailViewSkeleton,
+} from '@components/RecipeDetailView'
 import { useAuth } from '@contexts/AuthContext'
 import {
   useImageProcessingPoll,
@@ -20,7 +22,14 @@ import {
 } from '@hooks/useImageProcessingPoll'
 import { useMeasuredHeightVar } from '@hooks/useMeasuredHeightVar'
 import { applyStepReadiness, type Recipe } from '@models/recipe'
-import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FC,
+  type ReactNode,
+} from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { MAIN_LANDMARK_ID } from '../../../constants/mainLandmark'
@@ -46,7 +55,10 @@ const iconStatusPublished = (
   </svg>
 )
 
-const mergeReadiness = (recipe: Recipe, updates: ImageReadyUpdate[]): Recipe => {
+const mergeReadiness = (
+  recipe: Recipe,
+  updates: ImageReadyUpdate[]
+): Recipe => {
   const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]))
   if (byImageType.size === 0) return recipe
 
@@ -143,11 +155,19 @@ const RecipePreview: FC = () => {
     return (
       <main id={MAIN_LANDMARK_ID} tabIndex={-1} className={styles.main}>
         <div className={`${stateBox.box} ${styles.notFoundBox}`}>
-          <div className={`${stateBox.icon} ${styles.notFoundIcon}`}>{iconNotFound}</div>
-          <Typography variant="heading1" className={`${stateBox.heading} ${styles.notFoundHeading}`}>
+          <div className={`${stateBox.icon} ${styles.notFoundIcon}`}>
+            {iconNotFound}
+          </div>
+          <Typography
+            variant="heading1"
+            className={`${stateBox.heading} ${styles.notFoundHeading}`}
+          >
             Recipe not found
           </Typography>
-          <Typography variant="body" className={`${stateBox.body} ${styles.notFoundBody}`}>
+          <Typography
+            variant="body"
+            className={`${stateBox.body} ${styles.notFoundBody}`}
+          >
             This recipe may have been deleted, or the link is incorrect.
           </Typography>
           <Link

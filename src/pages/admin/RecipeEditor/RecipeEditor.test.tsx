@@ -10,7 +10,11 @@ import {
 } from '@api/recipes'
 import { useAuth } from '@contexts/AuthContext'
 import { ToastProvider } from '@contexts/ToastContext'
-import { useAutosave, type AutosaveStatus, type UseAutosaveResult } from '@hooks/useAutosave'
+import {
+  useAutosave,
+  type AutosaveStatus,
+  type UseAutosaveResult,
+} from '@hooks/useAutosave'
 import type {
   ImageReadyUpdate,
   UseImageProcessingPollResult,
@@ -19,7 +23,15 @@ import type { Recipe } from '@models/recipe'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from 'vitest'
 import { axe } from 'vitest-axe'
 
 import RecipeEditor from './RecipeEditor'
@@ -62,7 +74,12 @@ const autosaveControls: AutosaveMockControls = {
   setResult: () => {},
   triggerSuccess: async () => {},
   reset: () => {},
-  hookResult: { status: 'idle', lastSavedAt: null, retry: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) },
+  hookResult: {
+    status: 'idle',
+    lastSavedAt: null,
+    retry: vi.fn(),
+    flush: vi.fn().mockResolvedValue(undefined),
+  },
   retryMock: vi.fn(),
   flushMock: vi.fn().mockResolvedValue(undefined),
   callCount: 0,
@@ -83,7 +100,9 @@ vi.mock('@hooks/useAutosave', async (importOriginal) => {
       saveFn: saveFn as (state: unknown, signal: AbortSignal) => Promise<void>,
       options: options ?? null,
     }
-    const [result, setResult] = useState<UseAutosaveResult>(autosaveControls.hookResult)
+    const [result, setResult] = useState<UseAutosaveResult>(
+      autosaveControls.hookResult
+    )
 
     // Expose setters through the shared controls so tests can mutate state.
     const setResultRef = useRef(setResult)
@@ -215,9 +234,15 @@ const fillValidCoverImage = async (user: UserEvent) => {
 
 const fillAllRequired = async (user: UserEvent) => {
   await user.type(screen.getByRole('textbox', { name: /title/i }), 'My Recipe')
-  await user.type(screen.getByRole('textbox', { name: /intro/i }), 'A great recipe')
+  await user.type(
+    screen.getByRole('textbox', { name: /intro/i }),
+    'A great recipe'
+  )
   await user.type(screen.getAllByRole('textbox', { name: /item/i })[0], 'Flour')
-  await user.type(screen.getAllByRole('textbox', { name: /step.*text/i })[0], 'Mix it all')
+  await user.type(
+    screen.getAllByRole('textbox', { name: /step.*text/i })[0],
+    'Mix it all'
+  )
   await fillValidCoverImage(user)
 }
 
@@ -240,7 +265,13 @@ const draftRecipe: Recipe = {
   updatedAt: '2026-03-22T10:00:00Z',
   intro: 'A classic Italian dish.',
   ingredients: [{ item: 'Spaghetti', quantity: '400', unit: 'g' }],
-  steps: [{ stepId: '11111111-1111-4111-8111-111111111111', order: 1, text: 'Boil pasta' }],
+  steps: [
+    {
+      stepId: '11111111-1111-4111-8111-111111111111',
+      order: 1,
+      text: 'Boil pasta',
+    },
+  ],
   authorId: 'user-1',
   authorName: 'Akli',
   status: 'draft',
@@ -315,7 +346,9 @@ describe('RecipeEditor page', () => {
 
       // getByRole throws if a spinner's own status sat alongside this one.
       expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
-      expect(screen.getByRole('link', { name: /back to recipes/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: /back to recipes/i })
+      ).toBeInTheDocument()
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
       await waitFor(() => expect(createDraft).toHaveBeenCalled())
       expect(await axe(container)).toHaveNoViolations()
@@ -394,7 +427,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
-      expect(screen.getByRole('link', { name: /back to recipes/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: /back to recipes/i })
+      ).toBeInTheDocument()
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
       await waitFor(() => expect(fetchMyRecipes).toHaveBeenCalled())
     })
@@ -403,16 +438,22 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
-      expect(screen.getByRole('textbox', { name: /intro/i })).toHaveValue('A classic Italian dish.')
+      expect(screen.getByRole('textbox', { name: /intro/i })).toHaveValue(
+        'A classic Italian dish.'
+      )
     })
 
     it('does NOT call createDraft on edit mount', async () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       expect(createDraft).not.toHaveBeenCalled()
@@ -425,11 +466,17 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      expect(screen.queryByRole('button', { name: /^publish$/i })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /update/i })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^publish$/i })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /update/i })
+      ).toBeInTheDocument()
     })
   })
 
@@ -504,7 +551,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).toBeInTheDocument()
       })
 
       const publishButton = screen.getByRole('button', { name: /publish/i })
@@ -526,7 +575,9 @@ describe('RecipeEditor page', () => {
       await fillAllRequired(user)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).not.toBeDisabled()
       })
 
       await user.click(screen.getByRole('button', { name: /publish/i }))
@@ -547,7 +598,9 @@ describe('RecipeEditor page', () => {
       await fillAllRequired(user)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).not.toBeDisabled()
       })
 
       await user.click(screen.getByRole('button', { name: /publish/i }))
@@ -557,10 +610,16 @@ describe('RecipeEditor page', () => {
       })
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /update/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /update/i })
+        ).toBeInTheDocument()
       })
-      expect(screen.queryByRole('button', { name: /^publish$/i })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /unpublish/i })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^publish$/i })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /unpublish/i })
+      ).toBeInTheDocument()
     })
   })
 
@@ -569,7 +628,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).toBeInTheDocument()
       })
 
       const publishButton = screen.getByRole('button', { name: /publish/i })
@@ -595,7 +656,9 @@ describe('RecipeEditor page', () => {
       await fillAllRequired(user)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).not.toBeDisabled()
       })
     })
 
@@ -604,19 +667,31 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).toBeInTheDocument()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'My Recipe')
-      await user.type(screen.getByRole('textbox', { name: /intro/i }), 'A great recipe')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'My Recipe'
+      )
+      await user.type(
+        screen.getByRole('textbox', { name: /intro/i }),
+        'A great recipe'
+      )
 
       const publishButton = screen.getByRole('button', { name: /publish/i })
       const describedBy = publishButton.getAttribute('aria-describedby')
       const checklist = document.getElementById(describedBy as string)
 
       await waitFor(() => {
-        const titleItem = within(checklist as HTMLElement).getByText('Title').closest('li')
-        const introItem = within(checklist as HTMLElement).getByText('Intro').closest('li')
+        const titleItem = within(checklist as HTMLElement)
+          .getByText('Title')
+          .closest('li')
+        const introItem = within(checklist as HTMLElement)
+          .getByText('Intro')
+          .closest('li')
         expect(titleItem).toHaveAttribute('data-done', 'true')
         expect(introItem).toHaveAttribute('data-done', 'true')
         expect(titleItem?.textContent).toContain('✓')
@@ -624,7 +699,9 @@ describe('RecipeEditor page', () => {
       })
 
       // Still-missing items remain present and unchecked.
-      const coverItem = within(checklist as HTMLElement).getByText('Cover image').closest('li')
+      const coverItem = within(checklist as HTMLElement)
+        .getByText('Cover image')
+        .closest('li')
       expect(coverItem).toHaveAttribute('data-done', 'false')
       expect(coverItem?.textContent).not.toContain('✓')
     })
@@ -641,7 +718,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       await user.click(screen.getByRole('button', { name: /update/i }))
@@ -658,7 +737,9 @@ describe('RecipeEditor page', () => {
       // exact accessible name so this doesn't also match the "Recipe
       // updated" success toast that appears after the save resolves.
       expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /^publish$/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^publish$/i })
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -675,10 +756,14 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      expect(screen.queryByRole('button', { name: /unpublish/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /unpublish/i })
+      ).not.toBeInTheDocument()
     })
 
     it('calls unpublishRecipe(token, id) when the Unpublish button is clicked', async () => {
@@ -686,7 +771,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /unpublish/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /unpublish/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /unpublish/i }))
@@ -701,15 +788,21 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /unpublish/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /unpublish/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /unpublish/i }))
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /^publish$/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /^publish$/i })
+        ).toBeInTheDocument()
       })
-      expect(screen.queryByRole('button', { name: /update/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /update/i })
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -718,10 +811,14 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      expect(screen.getByRole('button', { name: /discard draft/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /discard draft/i })
+      ).toBeInTheDocument()
     })
 
     it('opens a ConfirmDialog on click', async () => {
@@ -729,7 +826,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /discard draft/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /discard draft/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /discard draft/i }))
@@ -743,7 +842,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /discard draft/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /discard draft/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /discard draft/i }))
@@ -751,7 +852,9 @@ describe('RecipeEditor page', () => {
       const dialog = await screen.findByRole('dialog')
       // Pick the destructive confirm button inside the dialog (the button whose
       // accessible name matches "discard" but is NOT the one that opened the dialog).
-      const confirmButton = within(dialog).getByRole('button', { name: /discard/i })
+      const confirmButton = within(dialog).getByRole('button', {
+        name: /discard/i,
+      })
       await user.click(confirmButton)
 
       await waitFor(() => {
@@ -768,14 +871,18 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /discard draft/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /discard draft/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /discard draft/i }))
 
       const dialog = await screen.findByRole('dialog')
       // Cancel label reads "Keep editing" in the paper redesign (#228).
-      const cancelButton = within(dialog).getByRole('button', { name: /cancel|stay|keep editing/i })
+      const cancelButton = within(dialog).getByRole('button', {
+        name: /cancel|stay|keep editing/i,
+      })
       await user.click(cancelButton)
 
       await waitFor(() => {
@@ -790,15 +897,21 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('textbox', { name: /title/i })
+        ).toBeInTheDocument()
       })
 
-      expect(screen.getByRole('textbox', { name: /intro/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('textbox', { name: /intro/i })
+      ).toBeInTheDocument()
 
       // The cover alt-text field only renders once the cover image has a
       // processedAt (#228) — simulate the poll reporting the cover ready
       // before asserting the field appears.
-      pollControls.triggerReady([{ imageType: 'cover', processedAt: 1_700_000_000_000 }])
+      pollControls.triggerReady([
+        { imageType: 'cover', processedAt: 1_700_000_000_000 },
+      ])
 
       expect(screen.getByLabelText(/^alt text$/i)).toBeInTheDocument()
     })
@@ -807,16 +920,22 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      expect(screen.getByRole('textbox', { name: /intro/i })).toHaveValue('A classic Italian dish.')
+      expect(screen.getByRole('textbox', { name: /intro/i })).toHaveValue(
+        'A classic Italian dish.'
+      )
     })
   })
 
   describe('error handling', () => {
     it('shows an error toast when publishRecipe fails', async () => {
-      vi.mocked(publishRecipe).mockRejectedValue(new Error('500 Internal Server Error'))
+      vi.mocked(publishRecipe).mockRejectedValue(
+        new Error('500 Internal Server Error')
+      )
       const user = userEvent.setup()
       renderEditor('/admin/recipes/new')
 
@@ -827,7 +946,9 @@ describe('RecipeEditor page', () => {
       await fillAllRequired(user)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).not.toBeDisabled()
       })
 
       await user.click(screen.getByRole('button', { name: /publish/i }))
@@ -840,13 +961,17 @@ describe('RecipeEditor page', () => {
     it('shows an error toast when updateRecipe fails in published mode', async () => {
       vi.mocked(fetchAllRecipes).mockResolvedValue([publishedRecipe])
       vi.mocked(fetchMyRecipes).mockResolvedValue([publishedRecipe])
-      vi.mocked(updateRecipe).mockRejectedValue(new Error('500 Internal Server Error'))
+      vi.mocked(updateRecipe).mockRejectedValue(
+        new Error('500 Internal Server Error')
+      )
 
       const user = userEvent.setup()
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /update/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /update/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /update/i }))
@@ -870,11 +995,15 @@ describe('RecipeEditor page', () => {
       await user.type(tagInput, 'Ita')
 
       const listbox = await screen.findByRole('listbox')
-      const suggestion = within(listbox).getByRole('option', { name: 'Italian' })
+      const suggestion = within(listbox).getByRole('option', {
+        name: 'Italian',
+      })
       await user.click(suggestion)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /remove italian/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /remove italian/i })
+        ).toBeInTheDocument()
       })
     })
   })
@@ -884,7 +1013,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const event = new Event('beforeunload', { cancelable: true })
@@ -898,10 +1029,15 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), ' Supreme')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        ' Supreme'
+      )
 
       const event = new Event('beforeunload', { cancelable: true })
       window.dispatchEvent(event)
@@ -914,10 +1050,15 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), ' Supreme')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        ' Supreme'
+      )
 
       // Simulate autosave success via the mocked hook.
       autosaveControls.setResult({
@@ -954,10 +1095,15 @@ describe('RecipeEditor page', () => {
       render(<RouterProvider router={router} />)
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), ' Supreme')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        ' Supreme'
+      )
 
       await user.click(screen.getByRole('link', { name: /back to list/i }))
 
@@ -972,7 +1118,8 @@ describe('RecipeEditor page', () => {
       const statusRegions = screen.getAllByRole('status')
       const match = statusRegions.find(
         (region) =>
-          region.getAttribute('aria-live') === 'polite' && pattern.test(region.textContent ?? '')
+          region.getAttribute('aria-live') === 'polite' &&
+          pattern.test(region.textContent ?? '')
       )
       if (!match) {
         throw new Error(
@@ -989,7 +1136,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /add ingredient/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /add ingredient/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /add ingredient/i }))
@@ -1004,12 +1153,16 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /add ingredient/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /add ingredient/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /add ingredient/i }))
 
-      const removeButtons = screen.getAllByRole('button', { name: /remove ingredient/i })
+      const removeButtons = screen.getAllByRole('button', {
+        name: /remove ingredient/i,
+      })
       await user.click(removeButtons[0])
 
       await waitFor(() => {
@@ -1022,7 +1175,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/new')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /add step/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /add step/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /add step/i }))
@@ -1049,18 +1204,24 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       await user.click(screen.getByRole('button', { name: /publish|update/i }))
 
       await waitFor(() => {
         expect(
-          screen.getByText(/your session has expired\. log in again to keep editing/i)
+          screen.getByText(
+            /your session has expired\. log in again to keep editing/i
+          )
         ).toBeInTheDocument()
       })
 
-      expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+      expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+        'Spaghetti Bolognese'
+      )
     })
   })
 
@@ -1130,7 +1291,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const publishButton = screen.getByRole('button', { name: /^publish$/i })
@@ -1151,7 +1314,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const publishButton = screen.getByRole('button', { name: /^publish$/i })
@@ -1159,7 +1324,9 @@ describe('RecipeEditor page', () => {
 
       const describedBy = publishButton.getAttribute('aria-describedby')
       const missingList = document.getElementById(describedBy as string)
-      expect(missingList?.textContent ?? '').toMatch(/step 1 image still processing/i)
+      expect(missingList?.textContent ?? '').toMatch(
+        /step 1 image still processing/i
+      )
     })
 
     it('enables Publish once every image on the loaded recipe has processedAt (AC 1, 3)', async () => {
@@ -1172,22 +1339,32 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /^publish$/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /^publish$/i })
+        ).not.toBeDisabled()
       })
     })
 
     it('disables Publish when a step image is ready but its alt text is empty', async () => {
-      vi.mocked(fetchMyRecipes).mockResolvedValue([recipeWithStepImageMissingAlt])
-      vi.mocked(fetchAllRecipes).mockResolvedValue([recipeWithStepImageMissingAlt])
+      vi.mocked(fetchMyRecipes).mockResolvedValue([
+        recipeWithStepImageMissingAlt,
+      ])
+      vi.mocked(fetchAllRecipes).mockResolvedValue([
+        recipeWithStepImageMissingAlt,
+      ])
 
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const publishButton = screen.getByRole('button', { name: /^publish$/i })
@@ -1200,25 +1377,38 @@ describe('RecipeEditor page', () => {
 
     it('re-enables Publish once the step image alt text is filled in', async () => {
       const user = userEvent.setup()
-      vi.mocked(fetchMyRecipes).mockResolvedValue([recipeWithStepImageMissingAlt])
-      vi.mocked(fetchAllRecipes).mockResolvedValue([recipeWithStepImageMissingAlt])
+      vi.mocked(fetchMyRecipes).mockResolvedValue([
+        recipeWithStepImageMissingAlt,
+      ])
+      vi.mocked(fetchAllRecipes).mockResolvedValue([
+        recipeWithStepImageMissingAlt,
+      ])
 
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const publishButton = screen.getByRole('button', { name: /^publish$/i })
       expect(publishButton).toBeDisabled()
 
-      await user.type(screen.getByLabelText('Step 1 image alt text'), 'Boiling pasta')
+      await user.type(
+        screen.getByLabelText('Step 1 image alt text'),
+        'Boiling pasta'
+      )
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /^publish$/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /^publish$/i })
+        ).not.toBeDisabled()
       })
 
-      expect(document.getElementById('publish-missing-fields')).not.toBeInTheDocument()
+      expect(
+        document.getElementById('publish-missing-fields')
+      ).not.toBeInTheDocument()
     })
 
     it('flips the publish gate when onReady reports the matching key is ready (AC 4, 1, 5)', async () => {
@@ -1228,7 +1418,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const publishButton = screen.getByRole('button', { name: /^publish$/i })
@@ -1240,7 +1432,9 @@ describe('RecipeEditor page', () => {
       ])
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /^publish$/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /^publish$/i })
+        ).not.toBeDisabled()
       })
 
       // The missing-fields list should no longer mention the cover image
@@ -1248,8 +1442,12 @@ describe('RecipeEditor page', () => {
       const describedBy = screen
         .getByRole('button', { name: /^publish$/i })
         .getAttribute('aria-describedby')
-      const missingList = describedBy ? document.getElementById(describedBy) : null
-      expect(missingList?.textContent ?? '').not.toMatch(/cover image still processing/i)
+      const missingList = describedBy
+        ? document.getElementById(describedBy)
+        : null
+      expect(missingList?.textContent ?? '').not.toMatch(
+        /cover image still processing/i
+      )
 
       // The editor should have announced "Image ready" via the page-level
       // aria-live="polite" region.
@@ -1271,7 +1469,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       expect(screen.getByRole('button', { name: /^publish$/i })).toBeDisabled()
@@ -1303,7 +1503,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       // After the recipe has loaded, the form is pristine.
@@ -1335,11 +1537,15 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined()
+        expect(
+          pollControls.lastArgs.recipe?.coverImage.processedAt
+        ).toBeUndefined()
       })
       // The cover is encoded as absent → the real hook would skip it entirely.
       expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true)
@@ -1360,7 +1566,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       // Initially absent (no processed cover, no upload yet).
@@ -1369,14 +1577,18 @@ describe('RecipeEditor page', () => {
       })
 
       // Fire the cover upload-started callback through the ImageUpload stub.
-      await user.click(screen.getByRole('button', { name: /start upload cover image/i }))
+      await user.click(
+        screen.getByRole('button', { name: /start upload cover image/i })
+      )
 
       // Now the cover is a live poll target — no longer marked absent, still no
       // processedAt (it is processing). The real hook polls it until ready.
       await waitFor(() => {
         expect(pollControls.lastArgs.recipe?.coverImage.absent).not.toBe(true)
       })
-      expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined()
+      expect(
+        pollControls.lastArgs.recipe?.coverImage.processedAt
+      ).toBeUndefined()
     })
 
     it('renders the timeout banner when the poll hook reports timedOut: true (AC 8)', async () => {
@@ -1386,7 +1598,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       // Banner must not be present yet.
@@ -1410,7 +1624,9 @@ describe('RecipeEditor page', () => {
       const banner = statusRegions.find(
         (region) =>
           region.getAttribute('aria-live') === 'polite' &&
-          /processing is taking longer than expected/i.test(region.textContent ?? '')
+          /processing is taking longer than expected/i.test(
+            region.textContent ?? ''
+          )
       )
       expect(banner).toBeDefined()
     })
@@ -1435,7 +1651,10 @@ describe('RecipeEditor page', () => {
         expect(createDraft).toHaveBeenCalled()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
 
       await waitFor(() => {
         expect(screen.getByLabelText('URL slug')).toHaveValue('beans-on-toast')
@@ -1450,7 +1669,10 @@ describe('RecipeEditor page', () => {
         expect(createDraft).toHaveBeenCalled()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
       await waitFor(() => {
         expect(screen.getByLabelText('URL slug')).toHaveValue('beans-on-toast')
       })
@@ -1461,7 +1683,10 @@ describe('RecipeEditor page', () => {
       await user.type(slugInput, 'bot')
 
       // Further title edits must NOT touch the slug.
-      await user.type(screen.getByRole('textbox', { name: /title/i }), ' Deluxe')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        ' Deluxe'
+      )
 
       expect(screen.getByLabelText('URL slug')).toHaveValue('bot')
     })
@@ -1474,21 +1699,31 @@ describe('RecipeEditor page', () => {
         expect(createDraft).toHaveBeenCalled()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
       const slugInput = screen.getByLabelText('URL slug')
       await user.clear(slugInput)
       await user.type(slugInput, 'bot')
 
-      await user.click(screen.getByRole('button', { name: /^reset to title$/i }))
+      await user.click(
+        screen.getByRole('button', { name: /^reset to title$/i })
+      )
 
       await waitFor(() => {
         expect(screen.getByLabelText('URL slug')).toHaveValue('beans-on-toast')
       })
 
       // Auto-fill is re-enabled: a further title edit updates the slug again.
-      await user.type(screen.getByRole('textbox', { name: /title/i }), ' Deluxe')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        ' Deluxe'
+      )
       await waitFor(() => {
-        expect(screen.getByLabelText('URL slug')).toHaveValue('beans-on-toast-deluxe')
+        expect(screen.getByLabelText('URL slug')).toHaveValue(
+          'beans-on-toast-deluxe'
+        )
       })
     })
 
@@ -1502,12 +1737,17 @@ describe('RecipeEditor page', () => {
 
       // Slug auto-follows the title — resetting it would be a no-op, so the
       // button has nothing useful to do yet.
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
       await waitFor(() => {
         expect(screen.getByLabelText('URL slug')).toHaveValue('beans-on-toast')
       })
 
-      expect(screen.queryByRole('button', { name: /^reset to title$/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^reset to title$/i })
+      ).not.toBeInTheDocument()
     })
 
     it('shows "Reset to title" once a manual slug edit diverges from sluggify(title)', async () => {
@@ -1518,12 +1758,17 @@ describe('RecipeEditor page', () => {
         expect(createDraft).toHaveBeenCalled()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
       const slugInput = screen.getByLabelText('URL slug')
       await user.clear(slugInput)
       await user.type(slugInput, 'bot')
 
-      expect(screen.getByRole('button', { name: /^reset to title$/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /^reset to title$/i })
+      ).toBeInTheDocument()
     })
 
     it('hides "Reset to title" again once a manual edit happens to match sluggify(title)', async () => {
@@ -1534,18 +1779,25 @@ describe('RecipeEditor page', () => {
         expect(createDraft).toHaveBeenCalled()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
       const slugInput = screen.getByLabelText('URL slug')
       await user.clear(slugInput)
       await user.type(slugInput, 'bot')
-      expect(screen.getByRole('button', { name: /^reset to title$/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /^reset to title$/i })
+      ).toBeInTheDocument()
 
       // Manually retyping the exact auto-derived value makes resetting a
       // no-op again, even though the edit was manual (slugManuallyEdited).
       await user.clear(slugInput)
       await user.type(slugInput, 'beans-on-toast')
 
-      expect(screen.queryByRole('button', { name: /^reset to title$/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^reset to title$/i })
+      ).not.toBeInTheDocument()
     })
 
     it('renders a live URL preview containing akli.dev/recipes/<slug>', async () => {
@@ -1556,10 +1808,15 @@ describe('RecipeEditor page', () => {
         expect(createDraft).toHaveBeenCalled()
       })
 
-      await user.type(screen.getByRole('textbox', { name: /title/i }), 'Beans on Toast')
+      await user.type(
+        screen.getByRole('textbox', { name: /title/i }),
+        'Beans on Toast'
+      )
 
       await waitFor(() => {
-        expect(screen.getByText(/akli\.dev\/recipes\/beans-on-toast/i)).toBeInTheDocument()
+        expect(
+          screen.getByText(/akli\.dev\/recipes\/beans-on-toast/i)
+        ).toBeInTheDocument()
       })
     })
 
@@ -1570,7 +1827,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const slugInput = screen.getByLabelText('URL slug')
@@ -1580,7 +1839,9 @@ describe('RecipeEditor page', () => {
 
       // A visible lock hint is shown, and the reset button is hidden.
       expect(screen.getByText(/images reference this url/i)).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /^reset to title$/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^reset to title$/i })
+      ).not.toBeInTheDocument()
     })
 
     it('locks the slug input while an image upload is in flight (uploadingStepIds / cover)', async () => {
@@ -1597,18 +1858,27 @@ describe('RecipeEditor page', () => {
       expect(screen.getByLabelText('URL slug')).not.toHaveAttribute('readonly')
 
       // Fire the cover upload-started callback through the ImageUpload stub.
-      await user.click(screen.getByRole('button', { name: /start upload cover image/i }))
+      await user.click(
+        screen.getByRole('button', { name: /start upload cover image/i })
+      )
 
       await waitFor(() => {
-        expect(screen.getByLabelText('URL slug')).toHaveAttribute('aria-disabled', 'true')
+        expect(screen.getByLabelText('URL slug')).toHaveAttribute(
+          'aria-disabled',
+          'true'
+        )
       })
       expect(screen.getByLabelText('URL slug')).toHaveAttribute('readonly')
 
       // Completing the upload clears the in-flight lock.
-      await user.click(screen.getByRole('button', { name: /complete upload cover image/i }))
+      await user.click(
+        screen.getByRole('button', { name: /complete upload cover image/i })
+      )
 
       await waitFor(() => {
-        expect(screen.getByLabelText('URL slug')).not.toHaveAttribute('readonly')
+        expect(screen.getByLabelText('URL slug')).not.toHaveAttribute(
+          'readonly'
+        )
       })
     })
 
@@ -1623,7 +1893,9 @@ describe('RecipeEditor page', () => {
       await fillAllRequired(user)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /publish/i })).not.toBeDisabled()
+        expect(
+          screen.getByRole('button', { name: /publish/i })
+        ).not.toBeDisabled()
       })
 
       // Type an invalid slug (leading hyphen fails ^[a-z0-9]...).
@@ -1647,7 +1919,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /update/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /update/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /update/i }))
@@ -1695,7 +1969,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const slugInput = screen.getByLabelText('URL slug')
@@ -1725,7 +2001,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       const slugInput = screen.getByLabelText('URL slug')
@@ -1741,7 +2019,9 @@ describe('RecipeEditor page', () => {
       const payload = vi.mocked(updateRecipe).mock.calls.at(-1)?.[2] ?? {}
       expect(payload).not.toHaveProperty('slug')
       // The rest of the form still saves.
-      expect(payload).toEqual(expect.objectContaining({ title: 'Spaghetti Bolognese' }))
+      expect(payload).toEqual(
+        expect.objectContaining({ title: 'Spaghetti Bolognese' })
+      )
     })
   })
 
@@ -1754,7 +2034,9 @@ describe('RecipeEditor page', () => {
       renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       await user.click(screen.getByRole('button', { name: /add step/i }))
@@ -1788,7 +2070,9 @@ describe('RecipeEditor page', () => {
         expect(screen.getByLabelText('Step 1 text')).toHaveValue('First step')
       })
 
-      await user.click(screen.getAllByRole('button', { name: /move down step 1/i })[0])
+      await user.click(
+        screen.getAllByRole('button', { name: /move down step 1/i })[0]
+      )
 
       // The text order flipped, but the stepIds travelled with their content:
       // the step-1 imageType now reflects stepB (originally second).
@@ -1821,7 +2105,9 @@ describe('RecipeEditor page', () => {
       const { container } = renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue('Spaghetti Bolognese')
+        expect(screen.getByRole('textbox', { name: /title/i })).toHaveValue(
+          'Spaghetti Bolognese'
+        )
       })
 
       expect(await axe(container)).toHaveNoViolations()
@@ -1832,7 +2118,9 @@ describe('RecipeEditor page', () => {
       const { container } = renderEditor('/admin/recipes/rec-001/edit')
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /discard draft/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /discard draft/i })
+        ).toBeInTheDocument()
       })
 
       await user.click(screen.getByRole('button', { name: /discard draft/i }))

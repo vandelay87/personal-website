@@ -7,7 +7,10 @@ const DAY_MS = 86_400_000
  * yesterday, N days (<7), "last week" (<14), N weeks (<30), then a full
  * date.
  */
-export const relativeUpdatedLabel = (isoDate: string, now: Date = new Date()): string => {
+export const relativeUpdatedLabel = (
+  isoDate: string,
+  now: Date = new Date()
+): string => {
   const updated = new Date(isoDate)
   const days = Math.round((now.getTime() - updated.getTime()) / DAY_MS)
 

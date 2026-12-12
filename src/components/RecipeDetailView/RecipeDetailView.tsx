@@ -24,7 +24,13 @@ const formatDate = (dateString: string): string => {
 
 const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
   <article className={styles.article}>
-    <Link to="/recipes" icon="←" iconSide="left" nudge="left" className={styles.backLink}>
+    <Link
+      to="/recipes"
+      icon="←"
+      iconSide="left"
+      nudge="left"
+      className={styles.backLink}
+    >
       All recipes
     </Link>
 
@@ -32,17 +38,20 @@ const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
       {recipe.coverImage.processedAt ? (
         <Image
           src={recipeImageUrl(recipe.slug, 'cover', 'medium')}
-          srcSet={imageSrcSet((variant) => recipeImageUrl(recipe.slug, 'cover', variant), [
-            'medium',
-            'full',
-          ])}
+          srcSet={imageSrcSet(
+            (variant) => recipeImageUrl(recipe.slug, 'cover', variant),
+            ['medium', 'full']
+          )}
           alt={recipe.coverImage.alt}
           priority
           aspectRatio="16/10"
           containerClassName={styles.heroImage}
         />
       ) : (
-        <ProcessingPlaceholder aspectRatio="16/10" className={styles.heroImage} />
+        <ProcessingPlaceholder
+          aspectRatio="16/10"
+          className={styles.heroImage}
+        />
       )}
     </figure>
 
@@ -84,7 +93,10 @@ const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
           <span className={styles.servesLabel}>Serves {recipe.servings}</span>
         </div>
         <p className={styles.ingredientsHint}>Tap to check off as you go.</p>
-        <RecipeIngredients ingredients={recipe.ingredients} slug={recipe.slug} />
+        <RecipeIngredients
+          ingredients={recipe.ingredients}
+          slug={recipe.slug}
+        />
       </aside>
 
       <section>

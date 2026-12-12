@@ -20,20 +20,27 @@ class ControllableResizeObserver {
   }
 
   fire(entry: Partial<ResizeObserverEntry>) {
-    this.callback([entry as ResizeObserverEntry], this as unknown as ResizeObserver)
+    this.callback(
+      [entry as ResizeObserverEntry],
+      this as unknown as ResizeObserver
+    )
   }
 }
 
 const originalResizeObserver = window.ResizeObserver
 
-const makeEntry = (blockSize: number, element: Element): Partial<ResizeObserverEntry> => ({
+const makeEntry = (
+  blockSize: number,
+  element: Element
+): Partial<ResizeObserverEntry> => ({
   target: element,
   borderBoxSize: [{ blockSize, inlineSize: 0 } as ResizeObserverSize],
 })
 
 beforeEach(() => {
   ControllableResizeObserver.instances = []
-  window.ResizeObserver = ControllableResizeObserver as unknown as typeof ResizeObserver
+  window.ResizeObserver =
+    ControllableResizeObserver as unknown as typeof ResizeObserver
 })
 
 afterEach(() => {
@@ -45,11 +52,11 @@ afterEach(() => {
 
 // Renders the hook the way a caller does: the returned ref goes on a real
 // element, so React's own ref attach / ref-cleanup semantics are exercised.
-const Harness: FC<{ show?: boolean; nodeKey?: string; propertyName?: string }> = ({
-  show = true,
-  nodeKey = 'a',
-  propertyName = '--test-height',
-}) => {
+const Harness: FC<{
+  show?: boolean
+  nodeKey?: string
+  propertyName?: string
+}> = ({ show = true, nodeKey = 'a', propertyName = '--test-height' }) => {
   const ref = useMeasuredHeightVar(propertyName)
   return show ? <div key={nodeKey} ref={ref} data-testid={nodeKey} /> : null
 }
@@ -65,14 +72,19 @@ describe('useMeasuredHeightVar', () => {
       observer.fire(makeEntry(48, element))
     })
 
-    expect(document.documentElement.style.getPropertyValue('--test-height')).toBe('48px')
+    expect(
+      document.documentElement.style.getPropertyValue('--test-height')
+    ).toBe('48px')
   })
 
   it('skips the write when a later firing rounds to the same height (caching)', () => {
     const { getByTestId } = render(<Harness />)
     const element = getByTestId('a')
     const [observer] = ControllableResizeObserver.instances
-    const setPropertySpy = vi.spyOn(document.documentElement.style, 'setProperty')
+    const setPropertySpy = vi.spyOn(
+      document.documentElement.style,
+      'setProperty'
+    )
 
     act(() => {
       observer.fire(makeEntry(48, element))
@@ -88,7 +100,9 @@ describe('useMeasuredHeightVar', () => {
       observer.fire(makeEntry(60, element))
     })
     expect(setPropertySpy).toHaveBeenCalledTimes(2)
-    expect(document.documentElement.style.getPropertyValue('--test-height')).toBe('60px')
+    expect(
+      document.documentElement.style.getPropertyValue('--test-height')
+    ).toBe('60px')
   })
 
   it('does nothing until the element exists, then attaches when it appears after mount', () => {
@@ -103,7 +117,9 @@ describe('useMeasuredHeightVar', () => {
     act(() => {
       observer.fire(makeEntry(72, element))
     })
-    expect(document.documentElement.style.getPropertyValue('--test-height')).toBe('72px')
+    expect(
+      document.documentElement.style.getPropertyValue('--test-height')
+    ).toBe('72px')
   })
 
   it('disconnects from the old node and observes the new one when the element is swapped', () => {
@@ -122,7 +138,9 @@ describe('useMeasuredHeightVar', () => {
     act(() => {
       newObserver.fire(makeEntry(96, newElement))
     })
-    expect(document.documentElement.style.getPropertyValue('--test-height')).toBe('96px')
+    expect(
+      document.documentElement.style.getPropertyValue('--test-height')
+    ).toBe('96px')
   })
 
   it('disconnects the observer on unmount', () => {
@@ -147,6 +165,8 @@ describe('useMeasuredHeightVar', () => {
       newObserver.fire(makeEntry(48, element))
     })
 
-    expect(document.documentElement.style.getPropertyValue('--other-height')).toBe('48px')
+    expect(
+      document.documentElement.style.getPropertyValue('--other-height')
+    ).toBe('48px')
   })
 })

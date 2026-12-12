@@ -3,10 +3,19 @@ import { fetchRecipes, fetchTags } from '@api/recipes'
 import ErrorBoundary from '@components/ErrorBoundary'
 import RecipeCard, { RecipeCardSkeleton } from '@components/RecipeCard'
 import RecipeSearch, { RecipeSearchSkeleton } from '@components/RecipeSearch'
-import RecipeTagFilter, { RecipeTagFilterSkeleton } from '@components/RecipeTagFilter'
+import RecipeTagFilter, {
+  RecipeTagFilterSkeleton,
+} from '@components/RecipeTagFilter'
 import Tag from '@components/Tag'
 import type { RecipeIndex, Tag as TagModel } from '@models/recipe'
-import { Suspense, use, useState, useMemo, type FC, type ReactNode } from 'react'
+import {
+  Suspense,
+  use,
+  useState,
+  useMemo,
+  type FC,
+  type ReactNode,
+} from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useSuspenseResource } from '../../hooks/useSuspenseResource'
 import { pluralize } from '../../utils/pluralize'
@@ -18,7 +27,10 @@ interface RecipesData {
 }
 
 const fetchRecipesData = (): Promise<RecipesData> =>
-  Promise.all([fetchRecipes(), fetchTags()]).then(([recipes, tags]) => ({ recipes, tags }))
+  Promise.all([fetchRecipes(), fetchTags()]).then(([recipes, tags]) => ({
+    recipes,
+    tags,
+  }))
 
 const RecipesHero: FC<{ intro?: ReactNode }> = ({ intro }) => (
   <section className={styles.hero}>
@@ -38,9 +50,9 @@ const RecipesHero: FC<{ intro?: ReactNode }> = ({ intro }) => (
 
 const RECIPES_INTRO = (
   <>
-    A small, growing collection of recipes I cook on repeat — written
-    down so they&apos;re easy to make again. I make some of these way
-    more often than I&apos;d like to admit.
+    A small, growing collection of recipes I cook on repeat — written down so
+    they&apos;re easy to make again. I make some of these way more often than
+    I&apos;d like to admit.
   </>
 )
 
@@ -73,7 +85,9 @@ const RecipesError: FC<{ onRetry: () => void }> = ({ onRetry }) => (
   <>
     <RecipesHero />
     <div className={styles.empty}>
-      <Typography variant="bodyLarge">Something went wrong loading recipes.</Typography>
+      <Typography variant="bodyLarge">
+        Something went wrong loading recipes.
+      </Typography>
       <Button variant="outline" onClick={onRetry}>
         Retry
       </Button>
@@ -81,7 +95,9 @@ const RecipesError: FC<{ onRetry: () => void }> = ({ onRetry }) => (
   </>
 )
 
-const RecipesContent: FC<{ resource: Promise<RecipesData> }> = ({ resource }) => {
+const RecipesContent: FC<{ resource: Promise<RecipesData> }> = ({
+  resource,
+}) => {
   const { recipes, tags } = use(resource)
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTag = searchParams.get('tag')
@@ -142,7 +158,9 @@ const RecipesContent: FC<{ resource: Promise<RecipesData> }> = ({ resource }) =>
 
       {filteredRecipes.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.emptyMessage}>Nothing in the kitchen matches that.</p>
+          <p className={styles.emptyMessage}>
+            Nothing in the kitchen matches that.
+          </p>
           <Tag as="button" onClick={handleClearFilters}>
             ✕ clear filters
           </Tag>
@@ -162,7 +180,10 @@ const Recipes: FC = () => {
   const { resource, retryKey, refresh } = useSuspenseResource(fetchRecipesData)
 
   return (
-    <ErrorBoundary key={retryKey} fallback={() => <RecipesError onRetry={refresh} />}>
+    <ErrorBoundary
+      key={retryKey}
+      fallback={() => <RecipesError onRetry={refresh} />}
+    >
       <Suspense fallback={<RecipesLoading />}>
         <RecipesContent resource={resource} />
       </Suspense>

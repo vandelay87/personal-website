@@ -18,6 +18,7 @@
     "resize:blog-images": "node scripts/resize-blog-images.ts",
     "preview": "vite preview",
     "format": "prettier --write . && eslint --fix .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage"

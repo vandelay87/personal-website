@@ -81,20 +81,33 @@ const Tag: FC<TagProps> = (props) => {
     }
 
     return (
-      <RouterLink to={href} className={className} style={style} onClick={onClick}>
+      <RouterLink
+        to={href}
+        className={className}
+        style={style}
+        onClick={onClick}
+      >
         {children}
       </RouterLink>
     )
   }
 
-  const removeButtonClassName = [styles.remove, removeClassName].filter(Boolean).join(' ')
-  const removeLabel = typeof children === 'string' ? `Remove ${children}` : 'Remove tag'
+  const removeButtonClassName = [styles.remove, removeClassName]
+    .filter(Boolean)
+    .join(' ')
+  const removeLabel =
+    typeof children === 'string' ? `Remove ${children}` : 'Remove tag'
 
   return (
     <span className={className} style={style}>
       {children}
       {removable && (
-        <button type="button" className={removeButtonClassName} aria-label={removeLabel} onClick={onRemove}>
+        <button
+          type="button"
+          className={removeButtonClassName}
+          aria-label={removeLabel}
+          onClick={onRemove}
+        >
           <span aria-hidden="true">&times;</span>
         </button>
       )}

@@ -26,7 +26,14 @@ import StatusBadge from '@components/StatusBadge'
 import { useAuth } from '@contexts/AuthContext'
 import { useToast } from '@contexts/ToastContext'
 import type { Recipe } from '@models/recipe'
-import { Suspense, use, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  Suspense,
+  use,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useSuspenseResource } from '../../../hooks/useSuspenseResource'
@@ -128,7 +135,9 @@ const RecipeListContent = ({
       onRefresh()
     } catch (err) {
       if (!handleSessionError(err, logout, navigate)) {
-        setMutationError(err instanceof Error ? err : new Error('Failed to update recipe'))
+        setMutationError(
+          err instanceof Error ? err : new Error('Failed to update recipe')
+        )
       }
     }
   }
@@ -142,7 +151,9 @@ const RecipeListContent = ({
       onRefresh()
     } catch (err) {
       if (!handleSessionError(err, logout, navigate)) {
-        setMutationError(err instanceof Error ? err : new Error('Failed to delete recipe'))
+        setMutationError(
+          err instanceof Error ? err : new Error('Failed to delete recipe')
+        )
       }
     }
   }
@@ -151,14 +162,21 @@ const RecipeListContent = ({
     if (sortedRecipes.length === 0) {
       return (
         <div className={`${stateBox.box} ${styles.emptyBox}`}>
-          <div className={`${stateBox.icon} ${styles.emptyIcon}`}>{iconDocument}</div>
+          <div className={`${stateBox.icon} ${styles.emptyIcon}`}>
+            {iconDocument}
+          </div>
           <Typography variant="heading2" className={stateBox.heading}>
             No recipes yet
           </Typography>
           <Typography variant="body" className={stateBox.body}>
-            Your kitchen is empty. Create your first recipe to start building the collection.
+            Your kitchen is empty. Create your first recipe to start building
+            the collection.
           </Typography>
-          <Link to="/admin/recipes/new" variant="solid" className={styles.newButton}>
+          <Link
+            to="/admin/recipes/new"
+            variant="solid"
+            className={styles.newButton}
+          >
             <IconPlus size={15} />
             Create your first recipe
           </Link>
@@ -185,7 +203,10 @@ const RecipeListContent = ({
                 </div>
                 <ul className={styles.rowMeta}>
                   {recipe.tags.map((tag) => (
-                    <li key={tag} className={`${text.tagChipBase} ${styles.tagChip}`}>
+                    <li
+                      key={tag}
+                      className={`${text.tagChipBase} ${styles.tagChip}`}
+                    >
                       {tag}
                     </li>
                   ))}
@@ -282,14 +303,21 @@ const RecipeListLoading = () => (
         <li key={index} className={styles.row}>
           <div className={styles.rowMain}>
             <div className={`${styles.rowTop} ${styles.skeletonRowTop}`}>
-              <Typography variant="heading2" className={`${styles.rowTitle} ${styles.skeletonTitle}`}>
+              <Typography
+                variant="heading2"
+                className={`${styles.rowTitle} ${styles.skeletonTitle}`}
+              >
                 <Skeleton shape="text" width={row.title} />
               </Typography>
             </div>
             <ul className={styles.rowMeta}>
               {row.tags.map((width) => (
                 <li key={width}>
-                  <Skeleton width={width} height="25px" radius="var(--radius-sm)" />
+                  <Skeleton
+                    width={width}
+                    height="25px"
+                    radius="var(--radius-sm)"
+                  />
                 </li>
               ))}
               <li className={styles.updatedLabel}>
@@ -312,11 +340,19 @@ const RecipeList = () => {
   const { getAccessToken, logout } = useAuth()
   const navigate = useNavigate()
   const { resource, retryKey, refresh } = useSuspenseResource(() =>
-    withSessionRecovery((token) => fetchAllRecipes(token), getAccessToken, logout, navigate)
+    withSessionRecovery(
+      (token) => fetchAllRecipes(token),
+      getAccessToken,
+      logout,
+      navigate
+    )
   )
 
   return (
-    <ErrorBoundary key={retryKey} fallback={() => <RecipeListError onRetry={refresh} />}>
+    <ErrorBoundary
+      key={retryKey}
+      fallback={() => <RecipeListError onRetry={refresh} />}
+    >
       <Suspense fallback={<RecipeListLoading />}>
         <RecipeListContent resource={resource} onRefresh={refresh} />
       </Suspense>

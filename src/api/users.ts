@@ -40,7 +40,10 @@ export const inviteUser = async (
   }
 }
 
-export const removeUser = async (token: string, userId: string): Promise<void> => {
+export const removeUser = async (
+  token: string,
+  userId: string
+): Promise<void> => {
   const response = await fetch(`${API_BASE}/auth/users/${userId}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },

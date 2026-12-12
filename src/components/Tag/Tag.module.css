@@ -19,8 +19,9 @@
 button.tag,
 a.tag {
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--easing-default),
-              color var(--duration-fast) var(--easing-default);
+  transition:
+    border-color var(--duration-fast) var(--easing-default),
+    color var(--duration-fast) var(--easing-default);
 }
 
 a.tag {

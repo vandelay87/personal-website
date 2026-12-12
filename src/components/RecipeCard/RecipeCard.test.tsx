@@ -30,7 +30,9 @@ describe('RecipeCard', () => {
   it('renders cover image thumbnail with alt text', () => {
     renderRecipeCard()
 
-    const img = screen.getByRole('img', { name: 'Margherita pizza on a wooden board' })
+    const img = screen.getByRole('img', {
+      name: 'Margherita pizza on a wooden board',
+    })
     expect(img).toBeInTheDocument()
   })
 

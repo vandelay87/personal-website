@@ -26,7 +26,9 @@ vi.mock('./pages/Blog/posts/index', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./pages/Blog/posts/index')>()),
   posts: [mockPostData.testPost, mockPostData.testPostNoImage],
   getPost: (slug: string) =>
-    [mockPostData.testPost, mockPostData.testPostNoImage].find((p) => p.slug === slug),
+    [mockPostData.testPost, mockPostData.testPostNoImage].find(
+      (p) => p.slug === slug
+    ),
 }))
 
 import { getMetaTags, normalisePath, escapeHtml, isKnownRoute } from './meta'
@@ -242,7 +244,9 @@ describe('getMetaTags', () => {
   describe('recipes index route /recipes', () => {
     it('returns correct description', () => {
       const meta = getMetaTags('/recipes')
-      expect(meta.description).toBe('Browse recipes for delicious home-cooked meals.')
+      expect(meta.description).toBe(
+        'Browse recipes for delicious home-cooked meals.'
+      )
     })
 
     it('returns correct canonical URL', () => {
@@ -297,7 +301,6 @@ describe('getMetaTags', () => {
   })
 
   describe('blog post route /blog/<slug>', () => {
-
     it('returns post title with site suffix', () => {
       const meta = getMetaTags('/blog/test-post')
       expect(meta.title).toBe('Test Post Title | Akli Aissat')
@@ -327,12 +330,16 @@ describe('getMetaTags', () => {
 
     it('includes og:image when post has image', () => {
       const meta = getMetaTags('/blog/test-post')
-      expect(meta.og.image).toBe('https://images.akli.dev/blog/test-post/hero-full.webp')
+      expect(meta.og.image).toBe(
+        'https://images.akli.dev/blog/test-post/hero-full.webp'
+      )
     })
 
     it('includes twitter:image when post has image', () => {
       const meta = getMetaTags('/blog/test-post')
-      expect(meta.twitter.image).toBe('https://images.akli.dev/blog/test-post/hero-full.webp')
+      expect(meta.twitter.image).toBe(
+        'https://images.akli.dev/blog/test-post/hero-full.webp'
+      )
     })
 
     it('sets twitter:card to summary_large_image when post has image', () => {
@@ -405,8 +412,16 @@ describe('getMetaTags', () => {
         { item: 'minced beef', quantity: '500', unit: 'g' },
       ],
       steps: [
-        { stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c', order: 1, text: 'Boil the pasta.' },
-        { stepId: '1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d', order: 2, text: 'Brown the mince.' },
+        {
+          stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c',
+          order: 1,
+          text: 'Boil the pasta.',
+        },
+        {
+          stepId: '1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d',
+          order: 2,
+          text: 'Brown the mince.',
+        },
       ],
       authorId: 'a1',
       authorName: 'Akli Aissat',
@@ -422,48 +437,74 @@ describe('getMetaTags', () => {
     }
 
     it('returns og:title matching the recipe title', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
       expect(meta.og.title).toBe('Spaghetti Bolognese | Akli Aissat')
     })
 
     it('returns og:description from the recipe intro', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
-      expect(meta.og.description).toBe('A classic Italian pasta dish with rich meat sauce.')
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
+      expect(meta.og.description).toBe(
+        'A classic Italian pasta dish with rich meat sauce.'
+      )
     })
 
     it('returns og:description truncated to 160 chars when intro is longer', () => {
-      const meta = getMetaTags('/recipes/long-intro-recipe', { recipe: longIntroRecipe })
+      const meta = getMetaTags('/recipes/long-intro-recipe', {
+        recipe: longIntroRecipe,
+      })
       expect(meta.og.description.length).toBeLessThanOrEqual(160)
     })
 
     it('returns og:image as the absolute images.akli.dev URL for the cover medium variant', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
-      expect(meta.og.image).toBe('https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp')
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
+      expect(meta.og.image).toBe(
+        'https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp'
+      )
     })
 
     it('returns og:type as article', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
       expect(meta.og.type).toBe('article')
     })
 
     it('returns twitter:card as summary_large_image', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
       expect(meta.twitter.card).toBe('summary_large_image')
     })
 
     it('returns twitter:title matching the recipe title', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
       expect(meta.twitter.title).toBe('Spaghetti Bolognese | Akli Aissat')
     })
 
     it('returns twitter:description from the recipe intro', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
-      expect(meta.twitter.description).toBe('A classic Italian pasta dish with rich meat sauce.')
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
+      expect(meta.twitter.description).toBe(
+        'A classic Italian pasta dish with rich meat sauce.'
+      )
     })
 
     it('returns twitter:image as the absolute images.akli.dev URL for the cover medium variant', () => {
-      const meta = getMetaTags('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
-      expect(meta.twitter.image).toBe('https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp')
+      const meta = getMetaTags('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
+      expect(meta.twitter.image).toBe(
+        'https://images.akli.dev/recipes/spaghetti-bolognese/cover-medium.webp'
+      )
     })
   })
 })
@@ -508,7 +549,10 @@ describe('isKnownRoute', () => {
     }
   )
 
-  it.each(['/Apps', '/Recipes/some-slug'])('returns false for mixed-case path %s', (path) => {
-    expect(isKnownRoute(path)).toBe(false)
-  })
+  it.each(['/Apps', '/Recipes/some-slug'])(
+    'returns false for mixed-case path %s',
+    (path) => {
+      expect(isKnownRoute(path)).toBe(false)
+    }
+  )
 })

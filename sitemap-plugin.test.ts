@@ -33,17 +33,33 @@ describe('generateSitemap', () => {
 
   it('uses the file mtime as lastmod when a filePath is provided', () => {
     const routes = [{ route: '/', filePath }]
-    const routeConfig = { '/': { priority: 1.0, changefreq: 'monthly' as const } }
+    const routeConfig = {
+      '/': { priority: 1.0, changefreq: 'monthly' as const },
+    }
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'monthly', 0.5, routeConfig)
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'monthly',
+      0.5,
+      routeConfig
+    )
 
     expect(sitemap).toContain('<lastmod>2025-01-15</lastmod>')
   })
 
   it('falls back to the current date when statSync throws for a nonexistent filePath', () => {
-    const routes = [{ route: '/apps', filePath: join(tempDir, 'does-not-exist.tsx') }]
+    const routes = [
+      { route: '/apps', filePath: join(tempDir, 'does-not-exist.tsx') },
+    ]
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'monthly', 0.5, {})
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'monthly',
+      0.5,
+      {}
+    )
 
     const today = new Date().toISOString().split('T')[0]
     expect(sitemap).toContain(`<lastmod>${today}</lastmod>`)
@@ -62,26 +78,37 @@ describe('generateSitemap', () => {
       '/apps/pokedex': { priority: 0.7, changefreq: 'monthly' as const },
     }
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'monthly', 0.5, routeConfig)
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'monthly',
+      0.5,
+      routeConfig
+    )
 
     expect(sitemap).toContain('<loc>https://akli.dev/apps/pokedex</loc>')
     expect(sitemap).toContain('<priority>0.7</priority>')
   })
 
   it('includes /apps/pokedex with correct priority and changefreq', () => {
-    const routes = [
-      { route: '/', filePath },
-      { route: '/apps/pokedex' },
-    ]
+    const routes = [{ route: '/', filePath }, { route: '/apps/pokedex' }]
 
     const routeConfig = {
       '/apps/pokedex': { priority: 0.7, changefreq: 'monthly' as const },
     }
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'weekly', 0.5, routeConfig)
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'weekly',
+      0.5,
+      routeConfig
+    )
 
     // Extract the pokedex URL block
-    const pokedexUrlMatch = sitemap.match(/<url>\s*<loc>https:\/\/akli\.dev\/apps\/pokedex<\/loc>[\s\S]*?<\/url>/)
+    const pokedexUrlMatch = sitemap.match(
+      /<url>\s*<loc>https:\/\/akli\.dev\/apps\/pokedex<\/loc>[\s\S]*?<\/url>/
+    )
     expect(pokedexUrlMatch).not.toBeNull()
 
     const pokedexBlock = pokedexUrlMatch![0]
@@ -96,7 +123,13 @@ describe('generateSitemap', () => {
       '/apps/pokedex': { priority: 0.7, changefreq: 'monthly' as const },
     }
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'monthly', 0.5, routeConfig)
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'monthly',
+      0.5,
+      routeConfig
+    )
 
     const today = new Date().toISOString().split('T')[0]
     expect(sitemap).toContain(`<lastmod>${today}</lastmod>`)
@@ -113,12 +146,20 @@ describe('generateSitemap', () => {
       '/blog/test-post': { priority: 0.6, changefreq: 'monthly' as const },
     }
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'monthly', 0.5, routeConfig)
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'monthly',
+      0.5,
+      routeConfig
+    )
 
     expect(sitemap).toContain('<loc>https://akli.dev/blog</loc>')
     expect(sitemap).toContain('<loc>https://akli.dev/blog/test-post</loc>')
 
-    const blogPostMatch = sitemap.match(/<url>\s*<loc>https:\/\/akli\.dev\/blog\/test-post<\/loc>[\s\S]*?<\/url>/)
+    const blogPostMatch = sitemap.match(
+      /<url>\s*<loc>https:\/\/akli\.dev\/blog\/test-post<\/loc>[\s\S]*?<\/url>/
+    )
     expect(blogPostMatch).not.toBeNull()
 
     const blogPostBlock = blogPostMatch![0]
@@ -136,7 +177,13 @@ describe('generateSitemap', () => {
       '/': { priority: 1.0, changefreq: 'monthly' as const },
     }
 
-    const sitemap = generateSitemap('https://akli.dev', routes, 'monthly', 0.5, routeConfig)
+    const sitemap = generateSitemap(
+      'https://akli.dev',
+      routes,
+      'monthly',
+      0.5,
+      routeConfig
+    )
 
     expect(sitemap).toContain('<loc>https://akli.dev/</loc>')
     expect(sitemap).toContain('<loc>https://akli.dev/apps</loc>')
@@ -155,7 +202,10 @@ describe('generateSitemap', () => {
 // this) never reintroduces the removed /apps/pokedex route.
 describe('vite.config.ts sitemap routes', () => {
   it('no longer references the removed /apps/pokedex route', () => {
-    const viteConfigPath = join(dirname(fileURLToPath(import.meta.url)), 'vite.config.ts')
+    const viteConfigPath = join(
+      dirname(fileURLToPath(import.meta.url)),
+      'vite.config.ts'
+    )
     const viteConfigSource = readFileSync(viteConfigPath, 'utf-8')
 
     expect(viteConfigSource).not.toContain('/apps/pokedex')

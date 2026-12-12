@@ -1,7 +1,12 @@
 import { handleSessionError, isNotFoundError } from '@api/auth'
 import { fetchRecipeByIdAdmin } from '@api/recipes'
 import { useAuth } from '@contexts/AuthContext'
-import type { ImageReadyUpdate, ImageType, Recipe, RecipeImage } from '@models/recipe'
+import type {
+  ImageReadyUpdate,
+  ImageType,
+  Recipe,
+  RecipeImage,
+} from '@models/recipe'
 import { stepImageType } from '@models/recipe'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -186,7 +191,11 @@ export const useImageProcessingPoll = (
       }
 
       try {
-        const fresh = await fetchRecipeByIdAdmin(token, tickRecipeId, controller.signal)
+        const fresh = await fetchRecipeByIdAdmin(
+          token,
+          tickRecipeId,
+          controller.signal
+        )
         if (controller.signal.aborted) return
         if (!isMountedRef.current) return
         if (activeRecipeIdRef.current !== tickRecipeId) return

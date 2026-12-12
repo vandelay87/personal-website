@@ -50,15 +50,19 @@ const createLazyPost = (content: string, hasExternalLink = false) =>
   lazy(() =>
     Promise.resolve({
       default: ({ components }: { components?: Record<string, unknown> }) => {
-        const LinkComponent = components?.a as React.ComponentType<{
-          href: string
-          children: React.ReactNode
-        }> | undefined
+        const LinkComponent = components?.a as
+          | React.ComponentType<{
+              href: string
+              children: React.ReactNode
+            }>
+          | undefined
         return (
           <div>
             {content}
             {hasExternalLink && LinkComponent && (
-              <LinkComponent href="https://external.com">External Link</LinkComponent>
+              <LinkComponent href="https://external.com">
+                External Link
+              </LinkComponent>
             )}
           </div>
         )
@@ -85,7 +89,10 @@ for (const post of mockPosts) {
 mockLazyPosts['third-post'] = lazy(() =>
   Promise.resolve({
     default: ({ components }: { components?: Record<string, unknown> }) => {
-      const PostImageComponent = components?.PostImage as React.ComponentType<{ stem: string; alt: string }>
+      const PostImageComponent = components?.PostImage as React.ComponentType<{
+        stem: string
+        alt: string
+      }>
       return <PostImageComponent stem="diagram" alt="A diagram" />
     },
   })
@@ -151,7 +158,10 @@ describe('BlogPost', () => {
     it('resolves a PostImage stem against the current post slug', async () => {
       renderWithRoute('third-post')
       const img = await screen.findByRole('img', { name: 'A diagram' })
-      expect(img).toHaveAttribute('src', 'https://images.akli.dev/blog/third-post/diagram-medium.webp')
+      expect(img).toHaveAttribute(
+        'src',
+        'https://images.akli.dev/blog/third-post/diagram-medium.webp'
+      )
       expect(img).toHaveAttribute(
         'srcset',
         'https://images.akli.dev/blog/third-post/diagram-medium.webp 800w, https://images.akli.dev/blog/third-post/diagram-full.webp 1200w'
@@ -186,21 +196,27 @@ describe('BlogPost', () => {
     it('renders Twitter/X share link with correct aria-label', async () => {
       renderWithRoute('test-post')
       await screen.findByText('MDX content here')
-      const twitterLink = screen.getByRole('link', { name: /share on (twitter|x)/i })
+      const twitterLink = screen.getByRole('link', {
+        name: /share on (twitter|x)/i,
+      })
       expect(twitterLink).toBeInTheDocument()
     })
 
     it('renders LinkedIn share link with correct aria-label', async () => {
       renderWithRoute('test-post')
       await screen.findByText('MDX content here')
-      const linkedinLink = screen.getByRole('link', { name: /share on linkedin/i })
+      const linkedinLink = screen.getByRole('link', {
+        name: /share on linkedin/i,
+      })
       expect(linkedinLink).toBeInTheDocument()
     })
 
     it('Twitter share link contains post title and URL', async () => {
       renderWithRoute('test-post')
       await screen.findByText('MDX content here')
-      const twitterLink = screen.getByRole('link', { name: /share on (twitter|x)/i })
+      const twitterLink = screen.getByRole('link', {
+        name: /share on (twitter|x)/i,
+      })
       const href = twitterLink.getAttribute('href') ?? ''
       expect(href).toContain(encodeURIComponent('Test Post'))
       expect(href).toContain(encodeURIComponent('/blog/test-post'))
@@ -209,7 +225,9 @@ describe('BlogPost', () => {
     it('LinkedIn share link contains post URL', async () => {
       renderWithRoute('test-post')
       await screen.findByText('MDX content here')
-      const linkedinLink = screen.getByRole('link', { name: /share on linkedin/i })
+      const linkedinLink = screen.getByRole('link', {
+        name: /share on linkedin/i,
+      })
       const href = linkedinLink.getAttribute('href') ?? ''
       expect(href).toContain(encodeURIComponent('/blog/test-post'))
     })
@@ -228,8 +246,12 @@ describe('BlogPost', () => {
     it('excludes the current post from related posts', async () => {
       renderWithRoute('test-post')
       await screen.findByText('MDX content here')
-      const relatedSection = screen.getByRole('region', { name: /related posts/i })
-      expect(within(relatedSection).queryByText('Test Post')).not.toBeInTheDocument()
+      const relatedSection = screen.getByRole('region', {
+        name: /related posts/i,
+      })
+      expect(
+        within(relatedSection).queryByText('Test Post')
+      ).not.toBeInTheDocument()
     })
 
     it('falls back to most recent posts when no tag overlap', async () => {
@@ -248,7 +270,9 @@ describe('BlogPost', () => {
 
       renderWithRoute('test-post')
       await screen.findByText('MDX content here')
-      expect(screen.queryByRole('region', { name: /related posts/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('region', { name: /related posts/i })
+      ).not.toBeInTheDocument()
 
       // Restore
       mockPosts.length = 0

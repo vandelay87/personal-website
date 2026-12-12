@@ -11,7 +11,10 @@ vi.mock('@contexts/AuthContext', () => ({
 
 const mockUseAuth = vi.mocked(useAuth)
 
-const renderWithRouter = (ui: ReactElement, { route = '/admin/recipes' } = {}) => {
+const renderWithRouter = (
+  ui: ReactElement,
+  { route = '/admin/recipes' } = {}
+) => {
   return render(<MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>)
 }
 
@@ -98,6 +101,8 @@ describe('AdminLayout', () => {
     )
 
     expect(screen.getByRole('link', { name: /recipes/i })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /users/i })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /users/i })
+    ).not.toBeInTheDocument()
   })
 })

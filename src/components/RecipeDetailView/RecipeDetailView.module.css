@@ -71,8 +71,9 @@
   composes: tagChipBase from '../../styles/text.module.css';
   display: inline-block;
   padding: 5px 10px;
-  transition: border-color var(--duration-fast) var(--easing-default),
-              color var(--duration-fast) var(--easing-default);
+  transition:
+    border-color var(--duration-fast) var(--easing-default),
+    color var(--duration-fast) var(--easing-default);
 }
 
 @media (prefers-reduced-motion: reduce) {

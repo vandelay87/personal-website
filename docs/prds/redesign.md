@@ -11,6 +11,7 @@ Redesign akli.dev with a modern neo-brutalist aesthetic. The site was recently m
 The Tailwind-to-CSS-Modules migration was scoped as a pixel-perfect refactor but introduced unintentional visual changes (shadow style, border radius, spacing, typography weight). Rather than patch those regressions back to the old Tailwind look, this is an opportunity to simplify the design with a clear, cohesive visual language.
 
 The current state has:
+
 - Too many animation/transition layers (hero stagger, image scale, fade-ins)
 - Inconsistent design tokens (some brutalist, some soft)
 - No clear visual identity — caught between the old Tailwind design and a half-applied new one
@@ -63,29 +64,32 @@ The target sits between these: the cleanliness of rauno/leerob with the structur
 Use system font stacks — zero external font requests.
 
 ```css
---font-sans:  system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
---font-mono:  ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+--font-sans:
+  system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+  sans-serif;
+--font-mono:
+  ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 ```
 
-| Role | Size | Weight | Font |
-|------|------|--------|------|
-| Page heading (h1) | `clamp(--font-size-4xl, 6vw, --font-size-5xl)` | 800 (extrabold) | `--font-sans` |
-| Section heading (h2) | `--font-size-3xl` (1.875rem) | 700 (bold) | `--font-sans` |
-| Body text | `--font-size-base` (1rem) | 400 (normal) | `--font-sans` |
-| Small / meta text | `--font-size-sm` (0.875rem) | 400 | `--font-sans` |
-| Code / mono accents | `--font-size-sm` | 400 | `--font-mono` |
+| Role                 | Size                                           | Weight          | Font          |
+| -------------------- | ---------------------------------------------- | --------------- | ------------- |
+| Page heading (h1)    | `clamp(--font-size-4xl, 6vw, --font-size-5xl)` | 800 (extrabold) | `--font-sans` |
+| Section heading (h2) | `--font-size-3xl` (1.875rem)                   | 700 (bold)      | `--font-sans` |
+| Body text            | `--font-size-base` (1rem)                      | 400 (normal)    | `--font-sans` |
+| Small / meta text    | `--font-size-sm` (0.875rem)                    | 400             | `--font-sans` |
+| Code / mono accents  | `--font-size-sm`                               | 400             | `--font-mono` |
 
 Simplify the font size scale. Remove sizes that aren't used:
 
 ```css
---font-size-sm:   0.875rem;  /* 14px */
---font-size-base: 1rem;      /* 16px */
---font-size-lg:   1.125rem;  /* 18px */
---font-size-xl:   1.25rem;   /* 20px */
---font-size-2xl:  1.5rem;    /* 24px */
---font-size-3xl:  1.875rem;  /* 30px */
---font-size-4xl:  2.25rem;   /* 36px — responsive heading */
---font-size-5xl:  3rem;      /* 48px — page heading */
+--font-size-sm: 0.875rem; /* 14px */
+--font-size-base: 1rem; /* 16px */
+--font-size-lg: 1.125rem; /* 18px */
+--font-size-xl: 1.25rem; /* 20px */
+--font-size-2xl: 1.5rem; /* 24px */
+--font-size-3xl: 1.875rem; /* 30px */
+--font-size-4xl: 2.25rem; /* 36px — responsive heading */
+--font-size-5xl: 3rem; /* 48px — page heading */
 ```
 
 Remove `--font-size-xs` and `--font-size-6xl` (unused extremes).
@@ -93,9 +97,10 @@ Remove `--font-size-xs` and `--font-size-6xl` (unused extremes).
 Add `--font-weight-extrabold: 800` for the page heading.
 
 Line heights:
+
 ```css
---line-height-tight:   1.2;
---line-height-normal:  1.5;
+--line-height-tight: 1.2;
+--line-height-normal: 1.5;
 --line-height-relaxed: 1.7;
 ```
 
@@ -104,33 +109,35 @@ Line heights:
 High contrast, minimal palette. One accent color.
 
 **Light mode:**
+
 ```css
---color-bg:            #FFFFFF;
---color-bg-subtle:     #F5F5F5;
---color-surface:       #FFFFFF;
---color-text:          #1A1A1A;
---color-text-strong:   #000000;
---color-text-muted:    #666666;
---color-border:        #000000;
---color-border-subtle: #E5E5E5;
---color-primary:       #2563EB;  /* blue-600 — links, buttons, accents */
---color-primary-hover: #1D4ED8;  /* blue-700 */
---color-error:         #DC2626;
+--color-bg: #ffffff;
+--color-bg-subtle: #f5f5f5;
+--color-surface: #ffffff;
+--color-text: #1a1a1a;
+--color-text-strong: #000000;
+--color-text-muted: #666666;
+--color-border: #000000;
+--color-border-subtle: #e5e5e5;
+--color-primary: #2563eb; /* blue-600 — links, buttons, accents */
+--color-primary-hover: #1d4ed8; /* blue-700 */
+--color-error: #dc2626;
 ```
 
 **Dark mode:**
+
 ```css
---color-bg:            #0A0A0A;
---color-bg-subtle:     #171717;
---color-surface:       #141414;
---color-text:          #E5E5E5;
---color-text-strong:   #FFFFFF;
---color-text-muted:    #A3A3A3;
---color-border:        #FFFFFF;
---color-border-subtle: #2E2E2E;
---color-primary:       #60A5FA;  /* blue-400 — better contrast on dark */
---color-primary-hover: #93C5FD;  /* blue-300 */
---color-error:         #F87171;
+--color-bg: #0a0a0a;
+--color-bg-subtle: #171717;
+--color-surface: #141414;
+--color-text: #e5e5e5;
+--color-text-strong: #ffffff;
+--color-text-muted: #a3a3a3;
+--color-border: #ffffff;
+--color-border-subtle: #2e2e2e;
+--color-primary: #60a5fa; /* blue-400 — better contrast on dark */
+--color-primary-hover: #93c5fd; /* blue-300 */
+--color-error: #f87171;
 ```
 
 **Remove:** all gradient tokens, secondary color set (unused after SocialCard simplification), placeholder gradient tokens. If a component needs a one-off color, use the color directly in the module file with a comment.
@@ -138,7 +145,7 @@ High contrast, minimal palette. One accent color.
 ### Borders
 
 ```css
---border-width:       2px;
+--border-width: 2px;
 --border-width-thick: 3px;
 ```
 
@@ -152,7 +159,7 @@ Brutalist = sharp corners. Minimal radius.
 
 ```css
 --radius-none: 0;
---radius-sm:   2px;   /* slight softening — buttons, cards, inputs */
+--radius-sm: 2px; /* slight softening — buttons, cards, inputs */
 --radius-full: 9999px; /* toggle thumb, profile image */
 ```
 
@@ -163,9 +170,9 @@ Remove `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-2xl`. Most element
 Hard offset shadows only. No blur.
 
 ```css
---shadow-sm:  2px 2px 0 var(--color-border);
---shadow-md:  4px 4px 0 var(--color-border);
---shadow-lg:  6px 6px 0 var(--color-border);
+--shadow-sm: 2px 2px 0 var(--color-border);
+--shadow-md: 4px 4px 0 var(--color-border);
+--shadow-lg: 6px 6px 0 var(--color-border);
 ```
 
 Remove all existing soft shadows (`--shadow-md`, `--shadow-xl`).
@@ -175,16 +182,16 @@ Remove all existing soft shadows (`--shadow-md`, `--shadow-xl`).
 Keep the existing scale but remove unused values. The scale should be:
 
 ```css
---space-1:   0.25rem;  /* 4px  */
---space-2:   0.5rem;   /* 8px  */
---space-3:   0.75rem;  /* 12px */
---space-4:   1rem;     /* 16px */
---space-6:   1.5rem;   /* 24px */
---space-8:   2rem;     /* 32px */
---space-10:  2.5rem;   /* 40px */
---space-12:  3rem;     /* 48px */
---space-16:  4rem;     /* 64px */
---space-20:  5rem;     /* 80px */
+--space-1: 0.25rem; /* 4px  */
+--space-2: 0.5rem; /* 8px  */
+--space-3: 0.75rem; /* 12px */
+--space-4: 1rem; /* 16px */
+--space-6: 1.5rem; /* 24px */
+--space-8: 2rem; /* 32px */
+--space-10: 2.5rem; /* 40px */
+--space-12: 3rem; /* 48px */
+--space-16: 4rem; /* 64px */
+--space-20: 5rem; /* 80px */
 ```
 
 Remove `--space-5` and `--space-7` (rarely used half-steps — use adjacent values instead).
@@ -362,6 +369,7 @@ The homepage hero. Simplify dramatically.
 ### Token Cleanup
 
 The current `tokens.css` has ~200 lines of tokens, many inherited from Tailwind's full scale. This redesign should reduce it to ~80-100 lines. Remove:
+
 - All gradient tokens
 - Secondary color set (keep primary + error only)
 - Unused spacing steps (`--space-5`, `--space-7`)

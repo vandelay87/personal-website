@@ -4,15 +4,16 @@
 >
 > **Hard dependency on:** [`images-cdn-phase-1.md`](./images-cdn-phase-1.md). That PRD adds the `buildMetaTags` fix to handle absolute image URLs (skip the unconditional `${BASE_URL}${image}` prefix when `image` already starts with `http`).
 >
-> **Dependency status (2026-09, PRD refresh): satisfied.** `src/meta.ts:91-92` already reads `image.startsWith('http') ? image : \`${BASE_URL}${image}\`` — phase 1's fix is merged on `main`. The original "merge blocker" language below described the state at PRD-writing time; it's no longer a blocker, kept for context.
+> **Dependency status (2026-09, PRD refresh): satisfied.** `src/meta.ts:91-92` already reads `image.startsWith('http') ? image : \`${BASE_URL}${image}\``— phase 1's fix is merged on`main`. The original "merge blocker" language below described the state at PRD-writing time; it's no longer a blocker, kept for context.
 >
 > **Epic context:** PRD 4 of 4 — the final piece of the unified images CDN epic.
+>
 > 1. `akli-infrastructure` phase 1 (done) — subdomain + recipe-images origin.
 > 2. `personal-website` phase 1 (done) — frontend cutover for recipe URLs.
 > 3. `akli-infrastructure` phase 2 (sibling above) — blog origin under same subdomain.
 > 4. **THIS PRD** — `personal-website` phase 2: move blog images to `public/blog/<post-slug>/`, update MDX/test references to `images.akli.dev/blog/<post-slug>/*`.
 >
-> **Scope note (2026-09, third update):** responsive image sizing (thumb/medium/full variants, `srcSet`) already landed in [PR #445](https://github.com/vandelay87/personal-website/pull/445), deliberately kept on the *current* live `/images/blog/` path since this PRD's CDN domain isn't deployed yet. Each of the six images is now three files (`<file>-thumb.webp`, `<file>-medium.webp`, `<file>-full.webp`), not one — see "Responsive sizing already landed" in Technical Considerations. This PRD's remaining scope is narrower than originally written: move the 18 already-sized files into `public/blog/<post-slug>/` and switch the already-wired `src`/`srcSet` URLs to the `images.akli.dev` domain. No new resizing, no new MDX authoring.
+> **Scope note (2026-09, third update):** responsive image sizing (thumb/medium/full variants, `srcSet`) already landed in [PR #445](https://github.com/vandelay87/personal-website/pull/445), deliberately kept on the _current_ live `/images/blog/` path since this PRD's CDN domain isn't deployed yet. Each of the six images is now three files (`<file>-thumb.webp`, `<file>-medium.webp`, `<file>-full.webp`), not one — see "Responsive sizing already landed" in Technical Considerations. This PRD's remaining scope is narrower than originally written: move the 18 already-sized files into `public/blog/<post-slug>/` and switch the already-wired `src`/`srcSet` URLs to the `images.akli.dev` domain. No new resizing, no new MDX authoring.
 
 ## Overview
 
@@ -121,13 +122,13 @@ Every MDX `<Image>` already carries `src`/`srcSet` pointing at two of the three 
 
 Six logical images, eighteen actual files (three sized variants each), each variant replaced with its post-nested absolute URL — domain and directory change only, filenames unchanged:
 
-| Current (`/images/blog/`) | New (`https://images.akli.dev/blog/<post-slug>/`) |
-|---|---|
-| `pokedex-desktop-thumb.webp` / `-medium.webp` / `-full.webp` | `building-a-pokedex/pokedex-desktop-{thumb,medium,full}.webp` |
-| `pokedex-mobile-thumb.webp` / `-medium.webp` / `-full.webp` | `building-a-pokedex/pokedex-mobile-{thumb,medium,full}.webp` |
-| `recipes-thumb.webp` / `-medium.webp` / `-full.webp` | `from-draft-to-published-recipe/recipes-{thumb,medium,full}.webp` |
-| `recipe-editor-thumb.webp` / `-medium.webp` / `-full.webp` | `from-draft-to-published-recipe/recipe-editor-{thumb,medium,full}.webp` |
-| `storybook-button-docs-thumb.webp` / `-medium.webp` / `-full.webp` | `akli-ui-storybook/storybook-button-docs-{thumb,medium,full}.webp` |
+| Current (`/images/blog/`)                                                    | New (`https://images.akli.dev/blog/<post-slug>/`)                            |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `pokedex-desktop-thumb.webp` / `-medium.webp` / `-full.webp`                 | `building-a-pokedex/pokedex-desktop-{thumb,medium,full}.webp`                |
+| `pokedex-mobile-thumb.webp` / `-medium.webp` / `-full.webp`                  | `building-a-pokedex/pokedex-mobile-{thumb,medium,full}.webp`                 |
+| `recipes-thumb.webp` / `-medium.webp` / `-full.webp`                         | `from-draft-to-published-recipe/recipes-{thumb,medium,full}.webp`            |
+| `recipe-editor-thumb.webp` / `-medium.webp` / `-full.webp`                   | `from-draft-to-published-recipe/recipe-editor-{thumb,medium,full}.webp`      |
+| `storybook-button-docs-thumb.webp` / `-medium.webp` / `-full.webp`           | `akli-ui-storybook/storybook-button-docs-{thumb,medium,full}.webp`           |
 | `storybook-header-public-variant-thumb.webp` / `-medium.webp` / `-full.webp` | `akli-ui-storybook/storybook-header-public-variant-{thumb,medium,full}.webp` |
 
 Each frontmatter `image:` value (pointing at the `-full` variant) flows into `buildMetaTags(...)` for OG/Twitter meta — works correctly because phase 1's `buildMetaTags` fix (absolute-URL passthrough) is already merged, see banner at top of this PRD.
@@ -139,6 +140,7 @@ One test file needs updating as part of THIS PRD's remaining scope:
 `src/meta.test.ts` uses a fictional mock fixture (`test-post-cover.jpg`/`.webp`) unrelated to the real filenames above — it was already updated by an earlier refresh of this PRD (nested, absolute form) and needs no further change here.
 
 No other surfaces are affected:
+
 - No `BlogCard` / `BlogPost` / blog-list component constructs blog image URLs.
 - Sitemap (`sitemap-plugin.ts`) doesn't reference image URLs.
 - No RSS feed exists in this project.
@@ -147,6 +149,7 @@ No other surfaces are affected:
 ### Deploy workflow `--delete` behavior
 
 `.github/workflows/deploy.yml:45` (updated 2026-09 — the PRD-time command had `--exclude` flags for `apps/sand-box/*`/`apps/pokedex/*` and read the bucket name from `secrets.S3_BUCKET_NAME`; both apps moved to their own buckets/deploy roles since, via the akli-infrastructure per-app-buckets-and-OIDC migration, so the excludes are gone and the bucket name is now a non-sensitive repo variable):
+
 ```bash
 aws s3 sync ./dist/client s3://${{ vars.AWS_S3_BUCKET_NAME }} --delete
 ```
@@ -159,7 +162,7 @@ This is **exactly what we want** per the sibling PRD's "no redirects, accept-bre
 
 Phase 1 personal-website PRD specified a fix to `buildMetaTags` that conditionally skips the `BASE_URL` prefix when the image URL is already absolute. Without that fix, the OG meta-tag URL for a blog post would become `https://akli.devhttps://images.akli.dev/blog/pokedex-desktop.webp` (broken).
 
-**Status (2026-09, PRD refresh): confirmed merged.** `src/meta.ts:91-92` reads `image.startsWith('http') ? image : \`${BASE_URL}${image}\`` — this PRD's inputs (absolute `images.akli.dev` URLs) are already handled correctly. The scenario analysis below described the risk at PRD-writing time; it's resolved, kept for context.
+**Status (2026-09, PRD refresh): confirmed merged.** `src/meta.ts:91-92` reads `image.startsWith('http') ? image : \`${BASE_URL}${image}\``— this PRD's inputs (absolute`images.akli.dev` URLs) are already handled correctly. The scenario analysis below described the risk at PRD-writing time; it's resolved, kept for context.
 
 - **Phase 1 had shipped before this PRD's PR opens** — confirmed: this is the actual outcome. `buildMetaTags` already handles absolute URLs; this PRD just changes the inputs.
 

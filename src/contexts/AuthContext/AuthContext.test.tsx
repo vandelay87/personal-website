@@ -18,21 +18,33 @@ const fakeIdToken = (payload: Record<string, unknown>): string => {
 
 const futureExp = Math.floor(Date.now() / 1000) + 3600
 const pastExp = Math.floor(Date.now() / 1000) - 3600
-const adminIdToken = fakeIdToken({ email: 'admin@example.com', 'cognito:groups': ['admin'], exp: futureExp })
+const adminIdToken = fakeIdToken({
+  email: 'admin@example.com',
+  'cognito:groups': ['admin'],
+  exp: futureExp,
+})
 const fakeAccessToken = fakeIdToken({ sub: 'user-id', exp: futureExp })
 const expiredAccessToken = fakeIdToken({ sub: 'user-id', exp: pastExp })
-const _contributorIdToken = fakeIdToken({ email: 'contributor@example.com', 'cognito:groups': ['contributor'] })
+const _contributorIdToken = fakeIdToken({
+  email: 'contributor@example.com',
+  'cognito:groups': ['contributor'],
+})
 
 const TestConsumer = () => {
-  const { user, isAuthenticated, isAdmin, login, logout, getAccessToken } = useAuth()
+  const { user, isAuthenticated, isAdmin, login, logout, getAccessToken } =
+    useAuth()
   return (
     <div>
       <span data-testid="authenticated">{String(isAuthenticated)}</span>
       <span data-testid="admin">{String(isAdmin)}</span>
       <span data-testid="user">{user ? user.email : 'none'}</span>
-      <button onClick={() => login('user@example.com', 'pass123')}>Login</button>
+      <button onClick={() => login('user@example.com', 'pass123')}>
+        Login
+      </button>
       <button onClick={logout}>Logout</button>
-      <button onClick={() => getAccessToken().then((t) => console.log(t))}>GetToken</button>
+      <button onClick={() => getAccessToken().then((t) => console.log(t))}>
+        GetToken
+      </button>
     </div>
   )
 }
@@ -173,7 +185,11 @@ describe('AuthProvider', () => {
   })
 
   it('getAccessToken auto-refreshes an expired access token and returns the new one', async () => {
-    const refreshedAccessToken = fakeIdToken({ sub: 'user-id', exp: futureExp, refreshed: true })
+    const refreshedAccessToken = fakeIdToken({
+      sub: 'user-id',
+      exp: futureExp,
+      refreshed: true,
+    })
     vi.mocked(authApi.getCurrentSession).mockReturnValue({
       accessToken: expiredAccessToken,
       refreshToken: 'refresh-current',
@@ -218,7 +234,9 @@ describe('AuthProvider', () => {
       refreshToken: 'refresh-current',
       idToken: adminIdToken,
     })
-    vi.mocked(authApi.refreshSession).mockRejectedValue(new Error('401 Unauthorized'))
+    vi.mocked(authApi.refreshSession).mockRejectedValue(
+      new Error('401 Unauthorized')
+    )
 
     let caught: Error | undefined
     const TokenConsumer = () => {

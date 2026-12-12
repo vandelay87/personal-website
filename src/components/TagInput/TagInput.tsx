@@ -26,7 +26,9 @@ const TagInput: FC<TagInputProps> = ({
 
   const filtered = inputValue
     ? existingTags.filter(
-        (t) => t.toLowerCase().startsWith(inputValue.toLowerCase()) && !tags.includes(t)
+        (t) =>
+          t.toLowerCase().startsWith(inputValue.toLowerCase()) &&
+          !tags.includes(t)
       )
     : []
 

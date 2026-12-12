@@ -14,7 +14,9 @@ describe('RecipeEditorSkeleton', () => {
     )
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
-    expect(screen.getByRole('link', { name: /back to recipes/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /back to recipes/i })
+    ).toBeInTheDocument()
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
     expect(screen.queryByRole('group')).not.toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()

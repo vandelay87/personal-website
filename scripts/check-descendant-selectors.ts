@@ -83,7 +83,8 @@ const LAYER_NAME = 'component-defaults'
  * to invite a spurious discovered candidate when this narrower glob matches
  * the package's actual per-component file layout just as easily.
  */
-const PACKAGE_COMPONENTS_CSS_GLOB = 'node_modules/@akli-dev/ui/dist/components/**/*.css'
+const PACKAGE_COMPONENTS_CSS_GLOB =
+  'node_modules/@akli-dev/ui/dist/components/**/*.css'
 
 export interface Finding {
   tsxFile: string
@@ -183,7 +184,10 @@ const stripComments = (cssText: string): string =>
  * would otherwise resolve to its unrelated `.text { ... }` block). Stripping
  * comments first avoids that false match.
  */
-export const findLayerBlock = (css: string, layerName: string): string | null => {
+export const findLayerBlock = (
+  css: string,
+  layerName: string
+): string | null => {
   const marker = `@layer ${layerName}`
   const noComments = stripComments(css)
   const markerIndex = noComments.indexOf(marker)
@@ -221,7 +225,8 @@ const iterateSelectorGroups = (cssText: string): SelectorGroup[] => {
     const trimmed = selectorText.trim()
 
     if (trimmed && !trimmed.startsWith('@')) {
-      const leadingWhitespace = selectorText.length - selectorText.trimStart().length
+      const leadingWhitespace =
+        selectorText.length - selectorText.trimStart().length
       const index = offset + lastDelim + 1 + leadingWhitespace
       const selectors = trimmed
         .split(',')
@@ -256,8 +261,14 @@ export const extractTopLevelClassNames = (cssBlock: string): Set<string> => {
  * combinators (`>`, `+`, `~`) and 3+-level nesting are intentionally excluded
  * — those aren't the shape this anti-pattern takes in this repo.
  */
-export const findCompoundSelectorsForClass = (cssText: string, className: string): SelectorMatch[] =>
-  findCompoundSelectorsForClassInGroups(iterateSelectorGroups(cssText), className)
+export const findCompoundSelectorsForClass = (
+  cssText: string,
+  className: string
+): SelectorMatch[] =>
+  findCompoundSelectorsForClassInGroups(
+    iterateSelectorGroups(cssText),
+    className
+  )
 
 /**
  * Same matching logic as `findCompoundSelectorsForClass`, but operates on an
@@ -353,7 +364,9 @@ export const extractJsxTags = (source: string, tagName: string): TagMatch[] => {
 /** Pulls the `variant="X"` value and every `styles.Y` className reference out of a single JSX opening tag's text. */
 export const parseTagUsage = (tagText: string): TagUsage => {
   const variantMatch = tagText.match(/\bvariant\s*=\s*"([^"]*)"/)
-  const classNames = [...tagText.matchAll(/\bstyles\.([A-Za-z0-9_$]+)/g)].map((m) => m[1])
+  const classNames = [...tagText.matchAll(/\bstyles\.([A-Za-z0-9_$]+)/g)].map(
+    (m) => m[1]
+  )
   return {
     variant: variantMatch ? variantMatch[1] : undefined,
     classNames: [...new Set(classNames)],
@@ -388,7 +401,10 @@ export const checkPair = (params: {
       if (!variant || !layered.has(variant)) continue
 
       for (const className of classNames) {
-        for (const { selector, index } of findCompoundSelectorsForClassInGroups(cssGroups, className)) {
+        for (const { selector, index } of findCompoundSelectorsForClassInGroups(
+          cssGroups,
+          className
+        )) {
           findings.push({
             tsxLine: lineOf(tsxSource, tag.index),
             cssLine: lineOf(cssSource, index),
@@ -506,9 +522,13 @@ export interface PackageComponentSource {
  * caller then skips that one component with a clear reason instead of
  * crashing discovery for every other component.
  */
-export const parsePackageModuleMap = (moduleJsSource: string): Map<string, string> | null => {
+export const parsePackageModuleMap = (
+  moduleJsSource: string
+): Map<string, string> | null => {
   const varValues = new Map<string, string>()
-  for (const [, varName, hashedValue] of moduleJsSource.matchAll(/\b([A-Za-z_$][\w$]*)\s*=\s*"([^"]*)"/g)) {
+  for (const [, varName, hashedValue] of moduleJsSource.matchAll(
+    /\b([A-Za-z_$][\w$]*)\s*=\s*"([^"]*)"/g
+  )) {
     varValues.set(varName, hashedValue)
   }
   if (varValues.size === 0) return null
@@ -517,7 +537,9 @@ export const parsePackageModuleMap = (moduleJsSource: string): Map<string, strin
   if (!objectLiteralMatch) return null
 
   const semanticMap = new Map<string, string>()
-  for (const [, semanticName, varName] of objectLiteralMatch[1].matchAll(/([\w$]+)\s*:\s*([A-Za-z_$][\w$]*)/g)) {
+  for (const [, semanticName, varName] of objectLiteralMatch[1].matchAll(
+    /([\w$]+)\s*:\s*([A-Za-z_$][\w$]*)/g
+  )) {
     const hashedValue = varValues.get(varName)
     if (hashedValue !== undefined) semanticMap.set(semanticName, hashedValue)
   }
@@ -576,7 +598,9 @@ export const discoverVariantComponentsFromPackageSources = (
     const rawLayeredNames = extractTopLevelClassNames(layerBlock)
     const layered = new Set<string>()
     for (const [semanticName, hashedValue] of semanticMap) {
-      if (hashedValue.split(/\s+/).some((token) => rawLayeredNames.has(token))) {
+      if (
+        hashedValue.split(/\s+/).some((token) => rawLayeredNames.has(token))
+      ) {
         layered.add(semanticName)
       }
     }
@@ -588,12 +612,18 @@ export const discoverVariantComponentsFromPackageSources = (
 }
 
 /** Logs why one @akli-dev/ui package component is being excluded from discovery, so a bad file doesn't crash the whole script. */
-const warnSkippingPackageComponent = (cssPath: string, reason: string): void => {
+const warnSkippingPackageComponent = (
+  cssPath: string,
+  reason: string
+): void => {
   console.warn(`check-descendant-selectors: skipping ${cssPath} — ${reason}`)
 }
 
 /** Globs `pattern` under `repoRoot` and reads each match into a `{path, source}` pair (path relative to `repoRoot`). */
-export const globAndReadFiles = (repoRoot: string, pattern: string): Array<{ path: string; source: string }> =>
+export const globAndReadFiles = (
+  repoRoot: string,
+  pattern: string
+): Array<{ path: string; source: string }> =>
   globSync(pattern, { cwd: repoRoot, absolute: true }).map((absPath) => ({
     path: relative(repoRoot, absPath),
     source: readFileSync(absPath, 'utf8'),
@@ -617,14 +647,23 @@ export const globAndReadFiles = (repoRoot: string, pattern: string): Array<{ pat
  * `discoverVariantComponentsFromPackageSources` doesn't have to run it again
  * on the same `cssSource` to get the block's contents.
  */
-export const globAndReadPackageComponentSources = (repoRoot: string, cssPattern: string): PackageComponentSource[] => {
+export const globAndReadPackageComponentSources = (
+  repoRoot: string,
+  cssPattern: string
+): PackageComponentSource[] => {
   const sources: PackageComponentSource[] = []
 
-  for (const { path: cssPath, source: cssSource } of globAndReadFiles(repoRoot, cssPattern)) {
+  for (const { path: cssPath, source: cssSource } of globAndReadFiles(
+    repoRoot,
+    cssPattern
+  )) {
     const layerBlock = findLayerBlock(cssSource, LAYER_NAME)
     if (layerBlock === null) continue
 
-    const moduleJsAbsPath = resolve(repoRoot, cssPath).replace(/\.css$/, '.module.js')
+    const moduleJsAbsPath = resolve(repoRoot, cssPath).replace(
+      /\.css$/,
+      '.module.js'
+    )
     let moduleJsSource: string
     try {
       moduleJsSource = readFileSync(moduleJsAbsPath, 'utf8')
@@ -651,13 +690,18 @@ export const globAndReadPackageComponentSources = (repoRoot: string, cssPattern:
  * candidate list.
  */
 const discoverVariantComponents = (repoRoot: string): DiscoveredComponent[] => [
-  ...discoverVariantComponentsFromSources(globAndReadFiles(repoRoot, 'src/components/**/*.module.css')),
+  ...discoverVariantComponentsFromSources(
+    globAndReadFiles(repoRoot, 'src/components/**/*.module.css')
+  ),
   ...discoverVariantComponentsFromPackageSources(
     globAndReadPackageComponentSources(repoRoot, PACKAGE_COMPONENTS_CSS_GLOB)
   ),
 ]
 
-const loadLayeredClassNames = (repoRoot: string, relativeCssPath: string): Set<string> => {
+const loadLayeredClassNames = (
+  repoRoot: string,
+  relativeCssPath: string
+): Set<string> => {
   const absolutePath = resolve(repoRoot, relativeCssPath)
   const css = readFileSync(absolutePath, 'utf8')
   const block = findLayerBlock(css, LAYER_NAME)
@@ -671,8 +715,13 @@ const loadLayeredClassNames = (repoRoot: string, relativeCssPath: string): Set<s
 }
 
 /** Finds a same-directory `import styles from './X.module.css'` in a .tsx file's source, and resolves it to an absolute path. */
-const resolvePairedCssPath = (tsxFile: string, tsxSource: string): string | null => {
-  const importMatch = tsxSource.match(/import\s+styles\s+from\s+['"](\.[^'"]+\.module\.css)['"]/)
+const resolvePairedCssPath = (
+  tsxFile: string,
+  tsxSource: string
+): string | null => {
+  const importMatch = tsxSource.match(
+    /import\s+styles\s+from\s+['"](\.[^'"]+\.module\.css)['"]/
+  )
   if (!importMatch) return null
   return resolve(dirname(tsxFile), importMatch[1])
 }
@@ -686,9 +735,10 @@ const resolvePairedCssPath = (tsxFile: string, tsxSource: string): string | null
 export const scanRepo = (repoRoot: string = REPO_ROOT): Finding[] => {
   const components = discoverVariantComponents(repoRoot)
 
-  const tsxFiles = globSync('src/**/*.tsx', { cwd: repoRoot, absolute: true }).filter(
-    (f) => !f.endsWith('.test.tsx')
-  )
+  const tsxFiles = globSync('src/**/*.tsx', {
+    cwd: repoRoot,
+    absolute: true,
+  }).filter((f) => !f.endsWith('.test.tsx'))
 
   const findings: Finding[] = []
 
@@ -792,15 +842,29 @@ export const checkComposesTies = (params: {
   textModuleAbsPath: string
   textModuleLayered: Set<string>
 }): ComposesFinding[] => {
-  const { cssSource, cssFilePath, repoRoot, textModuleAbsPath, textModuleLayered } = params
+  const {
+    cssSource,
+    cssFilePath,
+    repoRoot,
+    textModuleAbsPath,
+    textModuleLayered,
+  } = params
   const cssGroups = iterateSelectorGroups(cssSource)
-  const ties = findTextModuleComposesTies({ cssSource, cssFilePath, repoRoot, textModuleAbsPath })
+  const ties = findTextModuleComposesTies({
+    cssSource,
+    cssFilePath,
+    repoRoot,
+    textModuleAbsPath,
+  })
   const findings: ComposesFinding[] = []
 
   for (const { localClassName, variant, composesIndex } of ties) {
     if (!textModuleLayered.has(variant)) continue
 
-    for (const { selector, index } of findCompoundSelectorsForClassInGroups(cssGroups, localClassName)) {
+    for (const { selector, index } of findCompoundSelectorsForClassInGroups(
+      cssGroups,
+      localClassName
+    )) {
       findings.push({
         cssFile: cssFilePath,
         composesLine: lineOf(cssSource, composesIndex),
@@ -821,13 +885,19 @@ export const checkComposesTies = (params: {
 }
 
 /** Scans the whole repo for the `composes:`-based tie anti-pattern (extension 2) and returns every finding. */
-export const scanComposesRepo = (repoRoot: string = REPO_ROOT): ComposesFinding[] => {
+export const scanComposesRepo = (
+  repoRoot: string = REPO_ROOT
+): ComposesFinding[] => {
   const textModuleAbsPath = resolve(repoRoot, TEXT_MODULE_CSS_PATH)
-  const textModuleLayered = loadLayeredClassNames(repoRoot, TEXT_MODULE_CSS_PATH)
-
-  const cssFiles = globSync('src/**/*.module.css', { cwd: repoRoot, absolute: true }).filter(
-    (f) => resolve(f) !== textModuleAbsPath
+  const textModuleLayered = loadLayeredClassNames(
+    repoRoot,
+    TEXT_MODULE_CSS_PATH
   )
+
+  const cssFiles = globSync('src/**/*.module.css', {
+    cwd: repoRoot,
+    absolute: true,
+  }).filter((f) => resolve(f) !== textModuleAbsPath)
 
   const findings: ComposesFinding[] = []
 
@@ -860,18 +930,24 @@ if (isMainModule()) {
   const total = findings.length + composesFindings.length
 
   if (total === 0) {
-    console.log('check:descendant-selectors — no stale descendant-selector specificity workarounds found.')
+    console.log(
+      'check:descendant-selectors — no stale descendant-selector specificity workarounds found.'
+    )
     process.exit(0)
   }
 
-  console.error(`check:descendant-selectors — found ${total} stale descendant-selector workaround(s):\n`)
+  console.error(
+    `check:descendant-selectors — found ${total} stale descendant-selector workaround(s):\n`
+  )
 
   for (const finding of findings) {
     console.error(
       `${finding.tsxFile}:${finding.tsxLine} — <${finding.component} variant="${finding.variant}"> ` +
         `className={styles.${finding.className}}`
     )
-    console.error(`  ${finding.cssFile}:${finding.cssLine} — "${finding.selector}"`)
+    console.error(
+      `  ${finding.cssFile}:${finding.cssLine} — "${finding.selector}"`
+    )
     console.error(`  ${finding.reason}\n`)
   }
 
@@ -880,7 +956,9 @@ if (isMainModule()) {
       `${finding.cssFile}:${finding.composesLine} — .${finding.localClassName} composes: ${finding.variant} ` +
         `from text.module.css`
     )
-    console.error(`  ${finding.cssFile}:${finding.selectorLine} — "${finding.selector}"`)
+    console.error(
+      `  ${finding.cssFile}:${finding.selectorLine} — "${finding.selector}"`
+    )
     console.error(`  ${finding.reason}\n`)
   }
 

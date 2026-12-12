@@ -1,8 +1,16 @@
 import * as authApi from '@api/auth'
 import * as authContext from '@contexts/AuthContext'
 import { act, configure, renderHook, waitFor } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 
 import { useAutosave } from './useAutosave'
 
@@ -150,7 +158,11 @@ describe('useAutosave — state machine', () => {
   })
 
   it('aborts an in-flight save when a newer fire starts (previous AbortSignal is aborted)', async () => {
-    const calls: Array<{ state: Draft; signal: AbortSignal; resolve: () => void }> = []
+    const calls: Array<{
+      state: Draft
+      signal: AbortSignal
+      resolve: () => void
+    }> = []
     const saveFn = vi.fn((state: Draft, signal: AbortSignal) => {
       return new Promise<void>((resolve) => {
         calls.push({ state, signal, resolve })
@@ -211,7 +223,11 @@ describe('useAutosave — state machine', () => {
     const snapshot: Draft = { dirty: true, title: 'Hello', body: 'World' }
     const { result, rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: 'Hello', body: 'World' } as Draft } }
+      {
+        initialProps: {
+          state: { dirty: false, title: 'Hello', body: 'World' } as Draft,
+        },
+      }
     )
 
     // First dirty fire — saves.
@@ -384,7 +400,9 @@ describe('useAutosave — 401 handling', () => {
       expect(vi.mocked(authApi.handleSessionError)).toHaveBeenCalled()
     })
 
-    const [errArg, logoutArg, navigateArg] = vi.mocked(authApi.handleSessionError).mock.calls[0]
+    const [errArg, logoutArg, navigateArg] = vi.mocked(
+      authApi.handleSessionError
+    ).mock.calls[0]
     expect(errArg).toBe(authErr)
     expect(logoutArg).toBe(logoutMock)
     expect(navigateArg).toBe(navigateMock)

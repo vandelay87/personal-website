@@ -5,11 +5,11 @@ import interactions from '../../../styles/interactions.module.css'
 import text from '../../../styles/text.module.css'
 import styles from './RecipeEditor.module.css'
 
-const SkeletonField: FC<{ labelWidth: string; height?: string; hint?: boolean }> = ({
-  labelWidth,
-  height = '45px',
-  hint = false,
-}) => (
+const SkeletonField: FC<{
+  labelWidth: string
+  height?: string
+  hint?: boolean
+}> = ({ labelWidth, height = '45px', hint = false }) => (
   <div className={styles.field}>
     <span className={styles.fieldLabel}>
       <Skeleton shape="text" width={labelWidth} />
@@ -44,7 +44,11 @@ const RecipeEditorSkeleton: FC = () => (
     </Link>
 
     <div className={styles.titleBar}>
-      <Typography variant="heading1" className={styles.pageHeading} aria-hidden="true">
+      <Typography
+        variant="heading1"
+        className={styles.pageHeading}
+        aria-hidden="true"
+      >
         <Skeleton shape="text" width="140px" />
       </Typography>
       <p role="status" className={styles.hint}>

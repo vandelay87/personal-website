@@ -2,7 +2,10 @@ import type { AuthResult, AuthTokens } from '@models/auth'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'https://api.akli.dev'
 
-export const login = async (email: string, password: string): Promise<AuthResult> => {
+export const login = async (
+  email: string,
+  password: string
+): Promise<AuthResult> => {
   const response = await fetch(`${API_BASE}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

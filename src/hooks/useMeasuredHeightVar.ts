@@ -8,7 +8,9 @@ import { useCallback, type RefCallback } from 'react'
 //
 // Returns a callback ref: each node it's attached to gets its own observer,
 // disconnected by React's ref cleanup when the node is replaced or unmounts.
-export const useMeasuredHeightVar = (propertyName: string): RefCallback<HTMLElement> =>
+export const useMeasuredHeightVar = (
+  propertyName: string
+): RefCallback<HTMLElement> =>
   useCallback(
     (element: HTMLElement | null) => {
       if (!element) return
@@ -23,13 +25,18 @@ export const useMeasuredHeightVar = (propertyName: string): RefCallback<HTMLElem
         // synchronous layout read; getBoundingClientRect() covers older
         // engines without it. Also re-fires on wrap (one row -> two on narrow
         // viewports), so consumers need no wrap-aware media queries.
-        const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height
+        const height =
+          entry.borderBoxSize?.[0]?.blockSize ??
+          entry.target.getBoundingClientRect().height
         const roundedHeight = Math.round(height)
 
         if (roundedHeight === lastHeight) return
 
         lastHeight = roundedHeight
-        document.documentElement.style.setProperty(propertyName, `${roundedHeight}px`)
+        document.documentElement.style.setProperty(
+          propertyName,
+          `${roundedHeight}px`
+        )
       })
       observer.observe(element)
 

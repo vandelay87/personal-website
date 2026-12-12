@@ -16,10 +16,21 @@ export interface IngredientListProps {
   onAnnounce?: (message: string) => void
 }
 
-const IngredientList: FC<IngredientListProps> = ({ ingredients, onChange, onAnnounce }) => {
-  const { add, remove, update, moveUp, moveDown } = useReorderableList(ingredients, onChange)
+const IngredientList: FC<IngredientListProps> = ({
+  ingredients,
+  onChange,
+  onAnnounce,
+}) => {
+  const { add, remove, update, moveUp, moveDown } = useReorderableList(
+    ingredients,
+    onChange
+  )
 
-  const handleFieldChange = (index: number, field: keyof Ingredient, value: string) => {
+  const handleFieldChange = (
+    index: number,
+    field: keyof Ingredient,
+    value: string
+  ) => {
     update(index, { ...ingredients[index], [field]: value })
   }
 
@@ -53,7 +64,9 @@ const IngredientList: FC<IngredientListProps> = ({ ingredients, onChange, onAnno
                 ariaLabel={`Ingredient ${index + 1} quantity`}
                 placeholder="Qty"
                 value={ingredient.quantity}
-                onChange={(e) => handleFieldChange(index, 'quantity', e.target.value)}
+                onChange={(e) =>
+                  handleFieldChange(index, 'quantity', e.target.value)
+                }
               />
             </div>
             <div className={styles.unitField}>
@@ -61,7 +74,9 @@ const IngredientList: FC<IngredientListProps> = ({ ingredients, onChange, onAnno
                 ariaLabel={`Ingredient ${index + 1} unit`}
                 placeholder="Unit"
                 value={ingredient.unit}
-                onChange={(e) => handleFieldChange(index, 'unit', e.target.value)}
+                onChange={(e) =>
+                  handleFieldChange(index, 'unit', e.target.value)
+                }
               />
             </div>
             <div className={styles.itemField}>
@@ -69,7 +84,9 @@ const IngredientList: FC<IngredientListProps> = ({ ingredients, onChange, onAnno
                 ariaLabel={`Ingredient ${index + 1} item`}
                 placeholder="Ingredient"
                 value={ingredient.item}
-                onChange={(e) => handleFieldChange(index, 'item', e.target.value)}
+                onChange={(e) =>
+                  handleFieldChange(index, 'item', e.target.value)
+                }
               />
             </div>
             <div className={styles.actions}>
@@ -87,7 +104,12 @@ const IngredientList: FC<IngredientListProps> = ({ ingredients, onChange, onAnno
           </ListItem>
         ))}
       </List>
-      <Button onClick={handleAdd} variant="outline" iconLeft={<IconPlus size={14} />} className={styles.addButton}>
+      <Button
+        onClick={handleAdd}
+        variant="outline"
+        iconLeft={<IconPlus size={14} />}
+        className={styles.addButton}
+      >
         Add ingredient
       </Button>
     </>

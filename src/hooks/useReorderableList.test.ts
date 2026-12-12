@@ -6,7 +6,9 @@ import { useReorderableList } from './useReorderableList'
 describe('useReorderableList', () => {
   it('add appends an item', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b'], onChange)
+    )
 
     act(() => {
       result.current.add('c')
@@ -17,7 +19,9 @@ describe('useReorderableList', () => {
 
   it('remove removes item at index', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b', 'c'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b', 'c'], onChange)
+    )
 
     act(() => {
       result.current.remove(1)
@@ -39,7 +43,9 @@ describe('useReorderableList', () => {
 
   it('moveUp swaps item with previous', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b', 'c'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b', 'c'], onChange)
+    )
 
     act(() => {
       result.current.moveUp(2)
@@ -50,7 +56,9 @@ describe('useReorderableList', () => {
 
   it('moveUp does nothing at index 0 (boundary)', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b', 'c'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b', 'c'], onChange)
+    )
 
     act(() => {
       result.current.moveUp(0)
@@ -61,7 +69,9 @@ describe('useReorderableList', () => {
 
   it('moveDown swaps item with next', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b', 'c'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b', 'c'], onChange)
+    )
 
     act(() => {
       result.current.moveDown(0)
@@ -72,7 +82,9 @@ describe('useReorderableList', () => {
 
   it('moveDown does nothing at last index (boundary)', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b', 'c'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b', 'c'], onChange)
+    )
 
     act(() => {
       result.current.moveDown(2)
@@ -83,7 +95,9 @@ describe('useReorderableList', () => {
 
   it('update replaces item at index', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() => useReorderableList(['a', 'b', 'c'], onChange))
+    const { result } = renderHook(() =>
+      useReorderableList(['a', 'b', 'c'], onChange)
+    )
 
     act(() => {
       result.current.update(1, 'x')

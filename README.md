@@ -22,16 +22,16 @@ pnpm dev
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `pnpm dev` | Start dev server |
-| `pnpm build:prod` | Production build |
-| `pnpm build:dev` | Dev build (robots disallow all) |
-| `pnpm test` | Run tests |
-| `pnpm test:watch` | Run tests in watch mode |
-| `pnpm test:coverage` | Run tests with coverage |
-| `pnpm lint` | Lint with ESLint |
-| `pnpm format` | Format with Prettier + ESLint fix |
+| Command                   | Description                                                                 |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                | Start dev server                                                            |
+| `pnpm build:prod`         | Production build                                                            |
+| `pnpm build:dev`          | Dev build (robots disallow all)                                             |
+| `pnpm test`               | Run tests                                                                   |
+| `pnpm test:watch`         | Run tests in watch mode                                                     |
+| `pnpm test:coverage`      | Run tests with coverage                                                     |
+| `pnpm lint`               | Lint with ESLint                                                            |
+| `pnpm format`             | Format with Prettier + ESLint fix                                           |
 | `pnpm resize:blog-images` | Replace source blog `.webp` images with `-thumb`/`-medium`/`-full` variants |
 
 ## Project structure

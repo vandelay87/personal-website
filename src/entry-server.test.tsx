@@ -14,7 +14,9 @@ vi.mock('@api/recipes', () => ({
 const parseHtml = (html: string): Document => new JSDOM(html).window.document
 
 const findHeadImagePreloads = (document: Document): HTMLLinkElement[] => [
-  ...document.querySelectorAll<HTMLLinkElement>('head link[rel="preload"][as="image"]'),
+  ...document.querySelectorAll<HTMLLinkElement>(
+    'head link[rel="preload"][as="image"]'
+  ),
 ]
 
 describe('entry-server render', () => {
@@ -27,9 +29,7 @@ describe('entry-server render', () => {
 
     it('contains the correct <title> tag', async () => {
       const html = await render('/')
-      expect(html).toContain(
-        '<title>Akli Aissat — Full-Stack Engineer</title>'
-      )
+      expect(html).toContain('<title>Akli Aissat — Full-Stack Engineer</title>')
     })
 
     it('contains OG meta tags', async () => {
@@ -54,7 +54,7 @@ describe('entry-server render', () => {
       expect(html).not.toContain('<div id="root"></div>')
     })
 
-    it('always renders ThemeToggle in its light-theme state, since SSR has no way to know the visitor\'s real theme', async () => {
+    it("always renders ThemeToggle in its light-theme state, since SSR has no way to know the visitor's real theme", async () => {
       const html = await render('/')
       // The server always runs with no `document`, so ThemeToggle must always
       // start from its light-theme markup — the client's mount-gated
@@ -136,20 +136,22 @@ describe('entry-server render', () => {
       expect(html).toContain('property="og:title"')
       expect(html).toContain('Building a Pokedex with React and AWS')
       expect(html).toContain('property="og:type" content="article"')
-      expect(html).toContain(
-        'href="https://akli.dev/blog/building-a-pokedex"'
-      )
+      expect(html).toContain('href="https://akli.dev/blog/building-a-pokedex"')
     })
 
     it('contains OG image for blog post with image', async () => {
       const html = await render('/blog/building-a-pokedex')
       expect(html).toContain('property="og:image"')
-      expect(html).toContain('https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-full.webp')
+      expect(html).toContain(
+        'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-full.webp'
+      )
     })
 
     it('contains twitter large image card for blog post with image', async () => {
       const html = await render('/blog/building-a-pokedex')
-      expect(html).toContain('name="twitter:card" content="summary_large_image"')
+      expect(html).toContain(
+        'name="twitter:card" content="summary_large_image"'
+      )
       expect(html).toContain('name="twitter:image"')
     })
 
@@ -171,13 +173,22 @@ describe('entry-server render', () => {
         const [preload] = preloads
         expect(preload.getAttribute('fetchpriority')).toBe('high')
         expect(preload.getAttribute('href')).toBe(heroImg?.getAttribute('src'))
-        expect(preload.getAttribute('imagesrcset')).toBe(heroImg?.getAttribute('srcset'))
-        expect(preload.getAttribute('imagesizes')).toBe(heroImg?.getAttribute('sizes'))
+        expect(preload.getAttribute('imagesrcset')).toBe(
+          heroImg?.getAttribute('srcset')
+        )
+        expect(preload.getAttribute('imagesizes')).toBe(
+          heroImg?.getAttribute('sizes')
+        )
       })
 
-      it.each(['/', '/blog', '/apps'])('does not emit an image preload in <head> for the non-post route %s', async (route) => {
-        expect(findHeadImagePreloads(parseHtml(await render(route)))).toHaveLength(0)
-      })
+      it.each(['/', '/blog', '/apps'])(
+        'does not emit an image preload in <head> for the non-post route %s',
+        async (route) => {
+          expect(
+            findHeadImagePreloads(parseHtml(await render(route)))
+          ).toHaveLength(0)
+        }
+      )
     })
   })
 
@@ -225,8 +236,12 @@ describe('entry-server render', () => {
       // still renders, and the boundary ships its loading fallback plus a
       // recovery marker for the client to retry and show the real error UI.
       vi.spyOn(console, 'error').mockImplementation(() => {})
-      vi.mocked(fetchRecipes).mockRejectedValue(new Error('500 Internal Server Error'))
-      vi.mocked(fetchTags).mockRejectedValue(new Error('500 Internal Server Error'))
+      vi.mocked(fetchRecipes).mockRejectedValue(
+        new Error('500 Internal Server Error')
+      )
+      vi.mocked(fetchTags).mockRejectedValue(
+        new Error('500 Internal Server Error')
+      )
 
       const html = await render('/recipes')
 
@@ -252,8 +267,16 @@ describe('entry-server render', () => {
         { item: 'minced beef', quantity: '500', unit: 'g' },
       ],
       steps: [
-        { stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c', order: 1, text: 'Boil the pasta.' },
-        { stepId: '1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d', order: 2, text: 'Brown the mince.' },
+        {
+          stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c',
+          order: 1,
+          text: 'Boil the pasta.',
+        },
+        {
+          stepId: '1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d',
+          order: 2,
+          text: 'Brown the mince.',
+        },
       ],
       authorId: 'a1',
       authorName: 'Akli Aissat',
@@ -262,12 +285,16 @@ describe('entry-server render', () => {
     }
 
     it('produces HTML containing the recipe title', async () => {
-      const html = await render('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const html = await render('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
       expect(html).toContain('Spaghetti Bolognese')
     })
 
     it('produces HTML containing Open Graph meta tags for the recipe', async () => {
-      const html = await render('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const html = await render('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
       expect(html).toContain('property="og:title" content="Spaghetti Bolognese')
       expect(html).toContain('property="og:description"')
       expect(html).toContain('property="og:image"')
@@ -275,8 +302,12 @@ describe('entry-server render', () => {
     })
 
     it('produces HTML containing Twitter card meta tags for the recipe', async () => {
-      const html = await render('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
-      expect(html).toContain('name="twitter:card" content="summary_large_image"')
+      const html = await render('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
+      expect(html).toContain(
+        'name="twitter:card" content="summary_large_image"'
+      )
       expect(html).toContain('name="twitter:title"')
       expect(html).toContain('name="twitter:image"')
     })
@@ -289,7 +320,9 @@ describe('entry-server render', () => {
     })
 
     it('injects the recipe data script before the root div so the client can read it back before hydration', async () => {
-      const html = await render('/recipes/spaghetti-bolognese', { recipe: mockRecipe })
+      const html = await render('/recipes/spaghetti-bolognese', {
+        recipe: mockRecipe,
+      })
 
       expect(html).toContain('window.__RECIPE_DATA__=')
       expect(html.indexOf('window.__RECIPE_DATA__=')).toBeLessThan(

@@ -158,7 +158,8 @@
      (docs/design/paper/token-migration.md §3a), and 6px is an exact match. */
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background var(--duration-fast) var(--easing-default),
+  transition:
+    background var(--duration-fast) var(--easing-default),
     color var(--duration-fast) var(--easing-default);
 }
 
@@ -378,7 +379,8 @@
   padding: 6px 11px;
   gap: 6px;
   cursor: pointer;
-  transition: color var(--duration-fast) var(--easing-default),
+  transition:
+    color var(--duration-fast) var(--easing-default),
     background var(--duration-fast) var(--easing-default);
 }
 

@@ -36,7 +36,9 @@ export const fetchMyRecipes = async (token: string): Promise<Recipe[]> => {
   return response.json()
 }
 
-export const createDraft = async (token: string): Promise<{ id: string; slug: string }> => {
+export const createDraft = async (
+  token: string
+): Promise<{ id: string; slug: string }> => {
   const response = await fetch(`${API_BASE}/recipes/drafts`, {
     method: 'POST',
     headers: {
@@ -96,7 +98,10 @@ export const updateRecipe = async (
   return response.json()
 }
 
-export const publishRecipe = async (token: string, id: string): Promise<Recipe> => {
+export const publishRecipe = async (
+  token: string,
+  id: string
+): Promise<Recipe> => {
   const response = await fetch(`${API_BASE}/recipes/${id}/publish`, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
@@ -107,7 +112,10 @@ export const publishRecipe = async (token: string, id: string): Promise<Recipe> 
   return response.json()
 }
 
-export const unpublishRecipe = async (token: string, id: string): Promise<Recipe> => {
+export const unpublishRecipe = async (
+  token: string,
+  id: string
+): Promise<Recipe> => {
   const response = await fetch(`${API_BASE}/recipes/${id}/unpublish`, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
@@ -118,7 +126,10 @@ export const unpublishRecipe = async (token: string, id: string): Promise<Recipe
   return response.json()
 }
 
-export const deleteRecipe = async (token: string, id: string): Promise<void> => {
+export const deleteRecipe = async (
+  token: string,
+  id: string
+): Promise<void> => {
   const response = await fetch(`${API_BASE}/recipes/${id}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },

@@ -57,7 +57,8 @@
   align-items: flex-start;
   gap: 9px; /* no --space-* token lands on 9px (--space-2=8px, --space-3=12px) */
   background: var(--color-error-bg);
-  border: var(--border-width) solid color-mix(in srgb, var(--color-error) 34%, transparent);
+  border: var(--border-width) solid
+    color-mix(in srgb, var(--color-error) 34%, transparent);
   border-radius: var(--radius-md);
   padding: 11px 13px; /* no --space-* token lands on 11px/13px */
   margin-bottom: 18px; /* no --space-* token lands on 18px (--space-4=16px, --space-5=20px) */

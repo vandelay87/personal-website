@@ -25,7 +25,9 @@ describe('ConfirmDialog', () => {
     )
 
     expect(screen.getByText('Delete recipe')).toBeInTheDocument()
-    expect(screen.getByText('Are you sure you want to delete this recipe?')).toBeInTheDocument()
+    expect(
+      screen.getByText('Are you sure you want to delete this recipe?')
+    ).toBeInTheDocument()
   })
 
   it('does not render content when open is false', () => {
@@ -48,7 +50,12 @@ describe('ConfirmDialog', () => {
 
   it('has an accessible dialog role with aria-labelledby pointing at the title', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )
@@ -65,7 +72,12 @@ describe('ConfirmDialog', () => {
 
   it('calls onConfirm when the confirm button is clicked', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )
@@ -77,7 +89,12 @@ describe('ConfirmDialog', () => {
 
   it('calls onCancel when the cancel button is clicked', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )
@@ -101,7 +118,9 @@ describe('ConfirmDialog', () => {
       </ConfirmDialog>
     )
 
-    expect(screen.getByRole('heading', { name: /delete recipe/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /delete recipe/i })
+    ).toBeInTheDocument()
 
     const confirmButton = screen.getByRole('button', { name: 'Delete' })
     expect(confirmButton).toBeInTheDocument()
@@ -112,7 +131,12 @@ describe('ConfirmDialog', () => {
 
   it('moves focus into the dialog when it opens', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )
@@ -159,7 +183,12 @@ describe('ConfirmDialog', () => {
 
   it('closes on the native dialog cancel event (fired by the browser on Escape)', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )
@@ -172,7 +201,12 @@ describe('ConfirmDialog', () => {
 
   it('clicking the scrim outside the rendered dialog box closes it', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )
@@ -197,7 +231,12 @@ describe('ConfirmDialog', () => {
 
   it('clicking inside the rendered dialog box (its own padding) does not close it — regression for the scrim-click bug', () => {
     render(
-      <ConfirmDialog title="Delete recipe" onConfirm={mockOnConfirm} onCancel={mockOnCancel} open>
+      <ConfirmDialog
+        title="Delete recipe"
+        onConfirm={mockOnConfirm}
+        onCancel={mockOnCancel}
+        open
+      >
         Are you sure you want to delete this recipe?
       </ConfirmDialog>
     )

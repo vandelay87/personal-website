@@ -67,12 +67,13 @@ const renderLogin = (initialPath = '/admin/login') => {
   return { mockLogin, container }
 }
 
-const fillAndSubmitLoginForm = (
-  email: string,
-  password: string
-) => {
-  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: email } })
-  fireEvent.change(screen.getByLabelText(/password/i), { target: { value: password } })
+const fillAndSubmitLoginForm = (email: string, password: string) => {
+  fireEvent.change(screen.getByLabelText(/email/i), {
+    target: { value: email },
+  })
+  fireEvent.change(screen.getByLabelText(/password/i), {
+    target: { value: password },
+  })
   fireEvent.click(screen.getByRole('button', { name: /sign in/i }))
 }
 
@@ -118,7 +119,9 @@ describe('Login page', () => {
     fillAndSubmitLoginForm('wrong@example.com', 'wrongpass')
 
     await waitFor(() => {
-      expect(screen.getByText('Incorrect email or password')).toBeInTheDocument()
+      expect(
+        screen.getByText('Incorrect email or password')
+      ).toBeInTheDocument()
     })
 
     const errorAlert = screen.getByRole('alert')
@@ -176,11 +179,15 @@ describe('Login page', () => {
       expect(screen.getByLabelText(/new password/i)).toBeInTheDocument()
     })
 
-    fireEvent.change(screen.getByLabelText(/new password/i), { target: { value: 'NewPass123!' } })
+    fireEvent.change(screen.getByLabelText(/new password/i), {
+      target: { value: 'NewPass123!' },
+    })
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: 'DifferentPass456!' },
     })
-    fireEvent.click(screen.getByRole('button', { name: /set password & continue/i }))
+    fireEvent.click(
+      screen.getByRole('button', { name: /set password & continue/i })
+    )
 
     await waitFor(() => {
       expect(screen.getByText('Passwords do not match')).toBeInTheDocument()
@@ -198,11 +205,15 @@ describe('Login page', () => {
       expect(screen.getByLabelText(/new password/i)).toBeInTheDocument()
     })
 
-    fireEvent.change(screen.getByLabelText(/new password/i), { target: { value: 'NewPass123!' } })
+    fireEvent.change(screen.getByLabelText(/new password/i), {
+      target: { value: 'NewPass123!' },
+    })
     fireEvent.change(screen.getByLabelText(/confirm password/i), {
       target: { value: 'NewPass123!' },
     })
-    fireEvent.click(screen.getByRole('button', { name: /set password & continue/i }))
+    fireEvent.click(
+      screen.getByRole('button', { name: /set password & continue/i })
+    )
 
     await waitFor(() => {
       expect(screen.getByTestId('location')).toHaveTextContent('/admin/recipes')

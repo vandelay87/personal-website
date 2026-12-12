@@ -47,10 +47,12 @@ describe('ProcessingPlaceholder', () => {
 
   it('sizes its frame by aspectRatio and height and fills it with a hidden Skeleton', () => {
     const { container } = render(
-      <ProcessingPlaceholder aspectRatio="16/9" height="120px" />,
+      <ProcessingPlaceholder aspectRatio="16/9" height="120px" />
     )
 
-    const inner = container.querySelector(`.${styles.inner}`) as HTMLElement | null
+    const inner = container.querySelector(
+      `.${styles.inner}`
+    ) as HTMLElement | null
     expect(inner).not.toBeNull()
     expect(inner).toHaveStyle({ aspectRatio: '16/9', height: '120px' })
 

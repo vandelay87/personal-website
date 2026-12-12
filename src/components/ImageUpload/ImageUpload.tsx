@@ -1,9 +1,21 @@
-
-import { Button, Image, iconAddImage, iconReplace, iconUploadCloud } from '@akli-dev/ui'
+import {
+  Button,
+  Image,
+  iconAddImage,
+  iconReplace,
+  iconUploadCloud,
+} from '@akli-dev/ui'
 import { getUploadUrl } from '@api/recipes'
 import ProcessingPlaceholder from '@components/ProcessingPlaceholder'
 import { parseImageType, recipeImageUrl, type ImageType } from '@models/recipe'
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FC } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FC,
+} from 'react'
 
 import interactions from '../../styles/interactions.module.css'
 import styles from './ImageUpload.module.css'
@@ -133,7 +145,11 @@ const ImageUpload: FC<ImageUploadProps> = ({
 
     if (processedAt !== undefined) {
       return (
-        <div className={isCover ? `${styles.frame} ${styles.coverFrame}` : styles.frame}>
+        <div
+          className={
+            isCover ? `${styles.frame} ${styles.coverFrame}` : styles.frame
+          }
+        >
           <Image
             key="processed"
             src={recipeImageUrl(slug, imageType, 'medium')}
@@ -158,7 +174,11 @@ const ImageUpload: FC<ImageUploadProps> = ({
       return isCover ? (
         <ProcessingPlaceholder aspectRatio="16 / 9" />
       ) : (
-        <ProcessingPlaceholder height="96px" caption="Processing…" className={styles.stepProcessing} />
+        <ProcessingPlaceholder
+          height="96px"
+          caption="Processing…"
+          className={styles.stepProcessing}
+        />
       )
     }
 
@@ -172,10 +192,17 @@ const ImageUpload: FC<ImageUploadProps> = ({
           {iconUploadCloud}
         </span>
         <span className={styles.dropzoneLabel}>Upload a cover image</span>
-        <span className={styles.dropzoneHint}>JPG, PNG or WebP — landscape works best.</span>
+        <span className={styles.dropzoneHint}>
+          JPG, PNG or WebP — landscape works best.
+        </span>
       </button>
     ) : (
-      <Button onClick={handleClick} variant="outline" size="sm" iconLeft={iconAddImage}>
+      <Button
+        onClick={handleClick}
+        variant="outline"
+        size="sm"
+        iconLeft={iconAddImage}
+      >
         Add step image
       </Button>
     )
@@ -201,7 +228,12 @@ const ImageUpload: FC<ImageUploadProps> = ({
             ●
           </span>
           <span className={styles.errorText}>{error}</span>
-          <Button onClick={handleRetry} variant="outline" size="sm" ariaLabel="Retry">
+          <Button
+            onClick={handleRetry}
+            variant="outline"
+            size="sm"
+            ariaLabel="Retry"
+          >
             Retry
           </Button>
         </div>

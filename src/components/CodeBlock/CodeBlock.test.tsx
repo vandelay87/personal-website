@@ -10,7 +10,9 @@ const mockCodeContent = 'const greeting = "hello";\nconsole.log(greeting);'
 const mockShikiChildren = (
   <code className="shiki" data-language="typescript">
     <span className="line">
-      <span style={{ color: '#1f2328' }}>const greeting = &quot;hello&quot;;</span>
+      <span style={{ color: '#1f2328' }}>
+        const greeting = &quot;hello&quot;;
+      </span>
     </span>
     <span className="line">
       <span style={{ color: '#1f2328' }}>console.log(greeting);</span>
@@ -32,9 +34,7 @@ describe('CodeBlock', () => {
 
   it('displays filename header when data-meta contains title', () => {
     render(
-      <CodeBlock data-meta='title="handler.ts"'>
-        {mockShikiChildren}
-      </CodeBlock>
+      <CodeBlock data-meta='title="handler.ts"'>{mockShikiChildren}</CodeBlock>
     )
 
     expect(screen.getByText('handler.ts')).toBeInTheDocument()
@@ -49,11 +49,7 @@ describe('CodeBlock', () => {
   })
 
   it('does not display filename header when data-meta has no title', () => {
-    render(
-      <CodeBlock data-meta="highlight={1}">
-        {mockShikiChildren}
-      </CodeBlock>
-    )
+    render(<CodeBlock data-meta="highlight={1}">{mockShikiChildren}</CodeBlock>)
 
     expect(screen.queryByTestId('code-block-filename')).not.toBeInTheDocument()
   })

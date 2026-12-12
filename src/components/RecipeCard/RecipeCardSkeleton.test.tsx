@@ -9,7 +9,10 @@ describe('RecipeCardSkeleton', () => {
   it('hides the whole card from assistive tech', async () => {
     const { container } = render(<RecipeCardSkeleton />)
 
-    expect(container.querySelector('article')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('article')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 

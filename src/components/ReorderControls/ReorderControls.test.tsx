@@ -18,9 +18,15 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Move up ingredient 1' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Move down ingredient 1' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove ingredient 1' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Move up ingredient 1' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Move down ingredient 1' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Remove ingredient 1' })
+    ).toBeInTheDocument()
   })
 
   it('disables the move-up button when index is 0', () => {
@@ -37,7 +43,9 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Move up ingredient 1' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Move up ingredient 1' })
+    ).toBeDisabled()
   })
 
   it('enables the move-up button when index is not 0', () => {
@@ -54,7 +62,9 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Move up ingredient 2' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Move up ingredient 2' })
+    ).toBeEnabled()
   })
 
   it('disables the move-down button when index is the last item', () => {
@@ -71,7 +81,9 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Move down ingredient 3' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Move down ingredient 3' })
+    ).toBeDisabled()
   })
 
   it('enables the move-down button when index is not the last item', () => {
@@ -88,7 +100,9 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Move down ingredient 1' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Move down ingredient 1' })
+    ).toBeEnabled()
   })
 
   it('disables the remove button when count is 1', () => {
@@ -105,7 +119,9 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Remove ingredient 1' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Remove ingredient 1' })
+    ).toBeDisabled()
   })
 
   it('enables the remove button when count is greater than 1', () => {
@@ -122,7 +138,9 @@ describe('ReorderControls', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Remove ingredient 1' })).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Remove ingredient 1' })
+    ).toBeEnabled()
   })
 
   it('calls onMoveUp with the current index when the move-up button is clicked', () => {

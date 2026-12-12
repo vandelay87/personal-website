@@ -22,7 +22,7 @@ const APPS: AppCardProps[] = [
     image: {
       src: paperPlaneImgSrc,
       srcSet: paperPlaneImgSrcSet,
-      alt: 'A stick figure on a hill-top about to throw a paper plane over distance markers, beside a panel showing the plane\'s wing shape',
+      alt: "A stick figure on a hill-top about to throw a paper plane over distance markers, beside a panel showing the plane's wing shape",
     },
     href: APP_LINKS.PaperPlane,
     tag: 'Canvas · Game',
@@ -79,8 +79,8 @@ const Apps: FC = () => {
         </Typography>
         <Typography variant="bodyLarge" className={styles.lead}>
           A collection of interactive experiments and side projects. Most of
-          these started as a way to learn something new or answer a question
-          I had about how things work.
+          these started as a way to learn something new or answer a question I
+          had about how things work.
         </Typography>
       </section>
 
@@ -94,8 +94,16 @@ const Apps: FC = () => {
           ))}
         </Grid>
 
-        <aside className={styles.inProgress} aria-labelledby="in-progress-heading">
-          <Typography variant="caption" as="p" id="in-progress-heading" className={styles.eyebrow}>
+        <aside
+          className={styles.inProgress}
+          aria-labelledby="in-progress-heading"
+        >
+          <Typography
+            variant="caption"
+            as="p"
+            id="in-progress-heading"
+            className={styles.eyebrow}
+          >
             In progress
           </Typography>
           <Typography variant="body" className={styles.inProgressText}>

@@ -24,7 +24,11 @@
 
 /* Ported from _helpers.css .ds-toast:hover. */
 .toast:hover {
-  border-color: color-mix(in srgb, var(--color-text-strong) 18%, var(--color-border));
+  border-color: color-mix(
+    in srgb,
+    var(--color-text-strong) 18%,
+    var(--color-border)
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

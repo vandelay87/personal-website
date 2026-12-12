@@ -15,7 +15,13 @@ const baseRecipe: Recipe = {
     processedAt: 1_700_000_000_000,
   },
   ingredients: [{ item: 'flour', quantity: '200', unit: 'g' }],
-  steps: [{ stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c', order: 1, text: 'Mix ingredients' }],
+  steps: [
+    {
+      stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c',
+      order: 1,
+      text: 'Mix ingredients',
+    },
+  ],
   tags: ['Baking'],
   prepTime: 15,
   cookTime: 30,
@@ -58,7 +64,9 @@ describe('RecipeDetailView', () => {
     renderView(processingRecipe)
 
     expect(screen.getByText(/processing image/i)).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: 'Test cover' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('img', { name: 'Test cover' })
+    ).not.toBeInTheDocument()
   })
 
   describe('accessibility', () => {

@@ -15,7 +15,12 @@ import Recipes from './Recipes'
 
 const LocationDisplay = () => {
   const location = useLocation()
-  return <div data-testid="location">{location.pathname}{location.search}</div>
+  return (
+    <div data-testid="location">
+      {location.pathname}
+      {location.search}
+    </div>
+  )
 }
 
 vi.mock('@api/recipes', () => ({
@@ -109,7 +114,10 @@ describe('Recipes page', () => {
     // getByRole throws if a spinner's own status is also present.
     expect(screen.getByRole('status')).toHaveTextContent('Loading recipes…')
     expect(
-      screen.getByRole('heading', { level: 1, name: /the meals i cook on repeat/i })
+      screen.getByRole('heading', {
+        level: 1,
+        name: /the meals i cook on repeat/i,
+      })
     ).toBeInTheDocument()
     // The search box and tag filter are placeholders, not controls yet.
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
@@ -132,7 +140,9 @@ describe('Recipes page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /italian/i }))
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/recipes?tag=Italian')
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/recipes?tag=Italian'
+    )
     expect(screen.getByRole('button', { name: /italian/i })).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -155,13 +165,17 @@ describe('Recipes page', () => {
 
     expect(screen.getByText('Classic Margherita Pizza')).toBeInTheDocument()
 
-    const searchInput = screen.getByRole('searchbox', { name: /search recipes/i })
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search recipes/i,
+    })
     fireEvent.change(searchInput, { target: { value: 'curry' } })
 
     // RecipeSearch debounces onSearch by 300ms.
     await waitFor(() => {
       expect(screen.getByText('Thai Green Curry')).toBeInTheDocument()
-      expect(screen.queryByText('Classic Margherita Pizza')).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Classic Margherita Pizza')
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -171,14 +185,20 @@ describe('Recipes page', () => {
     expect(screen.getByText('Classic Margherita Pizza')).toBeInTheDocument()
 
     // "Spicy" only appears as a tag (on Thai Green Curry), not in any title.
-    const searchInput = screen.getByRole('searchbox', { name: /search recipes/i })
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search recipes/i,
+    })
     fireEvent.change(searchInput, { target: { value: 'spicy' } })
 
     // RecipeSearch debounces onSearch by 300ms.
     await waitFor(() => {
       expect(screen.getByText('Thai Green Curry')).toBeInTheDocument()
-      expect(screen.queryByText('Classic Margherita Pizza')).not.toBeInTheDocument()
-      expect(screen.queryByText('Italian Pasta Carbonara')).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Classic Margherita Pizza')
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Italian Pasta Carbonara')
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -187,13 +207,17 @@ describe('Recipes page', () => {
 
     expect(screen.getByText('Classic Margherita Pizza')).toBeInTheDocument()
 
-    const searchInput = screen.getByRole('searchbox', { name: /search recipes/i })
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search recipes/i,
+    })
     fireEvent.change(searchInput, { target: { value: 'carbonara' } })
 
     // RecipeSearch debounces onSearch by 300ms.
     await waitFor(() => {
       expect(screen.getByText('Italian Pasta Carbonara')).toBeInTheDocument()
-      expect(screen.queryByText('Classic Margherita Pizza')).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Classic Margherita Pizza')
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -202,14 +226,20 @@ describe('Recipes page', () => {
 
     expect(screen.getByText('Classic Margherita Pizza')).toBeInTheDocument()
 
-    const searchInput = screen.getByRole('searchbox', { name: /search recipes/i })
+    const searchInput = screen.getByRole('searchbox', {
+      name: /search recipes/i,
+    })
     fireEvent.change(searchInput, { target: { value: 'nonexistent dish xyz' } })
 
     // RecipeSearch debounces onSearch by 300ms.
     await waitFor(() => {
-      expect(screen.getByText(/nothing in the kitchen matches that/i)).toBeInTheDocument()
+      expect(
+        screen.getByText(/nothing in the kitchen matches that/i)
+      ).toBeInTheDocument()
     })
-    expect(screen.getByRole('button', { name: /clear filter/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /clear filter/i })
+    ).toBeInTheDocument()
   })
 
   it('shows "Recipes coming soon" when no recipes exist', async () => {
@@ -223,8 +253,12 @@ describe('Recipes page', () => {
 
   it('shows error state with retry button when API fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.mocked(fetchRecipes).mockRejectedValue(new Error('500 Internal Server Error'))
-    vi.mocked(fetchTags).mockRejectedValue(new Error('500 Internal Server Error'))
+    vi.mocked(fetchRecipes).mockRejectedValue(
+      new Error('500 Internal Server Error')
+    )
+    vi.mocked(fetchTags).mockRejectedValue(
+      new Error('500 Internal Server Error')
+    )
 
     await renderRecipes()
 
@@ -233,8 +267,12 @@ describe('Recipes page', () => {
 
   it('retrying after an error re-fetches and shows the recipe grid', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.mocked(fetchRecipes).mockRejectedValueOnce(new Error('500 Internal Server Error'))
-    vi.mocked(fetchTags).mockRejectedValueOnce(new Error('500 Internal Server Error'))
+    vi.mocked(fetchRecipes).mockRejectedValueOnce(
+      new Error('500 Internal Server Error')
+    )
+    vi.mocked(fetchTags).mockRejectedValueOnce(
+      new Error('500 Internal Server Error')
+    )
 
     await renderRecipes()
 
@@ -269,12 +307,18 @@ describe('Recipes page', () => {
 
       expect(screen.getByText('Classic Margherita Pizza')).toBeInTheDocument()
 
-      const searchInput = screen.getByRole('searchbox', { name: /search recipes/i })
-      fireEvent.change(searchInput, { target: { value: 'nonexistent dish xyz' } })
+      const searchInput = screen.getByRole('searchbox', {
+        name: /search recipes/i,
+      })
+      fireEvent.change(searchInput, {
+        target: { value: 'nonexistent dish xyz' },
+      })
 
       // RecipeSearch debounces onSearch by 300ms.
       await waitFor(() => {
-        expect(screen.getByText(/nothing in the kitchen matches that/i)).toBeInTheDocument()
+        expect(
+          screen.getByText(/nothing in the kitchen matches that/i)
+        ).toBeInTheDocument()
       })
       expect(await axe(container)).toHaveNoViolations()
     })
