@@ -7,9 +7,10 @@
   margin-inline: auto;
   /* SC 2.4.11: reserves room above the main landmark equal to the Header's
      real rendered height — tracked live via --header-height, a custom
-     property @akli-dev/ui's Header measures and keeps in sync, falling back
-     to the --space-16 token (see Header's docs page; covers both the
-     single-row layout and the narrow-viewport wrapped two-row state) — so
+     property @akli-dev/ui's Header measures and keeps in sync (covers both
+     the single-row layout and the narrow-viewport wrapped two-row state;
+     until it mounts, the package's --header-height token, var(--space-16),
+     applies — see Header's docs page) — so
      the header, pinned via position: sticky, never fully covers focus/scroll
      landing here or on a near-top descendant. */
   scroll-margin-block-start: var(--header-height);
