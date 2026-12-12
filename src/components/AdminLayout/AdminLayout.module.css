@@ -11,8 +11,10 @@
   overflow-x: clip;
   /* SC 2.4.11: reserves room above the main landmark equal to the Header's
      real rendered height — tracked live via --header-height, a custom
-     property a ResizeObserver in Header.tsx keeps in sync (covers both the
-     single-row layout and the narrow-viewport wrapped two-row state), so the
+     property @akli-dev/ui's Header measures and keeps in sync (covers both
+     the single-row layout and the narrow-viewport wrapped two-row state;
+     until it mounts, the package's --header-height token, var(--space-16),
+     applies — see Header's docs page), so the
      header — pinned via position: sticky — never fully covers focus/scroll
      landing here or on a near-top descendant. Mirrors PageShell.module.css
      .main. */
