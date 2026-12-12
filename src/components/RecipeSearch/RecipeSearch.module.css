@@ -26,8 +26,9 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: color var(--duration-fast) var(--easing-default),
-              background var(--duration-fast) var(--easing-default);
+  transition:
+    color var(--duration-fast) var(--easing-default),
+    background var(--duration-fast) var(--easing-default);
 }
 
 .clearButton:hover {

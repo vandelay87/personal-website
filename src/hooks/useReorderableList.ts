@@ -1,6 +1,9 @@
 import { useCallback } from 'react'
 
-export const useReorderableList = <T>(items: T[], onChange: (items: T[]) => void) => {
+export const useReorderableList = <T>(
+  items: T[],
+  onChange: (items: T[]) => void
+) => {
   const add = useCallback(
     (item: T) => {
       onChange([...items, item])

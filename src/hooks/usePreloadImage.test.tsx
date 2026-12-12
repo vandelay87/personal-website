@@ -21,7 +21,9 @@ describe('usePreloadImage', () => {
     render(<Test />)
 
     const link = await waitFor(() => {
-      const l = document.head.querySelector(`link[rel="preload"][href="${SRC}"]`)
+      const l = document.head.querySelector(
+        `link[rel="preload"][href="${SRC}"]`
+      )
       if (!l) throw new Error('no preload link')
       return l
     })
@@ -42,7 +44,9 @@ describe('usePreloadImage', () => {
     render(<Test />)
 
     const link = await waitFor(() => {
-      const l = document.head.querySelector(`link[rel="preload"][href="${SRC}"]`)
+      const l = document.head.querySelector(
+        `link[rel="preload"][href="${SRC}"]`
+      )
       if (!l) throw new Error('no preload link')
       return l
     })

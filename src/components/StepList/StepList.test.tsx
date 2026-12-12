@@ -1,6 +1,12 @@
 import { getUploadUrl } from '@api/recipes'
 import type { Step } from '@models/recipe'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,7 +23,11 @@ const mockGetUploadUrl = vi.mocked(getUploadUrl)
 const STEP_ID_1 = '11111111-1111-4111-8111-111111111111'
 const STEP_ID_2 = '22222222-2222-4222-8222-222222222222'
 
-const makeStep = (stepId: string, order: number, text: string): Step => ({ stepId, order, text })
+const makeStep = (stepId: string, order: number, text: string): Step => ({
+  stepId,
+  order,
+  text,
+})
 
 const mockGetToken = vi.fn().mockResolvedValue('token-123')
 
@@ -39,7 +49,9 @@ describe('StepList', () => {
       />
     )
 
-    const textareas = screen.getAllByRole('textbox', { name: /^step \d+ text$/i })
+    const textareas = screen.getAllByRole('textbox', {
+      name: /^step \d+ text$/i,
+    })
     expect(textareas).toHaveLength(2)
     expect(textareas[0]).toHaveValue('Preheat oven')
     expect(textareas[1]).toHaveValue('Mix ingredients')
@@ -142,7 +154,9 @@ describe('StepList', () => {
       />
     )
 
-    const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+    const moveDownButtons = screen.getAllByRole('button', {
+      name: /move down/i,
+    })
     await user.click(moveDownButtons[0])
 
     expect(onChange).toHaveBeenCalledWith([
@@ -153,7 +167,7 @@ describe('StepList', () => {
 
   // NEW (#198): reordering must keep each step's stepId attached to its content;
   // only `order` changes. This guarantees stepId-keyed image URLs survive reorder.
-  it('reordering preserves each step\'s stepId — only order changes', async () => {
+  it("reordering preserves each step's stepId — only order changes", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(
@@ -166,15 +180,27 @@ describe('StepList', () => {
       />
     )
 
-    const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+    const moveDownButtons = screen.getAllByRole('button', {
+      name: /move down/i,
+    })
     await user.click(moveDownButtons[0])
 
     const next = onChange.mock.calls[0][0] as Step[]
     // The second step's content is now first, but it carries its original stepId.
-    expect(next[0]).toMatchObject({ stepId: STEP_ID_2, text: 'Mix ingredients', order: 1 })
-    expect(next[1]).toMatchObject({ stepId: STEP_ID_1, text: 'Preheat oven', order: 2 })
+    expect(next[0]).toMatchObject({
+      stepId: STEP_ID_2,
+      text: 'Mix ingredients',
+      order: 1,
+    })
+    expect(next[1]).toMatchObject({
+      stepId: STEP_ID_1,
+      text: 'Preheat oven',
+      order: 2,
+    })
     // The set of stepIds is unchanged across the reorder.
-    expect(new Set(next.map((s) => s.stepId))).toEqual(new Set([STEP_ID_1, STEP_ID_2]))
+    expect(new Set(next.map((s) => s.stepId))).toEqual(
+      new Set([STEP_ID_1, STEP_ID_2])
+    )
   })
 
   it('after reordering two steps, the rendered step-number labels reflect the new order', async () => {
@@ -193,7 +219,9 @@ describe('StepList', () => {
     }
     render(<Wrapper />)
 
-    const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+    const moveDownButtons = screen.getAllByRole('button', {
+      name: /move down/i,
+    })
     await user.click(moveDownButtons[0])
 
     expect(screen.getByLabelText('Step 1 text')).toHaveValue('Mix ingredients')
@@ -215,21 +243,37 @@ describe('StepList', () => {
 
       // ImageUpload's step-image control now has an accessible name of
       // "Add step image" rather than a generic "Upload".
-      const uploadButtons = screen.getAllByRole('button', { name: /^add step image$/i })
+      const uploadButtons = screen.getAllByRole('button', {
+        name: /^add step image$/i,
+      })
       expect(uploadButtons).toHaveLength(2)
 
       // NEW (#228): mirrors the cover image's alt field — the alt-text input
       // only appears once the step image has finished processing (imgReady),
       // never alongside the "Add step image" ghost button (imgEmpty).
-      expect(screen.queryByLabelText('Step 1 image alt text')).not.toBeInTheDocument()
-      expect(screen.queryByLabelText('Step 2 image alt text')).not.toBeInTheDocument()
+      expect(
+        screen.queryByLabelText('Step 1 image alt text')
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByLabelText('Step 2 image alt text')
+      ).not.toBeInTheDocument()
     })
 
     it('renders the alt-text input per step once each step image is ready', () => {
       const onChange = vi.fn()
       const readySteps: Step[] = [
-        { stepId: STEP_ID_1, order: 1, text: 'Preheat oven', image: { alt: '', processedAt: 111 } },
-        { stepId: STEP_ID_2, order: 2, text: 'Mix ingredients', image: { alt: '', processedAt: 222 } },
+        {
+          stepId: STEP_ID_1,
+          order: 1,
+          text: 'Preheat oven',
+          image: { alt: '', processedAt: 111 },
+        },
+        {
+          stepId: STEP_ID_2,
+          order: 2,
+          text: 'Mix ingredients',
+          image: { alt: '', processedAt: 222 },
+        },
       ]
       render(
         <StepList
@@ -256,8 +300,12 @@ describe('StepList', () => {
         />
       )
 
-      expect(screen.queryByRole('button', { name: /^upload$/i })).not.toBeInTheDocument()
-      expect(screen.queryByLabelText('Step 1 image alt text')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^upload$/i })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByLabelText('Step 1 image alt text')
+      ).not.toBeInTheDocument()
     })
 
     it('passes processedAt through to per-step ImageUpload so the correct render branch shows', () => {
@@ -283,7 +331,9 @@ describe('StepList', () => {
       // rather than the processing placeholder — see ImageUpload's own
       // render-branch tests for the case where the placeholder legitimately
       // shows (an upload genuinely in flight).
-      expect(screen.getByRole('button', { name: /^add step image$/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /^add step image$/i })
+      ).toBeInTheDocument()
       expect(screen.queryByRole('img')).not.toBeInTheDocument()
 
       const readyStep: Step = {
@@ -331,7 +381,12 @@ describe('StepList', () => {
       await user.type(altInput, 'A')
 
       expect(onChange).toHaveBeenCalledWith([
-        { stepId: STEP_ID_1, order: 1, text: 'Preheat oven', image: { alt: 'A', processedAt: 111 } },
+        {
+          stepId: STEP_ID_1,
+          order: 1,
+          text: 'Preheat oven',
+          image: { alt: 'A', processedAt: 111 },
+        },
       ])
     })
   })
@@ -343,11 +398,13 @@ describe('StepList', () => {
   // the original slot while the step text moved. Keying by step.stepId moves each
   // ImageUpload instance (and its preview state) with its step. This test fails with
   // key={index} and passes with key={step.stepId}.
-  describe('reorder keeps each step\'s selected image preview attached to its step', () => {
+  describe("reorder keeps each step's selected image preview attached to its step", () => {
     const PREVIEW_BLOB = 'blob:preview-mock'
 
     beforeEach(() => {
-      mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://upload.example/put' })
+      mockGetUploadUrl.mockResolvedValue({
+        uploadUrl: 'https://upload.example/put',
+      })
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
       vi.stubGlobal(
         'URL',
@@ -393,9 +450,9 @@ describe('StepList', () => {
 
       // Select a file on the FIRST step's file upload input.
       const file = new File(['x'], 'photo.png', { type: 'image/png' })
-      const firstRowFileInput = within(rowFor('First step text')).getByLabelText(
-        'Upload image'
-      )
+      const firstRowFileInput = within(
+        rowFor('First step text')
+      ).getByLabelText('Upload image')
       fireEvent.change(firstRowFileInput, { target: { files: [file] } })
 
       // The preview appears synchronously in the first step's row.
@@ -429,7 +486,9 @@ describe('StepList', () => {
   // upload-only step had image === undefined and was silently dropped on reload.
   describe('uploading an image records it in form state', () => {
     beforeEach(() => {
-      mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://upload.example/put' })
+      mockGetUploadUrl.mockResolvedValue({
+        uploadUrl: 'https://upload.example/put',
+      })
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
       vi.stubGlobal(
         'URL',
@@ -448,7 +507,9 @@ describe('StepList', () => {
     it('marks the step as carrying an image once the upload completes', async () => {
       const onChange = vi.fn()
       const Wrapper = () => {
-        const [steps, setSteps] = useState<Step[]>([makeStep(STEP_ID_1, 1, 'Stir')])
+        const [steps, setSteps] = useState<Step[]>([
+          makeStep(STEP_ID_1, 1, 'Stir'),
+        ])
         return (
           <StepList
             steps={steps}
@@ -511,7 +572,9 @@ describe('StepList', () => {
         />
       )
 
-      const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+      const moveDownButtons = screen.getAllByRole('button', {
+        name: /move down/i,
+      })
       moveDownButtons.forEach((button) => {
         expect(button).toHaveClass(styles.actionButton)
       })
@@ -529,7 +592,9 @@ describe('StepList', () => {
         />
       )
 
-      const removeButtons = screen.getAllByRole('button', { name: /remove step/i })
+      const removeButtons = screen.getAllByRole('button', {
+        name: /remove step/i,
+      })
       removeButtons.forEach((button) => {
         expect(button).toHaveClass(styles.actionButton)
       })

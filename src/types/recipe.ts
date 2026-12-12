@@ -5,13 +5,13 @@ export type ImageType = 'cover' | `step-${string}`
 export const recipeImageUrl = (
   slug: string,
   imageType: ImageType,
-  variant: ImageVariant,
+  variant: ImageVariant
 ): string => `${IMAGE_BASE}/recipes/${slug}/${imageType}-${variant}.webp`
 
 export const stepImageType = (stepId: string): ImageType => `step-${stepId}`
 
 export const parseImageType = (
-  imageType: ImageType,
+  imageType: ImageType
 ): { kind: 'cover' } | { kind: 'step'; stepId: string } =>
   imageType === 'cover'
     ? { kind: 'cover' }
@@ -84,7 +84,10 @@ export interface Recipe extends RecipeIndex {
   ttl?: number
 }
 
-export const applyStepReadiness = (steps: Step[], updates: ImageReadyUpdate[]): Step[] => {
+export const applyStepReadiness = (
+  steps: Step[],
+  updates: ImageReadyUpdate[]
+): Step[] => {
   const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]))
   let changed = false
   const nextSteps = steps.map((step) => {

@@ -16,8 +16,10 @@ const TITLE_LINES = [
   ['100%', '62%'],
 ]
 
-export interface RecipeCardSkeletonProps
-  extends Pick<RecipeCardProps, 'hideTags' | 'hideMeta'> {
+export interface RecipeCardSkeletonProps extends Pick<
+  RecipeCardProps,
+  'hideTags' | 'hideMeta'
+> {
   /** The card's position in its grid, so neighbouring cards vary. */
   index?: number
 }

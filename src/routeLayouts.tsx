@@ -9,7 +9,13 @@ import { Outlet } from 'react-router-dom'
 export const AdminSuspense = ({ children }: { children: ReactNode }) => (
   <Suspense
     fallback={
-      <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--space-12) 0' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          padding: 'var(--space-12) 0',
+        }}
+      >
         <Loading />
       </div>
     }
@@ -26,7 +32,10 @@ const PUBLIC_LINKS: HeaderLink[] = [
 
 /** Public site shell: Home/Apps/Blog/Recipes/etc. */
 export const RootLayout = () => (
-  <PageShell header={<Header variant="public" links={PUBLIC_LINKS} />} footer={<Footer variant="public" />}>
+  <PageShell
+    header={<Header variant="public" links={PUBLIC_LINKS} />}
+    footer={<Footer variant="public" />}
+  >
     <ScrollToTop />
     <Outlet />
   </PageShell>
@@ -38,7 +47,10 @@ export const RootLayout = () => (
  * the admin-shell Footer too, so no `email` (no authenticated user yet).
  */
 export const LoginLayout = () => (
-  <PageShell header={<Header variant="logged-out" />} footer={<Footer variant="admin" />}>
+  <PageShell
+    header={<Header variant="logged-out" />}
+    footer={<Footer variant="admin" />}
+  >
     <ScrollToTop />
     <Outlet />
   </PageShell>

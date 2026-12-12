@@ -8,7 +8,7 @@ Two small, related pieces of work in `personal-website` that support the new `@a
 
 ## Problem Statement
 
-With `@akli-dev/ui` now holding the site's generic/reusable UI primitives (Header, Footer, Button, Typography, etc.), there's no written rule for where a *new* component should live — without one, generic components will keep landing in `personal-website` by default, drifting back toward the duplication problem the package was built to solve. Separately, once Storybook is deployed at `storybook.akli.dev` (per the `akli-ui` PRD and its `akli-infrastructure` companion, `storybook-app-routing.md`), it won't be discoverable from the site unless it's added to the Apps page, exactly as happened for Pokedex and Sand-box (see `docs/prds/pokedex-integration.md`, `docs/prds/subdomain-migration.md`).
+With `@akli-dev/ui` now holding the site's generic/reusable UI primitives (Header, Footer, Button, Typography, etc.), there's no written rule for where a _new_ component should live — without one, generic components will keep landing in `personal-website` by default, drifting back toward the duplication problem the package was built to solve. Separately, once Storybook is deployed at `storybook.akli.dev` (per the `akli-ui` PRD and its `akli-infrastructure` companion, `storybook-app-routing.md`), it won't be discoverable from the site unless it's added to the Apps page, exactly as happened for Pokedex and Sand-box (see `docs/prds/pokedex-integration.md`, `docs/prds/subdomain-migration.md`).
 
 ## Goals
 
@@ -22,7 +22,7 @@ With `@akli-dev/ui` now holding the site's generic/reusable UI primitives (Heade
 - Enforcing the classification rule via lint/CI (e.g. a script flagging "this looks generic") — a documented convention is sufficient for now; automated enforcement is a future consideration if violations become a recurring problem
 - Any change to the Storybook app itself — that's handled in the `akli-ui` repo
 - CloudFront/S3 deployment config for Storybook — that's handled in `akli-infrastructure`
-- A `personal-website` sitemap entry for Storybook — `storybook.akli.dev` is its own subdomain/origin with its own dedicated CloudFront distribution (see `akli-infrastructure`'s `storybook-app-routing.md`), not a route of this site. This mirrors Pokedex and Sand-box: their `/apps/pokedex`/`/apps/sand-box` sitemap entries were removed from `personal-website`'s sitemap once they moved to `pokedex.akli.dev`/`sandbox.akli.dev` (see `docs/prds/subdomain-migration.md`) — a separate origin isn't discoverable by adding it to *this* site's `sitemap.xml`. If Storybook wants SEO indexing, that's a sitemap on `storybook.akli.dev` itself, out of scope here.
+- A `personal-website` sitemap entry for Storybook — `storybook.akli.dev` is its own subdomain/origin with its own dedicated CloudFront distribution (see `akli-infrastructure`'s `storybook-app-routing.md`), not a route of this site. This mirrors Pokedex and Sand-box: their `/apps/pokedex`/`/apps/sand-box` sitemap entries were removed from `personal-website`'s sitemap once they moved to `pokedex.akli.dev`/`sandbox.akli.dev` (see `docs/prds/subdomain-migration.md`) — a separate origin isn't discoverable by adding it to _this_ site's `sitemap.xml`. If Storybook wants SEO indexing, that's a sitemap on `storybook.akli.dev` itself, out of scope here.
 
 ## User Stories
 
@@ -49,7 +49,7 @@ Follows the exact same pattern as the existing Pokedex/Sand-box cards (see `docs
 
 ### CLAUDE.md convention
 
-- Decision rule to document: *does the component encode UI style (spacing, color, typography, a generic interaction pattern) or does it encode what personal-website specifically does (recipes, admin/auth flows)?* Style → `@akli-dev/ui`. Domain logic → stays here.
+- Decision rule to document: _does the component encode UI style (spacing, color, typography, a generic interaction pattern) or does it encode what personal-website specifically does (recipes, admin/auth flows)?_ Style → `@akli-dev/ui`. Domain logic → stays here.
 - List the concrete v1 split for reference: `Header`, `Footer`, `ThemeToggle`, `Button`, `Typography`, `Link`, `Input`, `Card`, `Callout`, `Grid`, `Image`, `Loading`, `icons` moved to `@akli-dev/ui`; `RecipeCard`, `RecipeDetailView`, `AdminLayout`, `ProtectedRoute`, etc. stay
 - Cross-reference the `akli-ui` repo's PRD for full rationale
 
@@ -61,7 +61,7 @@ Follows the exact same pattern as the existing Pokedex/Sand-box cards (see `docs
   import storybookImgSrcSet from '../../assets/storybook.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset'
   ```
 - `AppCardProps` shape already supports this (`title`, `description`, `image: { src, srcSet, alt }`, `href`, `tag`) — no component changes needed, only a new `APP_LINKS`/`APPS` entry
-- No sitemap change: `storybook.akli.dev` is a separate origin, not a `personal-website` route — nothing to add via the sitemap plugin's `additionalRoutes` (see Non-Goals). This differs from how Pokedex/Sand-box were originally integrated (`docs/prds/pokedex-integration.md` predates their subdomain move) — follow the *current* Apps-page pattern (`APP_LINKS`, no sitemap entry), not that PRD's now-superseded sitemap step
+- No sitemap change: `storybook.akli.dev` is a separate origin, not a `personal-website` route — nothing to add via the sitemap plugin's `additionalRoutes` (see Non-Goals). This differs from how Pokedex/Sand-box were originally integrated (`docs/prds/pokedex-integration.md` predates their subdomain move) — follow the _current_ Apps-page pattern (`APP_LINKS`, no sitemap entry), not that PRD's now-superseded sitemap step
 - Prerequisite: Storybook must actually be built, deployed, and reachable at `storybook.akli.dev` before this card is meaningful to ship — sequenced after the `akli-ui` PRD's milestone 5 and the `akli-infrastructure` PRD (`storybook-app-routing.md`) both land
 - Prerequisite: the user must provide a Storybook screenshot as a `.webp` file
 

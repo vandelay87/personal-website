@@ -22,13 +22,17 @@ const searchIcon = (
   </svg>
 )
 
-const RecipeSearch: FC<RecipeSearchProps> = ({ value: controlledValue, onSearch }) => {
+const RecipeSearch: FC<RecipeSearchProps> = ({
+  value: controlledValue,
+  onSearch,
+}) => {
   const [value, setValue] = useState(controlledValue)
 
   // Adjusted here during render (React's "adjusting state when a prop
   // changes" pattern) rather than in an effect, since resyncing to a new
   // controlled value doesn't need to synchronize with anything external.
-  const [prevControlledValue, setPrevControlledValue] = useState(controlledValue)
+  const [prevControlledValue, setPrevControlledValue] =
+    useState(controlledValue)
   if (controlledValue !== prevControlledValue) {
     setPrevControlledValue(controlledValue)
     setValue(controlledValue)
@@ -43,7 +47,11 @@ const RecipeSearch: FC<RecipeSearchProps> = ({ value: controlledValue, onSearch 
   }, [value, onSearch])
 
   return (
-    <form className={styles.wrapper} role="search" onSubmit={(e) => e.preventDefault()}>
+    <form
+      className={styles.wrapper}
+      role="search"
+      onSubmit={(e) => e.preventDefault()}
+    >
       <Input
         type="search"
         ariaLabel="Search recipes"

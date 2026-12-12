@@ -16,7 +16,11 @@ describe('TagInput', () => {
 
   it('shows autocomplete dropdown matching input text when existingTags provided', () => {
     render(
-      <TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian', 'Indian', 'Irish']} />
+      <TagInput
+        tags={[]}
+        onChange={mockOnChange}
+        existingTags={['Italian', 'Indian', 'Irish']}
+      />
     )
 
     const input = screen.getByRole('combobox')
@@ -41,7 +45,11 @@ describe('TagInput', () => {
 
   it('adds tag on clicking suggestion', () => {
     render(
-      <TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian', 'Indian']} />
+      <TagInput
+        tags={[]}
+        onChange={mockOnChange}
+        existingTags={['Italian', 'Indian']}
+      />
     )
 
     const input = screen.getByRole('combobox')
@@ -54,7 +62,11 @@ describe('TagInput', () => {
 
   it('creates new tag for non-matching input on Enter', () => {
     render(
-      <TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian', 'Indian']} />
+      <TagInput
+        tags={[]}
+        onChange={mockOnChange}
+        existingTags={['Italian', 'Indian']}
+      />
     )
 
     const input = screen.getByRole('combobox')
@@ -76,7 +88,9 @@ describe('TagInput', () => {
   })
 
   it('has aria-expanded attribute', () => {
-    render(<TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian']} />)
+    render(
+      <TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian']} />
+    )
 
     const input = screen.getByRole('combobox')
 
@@ -242,7 +256,9 @@ describe('TagInput', () => {
   })
 
   it('ArrowDown/ArrowUp are no-ops when no suggestions are open', () => {
-    render(<TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian']} />)
+    render(
+      <TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian']} />
+    )
 
     const input = screen.getByRole('combobox')
 
@@ -259,7 +275,9 @@ describe('TagInput', () => {
   // aria-activedescendant tracking (#237)
 
   it('has no aria-activedescendant on initial render', () => {
-    render(<TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian']} />)
+    render(
+      <TagInput tags={[]} onChange={mockOnChange} existingTags={['Italian']} />
+    )
 
     const input = screen.getByRole('combobox')
 

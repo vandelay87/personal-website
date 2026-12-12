@@ -1,7 +1,16 @@
 // @vitest-environment node
 import { Writable } from 'node:stream'
 import type { Recipe } from '@models/recipe'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 
 interface CapturedMetadata {
   statusCode?: number
@@ -20,11 +29,13 @@ const createMockWritable = () => {
 }
 
 let capturedMetadata: CapturedMetadata = {}
-let innerHandler: ((
-  event: Record<string, unknown>,
-  responseStream: Writable,
-  context: unknown
-) => Promise<void>) | null = null
+let innerHandler:
+  | ((
+      event: Record<string, unknown>,
+      responseStream: Writable,
+      context: unknown
+    ) => Promise<void>)
+  | null = null
 
 // Set up the awslambda global mock once before all tests
 beforeAll(() => {
@@ -120,9 +131,7 @@ describe('lambda-handler (streaming)', { timeout: 30_000 }, () => {
 
     it('writes HTML containing a <title> tag for /', async () => {
       const { body } = await invokeHandler('/')
-      expect(body).toContain(
-        '<title>Akli Aissat — Full-Stack Engineer</title>'
-      )
+      expect(body).toContain('<title>Akli Aissat — Full-Stack Engineer</title>')
     })
 
     it('sets statusCode 200 for the /apps route', async () => {
@@ -178,7 +187,13 @@ describe('lambda-handler (streaming)', { timeout: 30_000 }, () => {
       createdAt: '2026-03-01T12:00:00Z',
       intro: 'A classic Italian pasta dish.',
       ingredients: [{ item: 'spaghetti', quantity: '400', unit: 'g' }],
-      steps: [{ stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c', order: 1, text: 'Boil the pasta.' }],
+      steps: [
+        {
+          stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c',
+          order: 1,
+          text: 'Boil the pasta.',
+        },
+      ],
       authorId: 'a1',
       authorName: 'Akli Aissat',
       updatedAt: '2026-03-02T10:00:00Z',
@@ -199,7 +214,9 @@ describe('lambda-handler (streaming)', { timeout: 30_000 }, () => {
     it('returns 200 with public caching for a recipe the API finds', async () => {
       fetchMock.mockResolvedValue(Response.json(recipe))
       const { metadata } = await invokeHandler('/recipes/spaghetti-bolognese')
-      expect(fetchMock).toHaveBeenCalledWith('https://api.akli.dev/recipes/spaghetti-bolognese')
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.akli.dev/recipes/spaghetti-bolognese'
+      )
       expect(metadata.statusCode).toBe(200)
       expect(metadata.headers?.['Cache-Control']).toBe('public, max-age=60')
     })
@@ -221,11 +238,14 @@ describe('lambda-handler (streaming)', { timeout: 30_000 }, () => {
     it.each([
       ['/recipes/..%2Fusers', 'https://api.akli.dev/recipes/..%2Fusers'],
       ['/recipes/foo%3Fx%3D1', 'https://api.akli.dev/recipes/foo%3Fx%3D1'],
-    ])('keeps the encoded slug from %s under /recipes/ in the API URL', async (path, expectedUrl) => {
-      fetchMock.mockResolvedValue(new Response(null, { status: 404 }))
-      await invokeHandler(path)
-      expect(fetchMock).toHaveBeenCalledWith(expectedUrl)
-    })
+    ])(
+      'keeps the encoded slug from %s under /recipes/ in the API URL',
+      async (path, expectedUrl) => {
+        fetchMock.mockResolvedValue(new Response(null, { status: 404 }))
+        await invokeHandler(path)
+        expect(fetchMock).toHaveBeenCalledWith(expectedUrl)
+      }
+    )
   })
 
   describe('error handling', () => {

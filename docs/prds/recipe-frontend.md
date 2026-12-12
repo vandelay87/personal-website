@@ -43,6 +43,7 @@ The recipe API (PRD 2) stores and serves recipe data, but there is no way for vi
 Follow the existing `AppsCta` pattern: a `<section>` with a heading, body text, and link to `/recipes`. Display up to 3 latest recipe cards (cover image thumbnail, title, tags). Positioned after the `AppsCta` section on the homepage. If fewer than 3 published recipes exist, show however many are available (1 or 2 cards).
 
 **States:**
+
 - **Loading:** Show skeleton placeholders (2–3 card-shaped blocks) while the API response is pending.
 - **Empty:** If no published recipes exist, hide the entire section (don't show an empty callout).
 - **Error:** Hide the section silently — the homepage should not break if the recipe API is unavailable.
@@ -52,6 +53,7 @@ Follow the existing `AppsCta` pattern: a `<section>` with a heading, body text, 
 Follow the Blog page pattern with adaptations for recipe-specific content.
 
 **Layout:**
+
 - Page heading: "Recipes"
 - Intro text below heading
 - Search input: text field at the top that filters recipes by title and ingredient names as the user types (client-side, debounced)
@@ -59,12 +61,14 @@ Follow the Blog page pattern with adaptations for recipe-specific content.
 - Recipe grid: responsive card grid (1 column mobile, 2 columns tablet, 3 columns desktop)
 
 **Recipe card:**
+
 - Cover image (thumbnail variant, `400px`)
 - Recipe title (linked to detail page)
 - Tags (displayed as small labels)
 - Metadata row: prep time, cook time, servings (with icons or labels)
 
 **States:**
+
 - **Loading:** Skeleton card grid (6 placeholder cards).
 - **Empty (no recipes):** "Recipes coming soon" message (same pattern as Blog empty state).
 - **Empty (filter/search, no matches):** "No recipes found" with a "Clear filter" button (same pattern as Blog).
@@ -73,6 +77,7 @@ Follow the Blog page pattern with adaptations for recipe-specific content.
 ### Recipe Detail Page — `/recipes/{slug}`
 
 **Layout:**
+
 - Cover image (hero) with `srcSet` offering medium (800w) and full (1200w) variants, constrained to `var(--max-w-site)` width, with `alt` text
 - Recipe title (h1)
 - Author name and date
@@ -83,11 +88,13 @@ Follow the Blog page pattern with adaptations for recipe-specific content.
 - Steps: numbered list, each step with text and optional image (medium variant, `800px`)
 
 **States:**
+
 - **Loading:** Skeleton layout matching the content structure. Only shown on client-side navigation (SSR provides initial content).
 - **Not found:** 404 page (reuse existing `NotFound` component).
 - **Error:** Error message with retry button.
 
 **Open Graph meta tags** (injected during SSR):
+
 - `og:title` — recipe title
 - `og:description` — recipe intro text (truncated to 160 chars)
 - `og:image` — cover image medium variant URL
@@ -114,6 +121,7 @@ All components must support dark mode via the existing `data-theme` attribute an
 ### New Routes
 
 Add to `src/App.tsx`:
+
 - `/recipes` → `Recipes` page component
 - `/recipes/:slug` → `RecipeDetail` page component
 
@@ -137,6 +145,7 @@ Following existing conventions (`src/components/<Name>/<Name>.tsx` + barrel `ind
 ### API Service Layer
 
 Create `src/api/recipes.ts` — a thin fetch wrapper for the recipe API:
+
 - `fetchRecipes(): Promise<RecipeIndex[]>` — lightweight listing
 - `fetchRecipe(slug: string): Promise<Recipe>` — full detail
 - `fetchTags(): Promise<Tag[]>` — tag list with counts
@@ -200,6 +209,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 ## Acceptance Criteria
 
 ### Homepage Callout
+
 - [ ] A `RecipesCta` section appears on the homepage after the `AppsCta` section.
 - [ ] It displays up to 3 latest published recipe cards (cover thumbnail, title, tags). If fewer than 3 exist, it shows however many are available (1 or 2 cards).
 - [ ] It includes a heading ("From the Kitchen" or similar) and a link to `/recipes`.
@@ -208,6 +218,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Skeleton placeholders are shown while the API response is loading.
 
 ### Recipe Listing Page
+
 - [ ] `/recipes` displays all published recipes as a responsive card grid (1 col mobile, 2 col tablet, 3 col desktop).
 - [ ] Each recipe card shows: cover image thumbnail, title (linked to detail page), tags, prep time, cook time, and servings.
 - [ ] A search input filters recipes by title and ingredient names as the user types (debounced, client-side).
@@ -219,6 +230,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Skeleton card placeholders are shown while loading.
 
 ### Recipe Detail Page
+
 - [ ] `/recipes/{slug}` displays the full recipe: cover image (hero), title, author, date, metadata (prep/cook/servings), tags, intro, ingredients list, and numbered steps with optional images.
 - [ ] The cover image uses a `srcSet` with medium (800w) and full (1200w) variants, constrained to `var(--max-w-site)`, with `loading="eager"` for LCP.
 - [ ] Step images use the medium variant (`800px`) with `loading="lazy"`.
@@ -227,6 +239,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] An error state with a retry button is displayed if the API request fails on client-side navigation.
 
 ### SSR & SEO
+
 - [ ] Recipe detail pages are server-side rendered with the full recipe content in the initial HTML.
 - [ ] Open Graph meta tags are present in the SSR HTML: `og:title` (recipe title), `og:description` (intro, max 160 chars), `og:image` (cover medium URL), `og:type` ("article").
 - [ ] Twitter card meta tags are present: `twitter:card` ("summary_large_image"), `twitter:title`, `twitter:description`, `twitter:image`.
@@ -234,6 +247,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] `/recipes/:slug` is registered as a known route pattern. SSR returns 200 for valid recipes, 404 when the API confirms the slug doesn't exist.
 
 ### Design & Responsiveness
+
 - [ ] All recipe components use CSS Modules and the existing design token system.
 - [ ] No rounded corners — all components use `var(--radius-none)`.
 - [ ] Recipe cards use `var(--shadow-md)` at rest and `var(--shadow-lg)` on hover, consistent with the existing Card component.
@@ -241,6 +255,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Recipe images display at full brightness in both light and dark mode.
 
 ### Accessibility
+
 - [ ] Recipe listing uses `<ul>` / `<li>` semantics.
 - [ ] Tag filter buttons have `aria-pressed` attribute.
 - [ ] Search input has a visible label or `aria-label`.
@@ -263,4 +278,3 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] `RecipeSearch` tests: debounces input using fake timers (`vi.useFakeTimers()`) — filter callback is not called until 300ms after the last keystroke.
 - [ ] `RecipeTagFilter` tests: toggles tags, updates URL search params.
 - [ ] Tests follow TDD — written before implementation.
-

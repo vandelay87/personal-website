@@ -8,7 +8,10 @@ describe('PostImage', () => {
     render(<PostImage slug="a-post" stem="screenshot" alt="A screenshot" />)
 
     const img = screen.getByRole('img', { name: 'A screenshot' })
-    expect(img).toHaveAttribute('src', 'https://images.akli.dev/blog/a-post/screenshot-medium.webp')
+    expect(img).toHaveAttribute(
+      'src',
+      'https://images.akli.dev/blog/a-post/screenshot-medium.webp'
+    )
     expect(img).toHaveAttribute(
       'srcset',
       'https://images.akli.dev/blog/a-post/screenshot-medium.webp 800w, https://images.akli.dev/blog/a-post/screenshot-full.webp 1200w'
@@ -16,10 +19,20 @@ describe('PostImage', () => {
   })
 
   it('uses the first of the given variants as src and lists all of them in srcset', () => {
-    render(<PostImage slug="a-post" stem="mobile" variants={['thumb', 'medium']} alt="A mobile view" />)
+    render(
+      <PostImage
+        slug="a-post"
+        stem="mobile"
+        variants={['thumb', 'medium']}
+        alt="A mobile view"
+      />
+    )
 
     const img = screen.getByRole('img', { name: 'A mobile view' })
-    expect(img).toHaveAttribute('src', 'https://images.akli.dev/blog/a-post/mobile-thumb.webp')
+    expect(img).toHaveAttribute(
+      'src',
+      'https://images.akli.dev/blog/a-post/mobile-thumb.webp'
+    )
     expect(img).toHaveAttribute(
       'srcset',
       'https://images.akli.dev/blog/a-post/mobile-thumb.webp 400w, https://images.akli.dev/blog/a-post/mobile-medium.webp 800w'
@@ -28,7 +41,13 @@ describe('PostImage', () => {
 
   it('passes the remaining image props through', () => {
     const { container } = render(
-      <PostImage slug="a-post" stem="screenshot" alt="A screenshot" caption="A caption" maxWidth="400px" />
+      <PostImage
+        slug="a-post"
+        stem="screenshot"
+        alt="A screenshot"
+        caption="A caption"
+        maxWidth="400px"
+      />
     )
 
     expect(screen.getByText('A caption')).toBeInTheDocument()
@@ -36,7 +55,14 @@ describe('PostImage', () => {
   })
 
   it('has no accessibility violations', async () => {
-    const { container } = render(<PostImage slug="a-post" stem="screenshot" alt="A screenshot" caption="A caption" />)
+    const { container } = render(
+      <PostImage
+        slug="a-post"
+        stem="screenshot"
+        alt="A screenshot"
+        caption="A caption"
+      />
+    )
 
     expect(await axe(container)).toHaveNoViolations()
   })

@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { login, completeNewPassword, refreshSession, getCurrentSession, logout } from './auth'
+import {
+  login,
+  completeNewPassword,
+  refreshSession,
+  getCurrentSession,
+  logout,
+} from './auth'
 
 beforeEach(() => {
   vi.restoreAllMocks()
@@ -80,7 +86,11 @@ describe('completeNewPassword', () => {
       })
     )
 
-    const result = await completeNewPassword('test@example.com', 'session-abc', 'newPass123!')
+    const result = await completeNewPassword(
+      'test@example.com',
+      'session-abc',
+      'newPass123!'
+    )
 
     expect(result).toEqual({
       accessToken: 'access-new',

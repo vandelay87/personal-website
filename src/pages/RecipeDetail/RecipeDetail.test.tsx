@@ -35,7 +35,11 @@ const mockRecipe: Recipe = {
         processedAt: 1_700_000_000_000,
       },
     },
-    { stepId: '1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d', order: 2, text: 'Bake for 30 minutes' },
+    {
+      stepId: '1b2c3d4e-5f60-4a1b-8c2d-3e4f5a6b7c8d',
+      order: 2,
+      text: 'Bake for 30 minutes',
+    },
   ],
   tags: ['Baking', 'Dessert'],
   prepTime: 15,
@@ -96,7 +100,8 @@ describe('RecipeDetail page', () => {
     renderRecipeDetail(mockRecipe)
 
     const coverImg = screen.getByRole('img', { name: 'Test cover' })
-    const srcSet = coverImg.getAttribute('srcSet') ?? coverImg.getAttribute('srcset')
+    const srcSet =
+      coverImg.getAttribute('srcSet') ?? coverImg.getAttribute('srcset')
     expect(srcSet).toContain('medium')
     expect(srcSet).toContain('full')
     expect(coverImg).toHaveAttribute('loading', 'eager')
@@ -133,7 +138,9 @@ describe('RecipeDetail page', () => {
 
     // getByRole throws if a spinner's own status is also present.
     expect(screen.getByRole('status')).toHaveTextContent('Loading recipe…')
-    expect(screen.getByRole('link', { name: /all recipes/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /all recipes/i })
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -191,14 +198,18 @@ describe('RecipeDetail page', () => {
       screen.getByRole('heading', { level: 1, name: 'Test Recipe' })
     ).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('link', { name: 'Go to other recipe' }))
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Go to other recipe' })
+    )
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Other Recipe' })
     ).toBeInTheDocument()
     expect(fetchRecipe).toHaveBeenCalledWith('other-recipe')
 
-    await userEvent.click(screen.getByRole('link', { name: 'Back to test recipe' }))
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Back to test recipe' })
+    )
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Test Recipe' })
@@ -217,11 +228,15 @@ describe('RecipeDetail page', () => {
     })
 
     it('renders the error state with no detectable axe violations', async () => {
-      vi.mocked(fetchRecipe).mockRejectedValue(new Error('500 Internal Server Error'))
+      vi.mocked(fetchRecipe).mockRejectedValue(
+        new Error('500 Internal Server Error')
+      )
       const { container } = renderRecipeDetail(undefined)
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
+        expect(
+          screen.getByRole('button', { name: /retry/i })
+        ).toBeInTheDocument()
       })
 
       expect(await axe(container)).toHaveNoViolations()

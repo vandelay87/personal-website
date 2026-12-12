@@ -13,7 +13,7 @@
      Dark mode's existing faint-on-surface token already has enough gap
      from muted (~4.71:1 vs ~6.68:1) to read as a visible fade, so it's
      reused unchanged there. */
-  --checked-ingredient-color: #736D63;
+  --checked-ingredient-color: #736d63;
 }
 
 :global([data-theme='dark']) .list {
@@ -46,8 +46,9 @@
   border-radius: 5px;
   cursor: pointer;
   position: relative;
-  transition: background var(--duration-fast) var(--easing-default),
-              border-color var(--duration-fast) var(--easing-default);
+  transition:
+    background var(--duration-fast) var(--easing-default),
+    border-color var(--duration-fast) var(--easing-default);
 }
 
 .checkbox:checked {

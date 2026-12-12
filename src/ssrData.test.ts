@@ -19,7 +19,11 @@ const mockRecipe: Recipe = {
     { item: 'minced beef', quantity: '500', unit: 'g' },
   ],
   steps: [
-    { stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c', order: 1, text: 'Boil the pasta.' },
+    {
+      stepId: '9d904a59-e83f-43b8-9f40-fbdb3008974c',
+      order: 1,
+      text: 'Boil the pasta.',
+    },
   ],
   authorId: 'a1',
   authorName: 'Akli Aissat',

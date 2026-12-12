@@ -17,7 +17,11 @@ const mockSteps: Step[] = [
       processedAt: 1_700_000_000_000,
     },
   },
-  { stepId: '2a3b4c5d-6e7f-4081-9a2b-3c4d5e6f7081', order: 2, text: 'Bake for 30 minutes' },
+  {
+    stepId: '2a3b4c5d-6e7f-4081-9a2b-3c4d5e6f7081',
+    order: 2,
+    text: 'Bake for 30 minutes',
+  },
   {
     stepId: stepId3,
     order: 3,
@@ -144,7 +148,9 @@ describe('RecipeSteps', () => {
     render(<RecipeSteps steps={mixedSteps} slug={slug} />)
 
     expect(screen.getByRole('img', { name: 'Mixing bowl' })).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: 'Cooling rack' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('img', { name: 'Cooling rack' })
+    ).not.toBeInTheDocument()
     expect(screen.getByText(/processing image/i)).toBeInTheDocument()
   })
 })

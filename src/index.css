@@ -58,14 +58,14 @@ body {
   color: var(--shiki-light);
 }
 
-[data-theme="dark"] .shiki,
-[data-theme="dark"] .shiki span {
+[data-theme='dark'] .shiki,
+[data-theme='dark'] .shiki span {
   color: var(--shiki-dark);
 }
 
 /* ── Mermaid diagram styles ─────────────────────────────── */
 
-svg[id^="mermaid-"] {
+svg[id^='mermaid-'] {
   display: block;
   margin-inline: auto;
   margin-block: var(--space-8);
@@ -76,7 +76,7 @@ svg[id^="mermaid-"] {
   box-shadow: var(--shadow-md);
 }
 
-[data-theme="dark"] svg[id^="mermaid-"] {
+[data-theme='dark'] svg[id^='mermaid-'] {
   /* Fractional invert (not invert(1)) avoids the old harsh black/white swap;
      border/shadow inherit from the base rule since the filter already
      recolors them correctly for dark mode. See token-migration.md §5. */
@@ -103,10 +103,10 @@ svg[id^="mermaid-"] {
    color, not white. Known, permanent exception to the "no hardcoded
    brutalist literal" grep in token-migration.md §6 — unrelated to the
    old neo-brutalist system, added after that migration (see §5). */
-[data-theme="dark"] svg[id^="mermaid-"] span,
-[data-theme="dark"] svg[id^="mermaid-"] p,
-[data-theme="dark"] svg[id^="mermaid-"] text,
-[data-theme="dark"] svg[id^="mermaid-"] tspan {
+[data-theme='dark'] svg[id^='mermaid-'] span,
+[data-theme='dark'] svg[id^='mermaid-'] p,
+[data-theme='dark'] svg[id^='mermaid-'] text,
+[data-theme='dark'] svg[id^='mermaid-'] tspan {
   color: #000 !important;
   fill: #000 !important;
 }
@@ -135,7 +135,8 @@ select,
 textarea,
 [tabindex] {
   scroll-margin-block-start: calc(
-    var(--header-height) + var(--focus-ring-outline-offset) + var(--focus-ring-outline-width)
+    var(--header-height) + var(--focus-ring-outline-offset) +
+      var(--focus-ring-outline-width)
   );
 }
 

@@ -25,7 +25,10 @@ describe('Tag', () => {
         Italian
       </Tag>
     )
-    expect(screen.getByRole('button', { name: 'Italian' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Italian' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
   })
 
   it('as="span" (default) does not expose a button role or aria-pressed', () => {
@@ -47,7 +50,9 @@ describe('Tag', () => {
       </Tag>
     )
 
-    const removeControl = screen.getByRole('button', { name: /remove italian/i })
+    const removeControl = screen.getByRole('button', {
+      name: /remove italian/i,
+    })
     await user.click(removeControl)
 
     expect(handleRemove).toHaveBeenCalledTimes(1)

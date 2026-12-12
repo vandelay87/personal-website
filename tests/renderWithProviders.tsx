@@ -4,7 +4,10 @@ import { render, type RenderOptions } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 
-export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
+export interface RenderWithProvidersOptions extends Omit<
+  RenderOptions,
+  'wrapper'
+> {
   /** Initial history entries for the MemoryRouter. Defaults to `['/']`. */
   initialEntries?: string[]
   /**
@@ -20,7 +23,11 @@ export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper
 
 export const renderWithProviders = (
   ui: ReactElement,
-  { initialEntries = ['/'], withAuth = false, ...renderOptions }: RenderWithProvidersOptions = {}
+  {
+    initialEntries = ['/'],
+    withAuth = false,
+    ...renderOptions
+  }: RenderWithProvidersOptions = {}
 ) =>
   render(ui, {
     wrapper: ({ children }: { children: ReactNode }) => {

@@ -106,7 +106,11 @@ const mockDraftRecipe: Recipe = {
   ],
   steps: [
     { stepId: STEP_1_ID, order: 1, text: 'Rub butter into the flour' },
-    { stepId: STEP_2_ID, order: 2, text: 'Bake the shell blind for 15 minutes' },
+    {
+      stepId: STEP_2_ID,
+      order: 2,
+      text: 'Bake the shell blind for 15 minutes',
+    },
   ],
   authorId: 'user-1',
   authorName: 'Akli',
@@ -186,10 +190,7 @@ describe('RecipePreview page', () => {
     })
 
     const editLink = screen.getByRole('link', { name: /edit/i })
-    expect(editLink).toHaveAttribute(
-      'href',
-      '/admin/recipes/rec-draft/edit'
-    )
+    expect(editLink).toHaveAttribute('href', '/admin/recipes/rec-draft/edit')
 
     const publishButton = screen.getByRole('button', { name: /publish/i })
     expect(publishButton).toBeInTheDocument()
@@ -200,7 +201,9 @@ describe('RecipePreview page', () => {
     renderPreview('rec-draft')
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /publish/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /publish/i })
+      ).toBeInTheDocument()
     })
 
     await user.click(screen.getByRole('button', { name: /publish/i }))
@@ -217,9 +220,7 @@ describe('RecipePreview page', () => {
     const { container } = renderPreview('rec-published')
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/this recipe is published/i)
-      ).toBeInTheDocument()
+      expect(screen.getByText(/this recipe is published/i)).toBeInTheDocument()
     })
 
     const editLink = screen.getByRole('link', { name: /edit/i })
@@ -323,7 +324,9 @@ describe('RecipePreview page', () => {
         expect(pollControls.lastArgs.recipe).not.toBeNull()
       })
 
-      expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined()
+      expect(
+        pollControls.lastArgs.recipe?.coverImage.processedAt
+      ).toBeUndefined()
       expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true)
     })
 
@@ -418,7 +421,10 @@ describe('RecipePreview page', () => {
 
       // Fire a readiness update for an imageType that does not exist on the recipe.
       pollControls.triggerReady([
-        { imageType: 'step-00000000-0000-0000-0000-000000000000', processedAt: 1_700_000_500_000 },
+        {
+          imageType: 'step-00000000-0000-0000-0000-000000000000',
+          processedAt: 1_700_000_500_000,
+        },
       ])
 
       // Let any state updates flush.

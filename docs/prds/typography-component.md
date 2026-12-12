@@ -44,27 +44,27 @@ Typography styles are currently scattered across individual CSS modules. Each co
 
 ### Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `TypographyVariant` | required | Controls visual style (font-size, weight, line-height, color) |
-| `as` | `ElementType` | Derived from variant | Overrides the rendered HTML element |
-| `children` | `ReactNode` | required | Text content |
-| `className` | `string` | — | Additional CSS class for layout concerns (margin, max-width, etc.) |
+| Prop        | Type                | Default              | Description                                                        |
+| ----------- | ------------------- | -------------------- | ------------------------------------------------------------------ |
+| `variant`   | `TypographyVariant` | required             | Controls visual style (font-size, weight, line-height, color)      |
+| `as`        | `ElementType`       | Derived from variant | Overrides the rendered HTML element                                |
+| `children`  | `ReactNode`         | required             | Text content                                                       |
+| `className` | `string`            | —                    | Additional CSS class for layout concerns (margin, max-width, etc.) |
 
 ### Variants
 
 Derived from the audit of current typography usage across the site:
 
-| Variant | Default element | Font size | Weight | Line height | Color |
-|---------|----------------|-----------|--------|-------------|-------|
-| `heading1` | `h1` | `--font-size-4xl` (36px) | `--font-weight-bold` (700) | `--line-height-tight` (1.2) | `--color-text-strong` |
-| `heading2` | `h2` | `--font-size-3xl` (30px) | `--font-weight-bold` (700) | `--line-height-tight` (1.2) | `--color-text-strong` |
-| `heading3` | `h3` | `--font-size-xl` (20px) | `--font-weight-bold` (700) | `--line-height-tight` (1.2) | `--color-text-strong` |
-| `heading4` | `h4` | `--font-size-lg` (18px) | `--font-weight-semibold` (600) | `--line-height-tight` (1.2) | `--color-text-strong` |
-| `body` | `p` | `--font-size-base` (16px) | `--font-weight-normal` (400) | `--line-height-normal` (1.5) | `--color-text` |
-| `bodyLarge` | `p` | `--font-size-lg` (18px) | `--font-weight-normal` (400) | `--line-height-relaxed` (1.7) | `--color-text` |
-| `label` | `span` | `--font-size-sm` (14px) | `--font-weight-medium` (500) | `--line-height-normal` (1.5) | `--color-text` |
-| `caption` | `span` | `--font-size-sm` (14px) | `--font-weight-normal` (400) | `--line-height-normal` (1.5) | `--color-text-muted` |
+| Variant     | Default element | Font size                 | Weight                         | Line height                   | Color                 |
+| ----------- | --------------- | ------------------------- | ------------------------------ | ----------------------------- | --------------------- |
+| `heading1`  | `h1`            | `--font-size-4xl` (36px)  | `--font-weight-bold` (700)     | `--line-height-tight` (1.2)   | `--color-text-strong` |
+| `heading2`  | `h2`            | `--font-size-3xl` (30px)  | `--font-weight-bold` (700)     | `--line-height-tight` (1.2)   | `--color-text-strong` |
+| `heading3`  | `h3`            | `--font-size-xl` (20px)   | `--font-weight-bold` (700)     | `--line-height-tight` (1.2)   | `--color-text-strong` |
+| `heading4`  | `h4`            | `--font-size-lg` (18px)   | `--font-weight-semibold` (600) | `--line-height-tight` (1.2)   | `--color-text-strong` |
+| `body`      | `p`             | `--font-size-base` (16px) | `--font-weight-normal` (400)   | `--line-height-normal` (1.5)  | `--color-text`        |
+| `bodyLarge` | `p`             | `--font-size-lg` (18px)   | `--font-weight-normal` (400)   | `--line-height-relaxed` (1.7) | `--color-text`        |
+| `label`     | `span`          | `--font-size-sm` (14px)   | `--font-weight-medium` (500)   | `--line-height-normal` (1.5)  | `--color-text`        |
+| `caption`   | `span`          | `--font-size-sm` (14px)   | `--font-weight-normal` (400)   | `--line-height-normal` (1.5)  | `--color-text-muted`  |
 
 ### What the component does NOT handle
 
@@ -120,6 +120,7 @@ After the component is built and tested, migrate existing typography in this ord
 7. **FullPageHeader** — `h1.heading`, `p.tagline`, and `p.description` (will need responsive overrides via className)
 
 For each migration:
+
 - Replace the raw HTML element with `<Typography variant="..." className={styles.xxx}>`
 - Remove font-size, font-weight, line-height, and color declarations from the CSS module (these are now handled by Typography)
 - Keep layout-specific CSS (margin, max-width, text-align, line-clamp, etc.) in the component's own CSS module

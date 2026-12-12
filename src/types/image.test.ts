@@ -1,4 +1,10 @@
-import { blogImageSources, blogImageUrl, IMAGE_BASE, imageSrcSet, type ImageVariant } from '@models/image'
+import {
+  blogImageSources,
+  blogImageUrl,
+  IMAGE_BASE,
+  imageSrcSet,
+  type ImageVariant,
+} from '@models/image'
 import { describe, it, expect } from 'vitest'
 
 describe('IMAGE_BASE', () => {
@@ -9,23 +15,39 @@ describe('IMAGE_BASE', () => {
 
 describe('blogImageUrl', () => {
   it.each<[ImageVariant, string]>([
-    ['thumb', 'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-thumb.webp'],
-    ['medium', 'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-medium.webp'],
-    ['full', 'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-full.webp'],
-  ])('builds a /blog URL from the post slug and stem with the %s variant suffix', (variant, expected) => {
-    expect(blogImageUrl('building-a-pokedex', 'pokedex-desktop', variant)).toBe(expected)
-  })
+    [
+      'thumb',
+      'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-thumb.webp',
+    ],
+    [
+      'medium',
+      'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-medium.webp',
+    ],
+    [
+      'full',
+      'https://images.akli.dev/blog/building-a-pokedex/pokedex-desktop-full.webp',
+    ],
+  ])(
+    'builds a /blog URL from the post slug and stem with the %s variant suffix',
+    (variant, expected) => {
+      expect(
+        blogImageUrl('building-a-pokedex', 'pokedex-desktop', variant)
+      ).toBe(expected)
+    }
+  )
 })
 
 describe('imageSrcSet', () => {
   it('joins each variant URL with its width descriptor in the given order', () => {
-    expect(imageSrcSet((variant) => `/img-${variant}.webp`, ['medium', 'full'])).toBe(
-      '/img-medium.webp 800w, /img-full.webp 1200w'
-    )
+    expect(
+      imageSrcSet((variant) => `/img-${variant}.webp`, ['medium', 'full'])
+    ).toBe('/img-medium.webp 800w, /img-full.webp 1200w')
   })
 
   it('uses the 400w descriptor for the thumb variant', () => {
-    expect(imageSrcSet((variant) => `/img-${variant}.webp`, ['thumb'])).toBe('/img-thumb.webp 400w')
+    expect(imageSrcSet((variant) => `/img-${variant}.webp`, ['thumb'])).toBe(
+      '/img-thumb.webp 400w'
+    )
   })
 })
 

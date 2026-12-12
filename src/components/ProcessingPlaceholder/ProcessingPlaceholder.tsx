@@ -30,7 +30,9 @@ const ProcessingPlaceholder: FC<ProcessingPlaceholderProps> = ({
       <div className={styles.inner} style={{ aspectRatio, height }}>
         <Skeleton height="100%" radius="0" />
       </div>
-      <figcaption className={small ? 'sr-only' : styles.caption}>{caption}</figcaption>
+      <figcaption className={small ? 'sr-only' : styles.caption}>
+        {caption}
+      </figcaption>
     </figure>
   )
 }

@@ -61,12 +61,14 @@ Minimal, centred form following the neo-brutalist design:
 - On success, redirect to `/admin/recipes`
 
 **First-login flow (NEW_PASSWORD_REQUIRED):**
+
 - After submitting credentials, if the API returns a challenge, show a "Set new password" form
 - New password input + confirm password input
 - Submit calls `POST /auth/confirm-new-password` with the session token
 - On success, redirect to `/admin/recipes`
 
 **States:**
+
 - **Default:** Empty form
 - **Submitting:** Button disabled with loading indicator
 - **Error:** Inline error message below the form (e.g. "Incorrect email or password")
@@ -90,6 +92,7 @@ Table/list of the current user's recipes (contributors see only theirs, admins s
 - Empty state: "No recipes yet. Create your first recipe."
 
 **States:**
+
 - **Loading:** Skeleton table rows
 - **Empty:** Empty state message with CTA
 - **Error:** Error message with retry
@@ -99,6 +102,7 @@ Table/list of the current user's recipes (contributors see only theirs, admins s
 Structured form with sections:
 
 **Basic info:**
+
 - Title (text input, required)
 - Intro (textarea, required)
 - Cover image (upload area with preview, required)
@@ -108,11 +112,13 @@ Structured form with sections:
   - Alt text input (required)
 
 **Metadata:**
+
 - Prep time (number input, minutes)
 - Cook time (number input, minutes)
 - Servings (number input)
 
 **Tags:**
+
 - Tag input with autocomplete dropdown
 - As the user types, matching existing tags appear in a dropdown
 - Pressing Enter or clicking a suggestion adds the tag
@@ -120,6 +126,7 @@ Structured form with sections:
 - Tags display as removable chips/badges below the input
 
 **Ingredients:**
+
 - Dynamic list of ingredient rows
 - Each row: quantity (text input), unit (text input), item (text input, required)
 - "Add ingredient" button at the bottom
@@ -127,6 +134,7 @@ Structured form with sections:
 - Remove button on each row (require at least 1 ingredient)
 
 **Steps:**
+
 - Dynamic list of step rows
 - Each row: step text (textarea, required), optional image upload with alt text
 - "Add step" button at the bottom
@@ -135,6 +143,7 @@ Structured form with sections:
 - Step numbers auto-update when reordered
 
 **Form actions:**
+
 - "Save as draft" — saves without publishing
 - "Publish" — saves and sets status to published
 - "Save changes" — when editing, saves without changing status
@@ -142,6 +151,7 @@ Structured form with sections:
 - All save actions show a success toast/notification
 
 **Validation:**
+
 - Title is required
 - Cover image with alt text is required
 - At least one ingredient (with item filled) is required
@@ -150,6 +160,7 @@ Structured form with sections:
 - Save buttons are always enabled. On submit, validation runs and errors are shown inline. This is more accessible than disabling the button (users can discover what's wrong by attempting to save)
 
 **States:**
+
 - **Loading (edit mode):** Skeleton form while recipe data loads
 - **Submitting:** Save button disabled with loading indicator
 - **Success:** Toast notification "Recipe saved" / "Recipe published"
@@ -159,6 +170,7 @@ Structured form with sections:
 ### Recipe Preview — `/admin/recipes/:id/preview`
 
 Renders the recipe exactly as it appears on the public detail page (reuses the `RecipeDetail` component from PRD 3), but:
+
 - Works for both draft and published recipes
 - Shows a banner at the top: "Preview — this recipe is not yet published" (for drafts)
 - "Edit" and "Publish" buttons in the banner
@@ -166,11 +178,13 @@ Renders the recipe exactly as it appears on the public detail page (reuses the `
 ### User Management — `/admin/users` (admin only)
 
 **User list:**
+
 - Table: email, role (admin/contributor badge), status (confirmed/pending)
 - Remove button per user (not for the current user — cannot remove yourself)
 - "Invite user" button at the top
 
 **Invite form:**
+
 - Modal or inline form
 - Email input (required, validated as email format)
 - Role select: admin or contributor
@@ -178,6 +192,7 @@ Renders the recipe exactly as it appears on the public detail page (reuses the `
 - Success message: "Invite sent to {email}"
 
 **States:**
+
 - **Loading:** Skeleton table
 - **Empty:** "No other users. Invite someone to collaborate."
 - **Error:** Error message with retry
@@ -188,6 +203,7 @@ Renders the recipe exactly as it appears on the public detail page (reuses the `
 ### Design System Compliance
 
 All admin components follow the existing neo-brutalist system:
+
 - `var(--radius-none)` on all elements — no rounded corners
 - Hard-edged shadows (`var(--shadow-sm)`, `var(--shadow-md)`) on cards and form containers
 - `var(--border-width)` solid borders on inputs
@@ -208,6 +224,7 @@ This eliminates the `amazon-cognito-identity-js` dependency entirely.
 ### Auth Context & Protected Routes
 
 **`src/contexts/AuthContext.tsx`:**
+
 - React context providing: `user` (current user info including email, groups), `isAuthenticated`, `isAdmin`, `login()`, `logout()`, `getAccessToken()`.
 - On mount, check `localStorage` for an existing valid session. If the access token is expired, use the refresh token to obtain a new one.
 - `login()` initiates the SRP auth flow and returns the result (success or challenge).
@@ -215,6 +232,7 @@ This eliminates the `amazon-cognito-identity-js` dependency entirely.
 - `getAccessToken()` returns the current access token string for API calls (auto-refreshes if expired).
 
 **`src/components/ProtectedRoute/ProtectedRoute.tsx`:**
+
 - Wraps admin routes. If not authenticated, redirects to `/admin/login`.
 - Accepts an optional `requiredRole` prop (e.g. `"admin"`) for admin-only pages.
 - Shows a loading spinner while checking auth state on initial mount.
@@ -222,6 +240,7 @@ This eliminates the `amazon-cognito-identity-js` dependency entirely.
 ### Auth API Service
 
 **`src/api/auth.ts`:**
+
 - `login(email, password): Promise<AuthResult>` — wraps Cognito SRP flow
 - `completeNewPassword(user, newPassword): Promise<void>` — handles challenge
 - `logout(): void`
@@ -229,6 +248,7 @@ This eliminates the `amazon-cognito-identity-js` dependency entirely.
 - `getCurrentSession(): Promise<CognitoUserSession | null>`
 
 **`src/api/users.ts`:**
+
 - `fetchUsers(): Promise<User[]>` — `GET /auth/users` (admin only)
 - `inviteUser(email, role): Promise<void>` — `POST /auth/users`
 - `removeUser(userId): Promise<void>` — `DELETE /auth/users/{userId}`
@@ -238,6 +258,7 @@ All authenticated API calls use `getAccessToken()` from AuthContext to attach th
 ### Recipe API Service Extension
 
 Extend `src/api/recipes.ts` (from PRD 3) with authenticated endpoints:
+
 - `fetchMyRecipes(token): Promise<Recipe[]>` — `GET /me/recipes`
 - `createRecipe(token, data): Promise<Recipe>` — `POST /recipes`
 - `updateRecipe(token, id, data): Promise<Recipe>` — `PUT /recipes/{id}`
@@ -249,6 +270,7 @@ Extend `src/api/recipes.ts` (from PRD 3) with authenticated endpoints:
 ### New Routes
 
 Add to `src/App.tsx`:
+
 ```
 /admin/login      → LoginPage (public)
 /admin/recipes    → AdminRecipeList (protected)
@@ -295,6 +317,7 @@ Following existing conventions (`src/components/<Name>/<Name>.tsx` + barrel + te
 ### SSR Considerations
 
 Admin pages do **not** need SSR — they are client-side only:
+
 - No SEO value for admin pages
 - Auth state is client-side (localStorage)
 - Register `/admin/*` routes in `meta.ts` as known routes returning 200
@@ -304,6 +327,7 @@ Admin pages do **not** need SSR — they are client-side only:
 ### Environment Variables
 
 The Cognito user pool ID and client ID need to be available to the frontend:
+
 - Use Vite environment variables: `VITE_COGNITO_USER_POOL_ID` and `VITE_COGNITO_CLIENT_ID`
 - These are public values (not secrets) — safe to embed in the client bundle
 - Set in `.env` locally and in the GitHub Actions build environment
@@ -319,6 +343,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 ## Acceptance Criteria
 
 ### Login
+
 - [ ] `/admin/login` displays a login form with email and password fields.
 - [ ] Submitting valid credentials authenticates via SRP and redirects to `/admin/recipes`.
 - [ ] Submitting invalid credentials shows an inline error message "Incorrect email or password".
@@ -329,6 +354,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Network errors show a generic "Something went wrong. Please try again." message.
 
 ### Auth Context & Protected Routes
+
 - [ ] Visiting any `/admin/*` route (except `/admin/login`) while unauthenticated redirects to `/admin/login`.
 - [ ] After login, the user is redirected to the originally requested admin page. The attempted URL is preserved in a query parameter (e.g. `/admin/login?redirect=/admin/users`).
 - [ ] A loading spinner is shown while auth state is being checked on initial page load.
@@ -338,6 +364,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] The auth context exposes `isAdmin` based on the user's Cognito group membership.
 
 ### Admin Recipe List
+
 - [ ] `/admin/recipes` displays a list of the current user's recipes (contributors see own, admins see all).
 - [ ] Each row shows: title, status badge (draft/published), tags, last updated date.
 - [ ] Each row has action buttons: Edit, Preview, Publish/Unpublish (toggles based on current status), Delete.
@@ -347,6 +374,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Skeleton rows are shown while loading. Error state shows a message with retry.
 
 ### Recipe Editor
+
 - [ ] `/admin/recipes/new` displays an empty recipe form.
 - [ ] `/admin/recipes/:id/edit` loads the existing recipe data and populates the form.
 - [ ] Title input is required — form cannot be saved without it.
@@ -366,11 +394,13 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] API save errors show a toast with the error message.
 
 ### Recipe Preview
+
 - [ ] `/admin/recipes/:id/preview` renders the recipe using the same display components as the public recipe detail page.
 - [ ] Draft recipes show a banner: "Preview — this recipe is not yet published" with "Edit" and "Publish" buttons.
 - [ ] Published recipes show a banner: "This recipe is published" with an "Edit" button and a link to the public page.
 
 ### User Management (Admin Only)
+
 - [ ] `/admin/users` is only accessible to users in the `admin` Cognito group. Contributors see a 403 or are redirected.
 - [ ] Displays a table of users: email, role badge (admin/contributor), status (confirmed/pending).
 - [ ] "Invite user" button opens a form with email input and role select (admin/contributor).
@@ -382,6 +412,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Skeleton rows while loading. Error state with retry.
 
 ### Design & Responsiveness
+
 - [ ] All admin components use CSS Modules and the existing design token system.
 - [ ] No rounded corners — `var(--radius-none)` on all elements.
 - [ ] Form inputs have `var(--border-width) solid var(--color-border)` borders.
@@ -391,6 +422,7 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Focus styles use `:focus-visible` with `outline: var(--border-width) solid var(--color-primary)`.
 
 ### Accessibility
+
 - [ ] Login form fields have associated `<label>` elements.
 - [ ] Error messages are linked to inputs via `aria-describedby`.
 - [ ] Form validation errors use `aria-invalid` on the relevant input.
@@ -406,11 +438,13 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] Touch targets for move up/down and remove buttons meet minimum 44x44px.
 
 ### Responsive Layout
+
 - [ ] On mobile (<640px): admin sidebar collapses to a horizontal tab bar or hamburger menu. Recipe list becomes stacked cards instead of table rows. Form fields stack single-column. Metadata fields (prep/cook/servings) stack vertically.
 - [ ] On tablet (640–1023px): sidebar visible, form fields may be two-column where appropriate.
 - [ ] On desktop (1024px+): full sidebar + content layout.
 
 ### Toast Behaviour
+
 - [ ] Toasts auto-dismiss after 5 seconds.
 - [ ] Toasts have a manual dismiss (close) button.
 - [ ] Toasts stack if multiple are shown simultaneously.
@@ -437,4 +471,3 @@ Follow test-driven development: write component tests with Vitest + Testing Libr
 - [ ] `UserManagement` tests: renders user table, invites user (success toast), handles duplicate email error, removes user with confirmation, current user cannot remove themselves.
 - [ ] `ConfirmDialog` tests: renders with message, calls confirm callback, calls cancel callback, traps focus.
 - [ ] Tests follow TDD — written before implementation.
-

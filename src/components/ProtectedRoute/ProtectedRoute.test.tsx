@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-
 import ProtectedRoute from './ProtectedRoute'
 
 vi.mock('@contexts/AuthContext', () => ({
@@ -16,7 +15,10 @@ const LocationDisplay = () => {
   const location = useLocation()
   const state = location.state as { accessDenied?: boolean } | null
   return (
-    <div data-testid="location" data-access-denied={state?.accessDenied ? 'true' : 'false'}>
+    <div
+      data-testid="location"
+      data-access-denied={state?.accessDenied ? 'true' : 'false'}
+    >
       {location.pathname}
       {location.search}
     </div>
@@ -148,6 +150,9 @@ describe('ProtectedRoute', () => {
 
     renderProtectedRoute('/admin/users', 'admin')
 
-    expect(screen.getByTestId('location')).toHaveAttribute('data-access-denied', 'true')
+    expect(screen.getByTestId('location')).toHaveAttribute(
+      'data-access-denied',
+      'true'
+    )
   })
 })

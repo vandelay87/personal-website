@@ -8,7 +8,7 @@ Update every place in this repo that hardcodes a link to Pokedex's or Sand-box's
 
 ## Problem Statement
 
-Once `akli-infrastructure`'s Deploy B removes the old path-based CloudFront routing (per the primary PRD), every hardcoded `https://akli.dev/apps/pokedex`/`https://akli.dev/apps/sand-box` link in this repo starts 404ing. That's more than just the Apps page: `src/pages/Home/Home.tsx` keeps its own separate `APPS_ROWS` array with the same two hrefs (not derived from `Apps.tsx`'s `APPS` array — the two lists are independently maintained), and `src/pages/Blog/posts/building-a-pokedex.mdx` links to `akli.dev/apps/pokedex` twice in prose. The sitemap's `/apps/pokedex` entry has the same staleness problem. All of these must be updated *before* Deploy B lands, not after, or visitors hit dead links from the homepage and a published blog post, not just the Apps page.
+Once `akli-infrastructure`'s Deploy B removes the old path-based CloudFront routing (per the primary PRD), every hardcoded `https://akli.dev/apps/pokedex`/`https://akli.dev/apps/sand-box` link in this repo starts 404ing. That's more than just the Apps page: `src/pages/Home/Home.tsx` keeps its own separate `APPS_ROWS` array with the same two hrefs (not derived from `Apps.tsx`'s `APPS` array — the two lists are independently maintained), and `src/pages/Blog/posts/building-a-pokedex.mdx` links to `akli.dev/apps/pokedex` twice in prose. The sitemap's `/apps/pokedex` entry has the same staleness problem. All of these must be updated _before_ Deploy B lands, not after, or visitors hit dead links from the homepage and a published blog post, not just the Apps page.
 
 ## Goals
 
@@ -35,7 +35,7 @@ Same card/row layout everywhere, same images/descriptions/prose — only `href` 
 
 ## Technical Considerations
 
-- **Sequencing dependency**: this change should be deployed *before* `akli-infrastructure`'s Deploy B (old-behavior removal), per the primary PRD's migration sequence — step 4 happens before step 5. Deploying this too early is harmless (the new subdomains are already live and verified by that point in the sequence); deploying it too late means these links briefly point at dead URLs.
+- **Sequencing dependency**: this change should be deployed _before_ `akli-infrastructure`'s Deploy B (old-behavior removal), per the primary PRD's migration sequence — step 4 happens before step 5. Deploying this too early is harmless (the new subdomains are already live and verified by that point in the sequence); deploying it too late means these links briefly point at dead URLs.
 - `src/pages/Apps/Apps.tsx`: update `href: 'https://akli.dev/apps/pokedex'` → `href: 'https://pokedex.akli.dev'` and `href: 'https://akli.dev/apps/sand-box'` → `href: 'https://sandbox.akli.dev'` in the `APPS` array.
 - `src/pages/Home/Home.tsx`: same two href updates in its own separate `APPS_ROWS` array (lines ~28/34) — this list is not derived from `Apps.tsx`'s `APPS`, so updating one does not update the other; both need the change independently.
 - `src/pages/Blog/posts/building-a-pokedex.mdx`: two occurrences of `[akli.dev/apps/pokedex](https://akli.dev/apps/pokedex)` (intro and closing sections) → `[pokedex.akli.dev](https://pokedex.akli.dev)`, updating both the link text and the href so the displayed text doesn't say one domain while linking to another. No other blog post references either app.

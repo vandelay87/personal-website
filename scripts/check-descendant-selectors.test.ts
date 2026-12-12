@@ -139,7 +139,8 @@ export { c as default, t as field, e as wrapper };
 // classes (`toneDanger`, `fullWidth` — confirmed real names/hash `88dh1`), but NO
 // `@layer component-defaults` at all (`grep -n "@layer" .../Button.css` is empty) — Button's
 // variant rules haven't migrated into the layer in the package yet.
-const BUTTON_PACKAGE_CSS = '._toneDanger_88dh1_85{color:red}._fullWidth_88dh1_109{width:100%}'
+const BUTTON_PACKAGE_CSS =
+  '._toneDanger_88dh1_85{color:red}._fullWidth_88dh1_109{width:100%}'
 
 // Mirrors the real shipped `dist/components/Button/Button.module.js` sidecar shape. Never
 // actually parsed by discovery below — Button.css has no `@layer component-defaults` at all,
@@ -153,9 +154,15 @@ var e = "_toneDanger_88dh1_85", t = "_fullWidth_88dh1_109", c = {
 export { c as default, t as fullWidth, e as toneDanger };
 `
 
-const TYPOGRAPHY_LAYERED = extractTopLevelClassNames(findLayerBlock(TYPOGRAPHY_CSS, 'component-defaults')!)
-const LINK_LAYERED = extractTopLevelClassNames(findLayerBlock(LINK_CSS, 'component-defaults')!)
-const TAG_LAYERED = extractTopLevelClassNames(findLayerBlock(TAG_CSS, 'component-defaults')!)
+const TYPOGRAPHY_LAYERED = extractTopLevelClassNames(
+  findLayerBlock(TYPOGRAPHY_CSS, 'component-defaults')!
+)
+const LINK_LAYERED = extractTopLevelClassNames(
+  findLayerBlock(LINK_CSS, 'component-defaults')!
+)
+const TAG_LAYERED = extractTopLevelClassNames(
+  findLayerBlock(TAG_CSS, 'component-defaults')!
+)
 
 const COMPONENTS = [
   { tag: 'Typography', layered: TYPOGRAPHY_LAYERED },
@@ -173,7 +180,9 @@ describe('findLayerBlock / extractTopLevelClassNames', () => {
   })
 
   it('returns null when the layer is absent', () => {
-    expect(findLayerBlock('.foo { color: red; }', 'component-defaults')).toBeNull()
+    expect(
+      findLayerBlock('.foo { color: red; }', 'component-defaults')
+    ).toBeNull()
   })
 })
 
@@ -208,7 +217,8 @@ describe('extractJsxTags', () => {
 
   it('handles a template-literal className combining multiple classes', () => {
     // Same shape as RecipeList.tsx's `${interactions.focusRing} ${styles.actionButton}`
-    const source = '<Link to="/x" className={`${interactions.focusRing} ${styles.actionButton}`} nudge="none">Edit</Link>'
+    const source =
+      '<Link to="/x" className={`${interactions.focusRing} ${styles.actionButton}`} nudge="none">Edit</Link>'
     const tags = extractJsxTags(source, 'Link')
     expect(tags).toHaveLength(1)
     const usage = parseTagUsage(tags[0].text)
@@ -219,13 +229,17 @@ describe('extractJsxTags', () => {
 
 describe('parseTagUsage', () => {
   it('extracts variant and all styles.* references', () => {
-    const usage = parseTagUsage('<Typography variant="heading1" className={`${a} ${styles.foo} ${styles.bar}`}>')
+    const usage = parseTagUsage(
+      '<Typography variant="heading1" className={`${a} ${styles.foo} ${styles.bar}`}>'
+    )
     expect(usage.variant).toBe('heading1')
     expect(usage.classNames).toEqual(['foo', 'bar'])
   })
 
   it('reports undefined variant when absent', () => {
-    const usage = parseTagUsage('<Link to="/x" className={styles.actionButton} nudge="none">')
+    const usage = parseTagUsage(
+      '<Link to="/x" className={styles.actionButton} nudge="none">'
+    )
     expect(usage.variant).toBeUndefined()
   })
 })
@@ -244,7 +258,8 @@ describe('findCompoundSelectorsForClass', () => {
   })
 
   it('ignores selectors inside @media/@layer preludes as non-selectors but still finds nested rules', () => {
-    const css = '@media (prefers-reduced-motion: reduce) {\n  .parent .child {\n    transition: none;\n  }\n}\n'
+    const css =
+      '@media (prefers-reduced-motion: reduce) {\n  .parent .child {\n    transition: none;\n  }\n}\n'
     const matches = findCompoundSelectorsForClass(css, 'child')
     expect(matches).toHaveLength(1)
   })
@@ -341,7 +356,7 @@ describe('checkPair — named false-positive cases', () => {
     expect(findings).toHaveLength(0)
   })
 
-  it('does not flag a Link tied to a compound selector when no variant prop is passed (RecipeList\'s .rowActions .actionButton)', () => {
+  it("does not flag a Link tied to a compound selector when no variant prop is passed (RecipeList's .rowActions .actionButton)", () => {
     // No `variant` prop → Link's default `tone="inherit"` class applies instead,
     // and Link's tone classes are deliberately left unlayered — the compound
     // selector may still be load-bearing here, so this must not be flagged.
@@ -386,13 +401,20 @@ describe('checkPair — named false-positive cases', () => {
 describe('discoverVariantComponentsFromSources — generalized component discovery (extension 1)', () => {
   it('discovers Typography and Link automatically from their CSS modules, not via hardcoded paths', () => {
     const discovered = discoverVariantComponentsFromSources([
-      { path: 'src/components/Typography/Typography.module.css', source: TYPOGRAPHY_CSS },
+      {
+        path: 'src/components/Typography/Typography.module.css',
+        source: TYPOGRAPHY_CSS,
+      },
       { path: 'src/components/Link/Link.module.css', source: LINK_CSS },
     ])
 
     expect(discovered).toHaveLength(2)
-    expect(discovered.find((c) => c.tag === 'Typography')?.layered).toEqual(new Set(['heading1', 'body', 'label']))
-    expect(discovered.find((c) => c.tag === 'Link')?.layered).toEqual(new Set(['link', 'ghost', 'solid']))
+    expect(discovered.find((c) => c.tag === 'Typography')?.layered).toEqual(
+      new Set(['heading1', 'body', 'label'])
+    )
+    expect(discovered.find((c) => c.tag === 'Link')?.layered).toEqual(
+      new Set(['link', 'ghost', 'solid'])
+    )
   })
 
   it('discovers Tag (a real @layer component-defaults with no variant prop) as a candidate', () => {
@@ -401,7 +423,10 @@ describe('discoverVariantComponentsFromSources — generalized component discove
     ])
 
     expect(discovered).toHaveLength(1)
-    expect(discovered[0]).toMatchObject({ tag: 'Tag', layered: new Set(['remove']) })
+    expect(discovered[0]).toMatchObject({
+      tag: 'Tag',
+      layered: new Set(['remove']),
+    })
   })
 
   it('discovers a synthetic third component with a variant-shaped prop, without any code change', () => {
@@ -423,7 +448,10 @@ describe('discoverVariantComponentsFromSources — generalized component discove
     ])
 
     expect(discovered).toHaveLength(1)
-    expect(discovered[0]).toMatchObject({ tag: 'Badge', layered: new Set(['primary', 'secondary']) })
+    expect(discovered[0]).toMatchObject({
+      tag: 'Badge',
+      layered: new Set(['primary', 'secondary']),
+    })
 
     // And checkPair picks up a <Badge variant="primary"> tie using exactly
     // that discovered entry, with no bespoke "Badge" handling anywhere.
@@ -436,7 +464,11 @@ describe('discoverVariantComponentsFromSources — generalized component discove
     const findings = checkPair({ tsxSource, cssSource, components: discovered })
 
     expect(findings).toHaveLength(1)
-    expect(findings[0]).toMatchObject({ component: 'Badge', variant: 'primary', className: 'count' })
+    expect(findings[0]).toMatchObject({
+      component: 'Badge',
+      variant: 'primary',
+      className: 'count',
+    })
   })
 
   it('does not mistake a comment mentioning "@layer component-defaults" for a real at-rule (RecipeSteps.module.css shape)', () => {
@@ -455,14 +487,17 @@ describe('discoverVariantComponentsFromSources — generalized component discove
       }
     `
     const discovered = discoverVariantComponentsFromSources([
-      { path: 'src/components/RecipeSteps/RecipeSteps.module.css', source: commentOnlyCss },
+      {
+        path: 'src/components/RecipeSteps/RecipeSteps.module.css',
+        source: commentOnlyCss,
+      },
     ])
 
     expect(discovered).toHaveLength(0)
   })
 })
 
-describe('parsePackageModuleMap — parsing @akli-dev/ui\'s .module.js sidecar (issue #413 follow-up)', () => {
+describe("parsePackageModuleMap — parsing @akli-dev/ui's .module.js sidecar (issue #413 follow-up)", () => {
   it('parses the Typography sidecar shape into a semantic-name -> hashed-classname map', () => {
     const map = parsePackageModuleMap(TYPOGRAPHY_PACKAGE_MODULE_JS)
     expect(map).toEqual(
@@ -486,18 +521,24 @@ describe('parsePackageModuleMap — parsing @akli-dev/ui\'s .module.js sidecar (
     )
   })
 
-  it('keeps a composed multi-token value intact (Input\'s field: two space-separated hashed class names)', () => {
+  it("keeps a composed multi-token value intact (Input's field: two space-separated hashed class names)", () => {
     const map = parsePackageModuleMap(INPUT_PACKAGE_MODULE_JS)
     expect(map?.get('field')).toBe('_field_a84mr_13 _field_19wrf_36')
     expect(map?.get('wrapper')).toBe('_wrapper_a84mr_6')
   })
 
   it('returns null when there is no var declaration list at all', () => {
-    expect(parsePackageModuleMap('export { default } from "./Whatever.js"')).toBeNull()
+    expect(
+      parsePackageModuleMap('export { default } from "./Whatever.js"')
+    ).toBeNull()
   })
 
   it('returns null when there is no object-literal block (var declarations with no default-export map)', () => {
-    expect(parsePackageModuleMap('var e = "_heading1_q94bf_8", t = "_body_q94bf_36";')).toBeNull()
+    expect(
+      parsePackageModuleMap(
+        'var e = "_heading1_q94bf_8", t = "_body_q94bf_36";'
+      )
+    ).toBeNull()
   })
 })
 
@@ -505,10 +546,14 @@ describe('discoverVariantComponentsFromPackageSources — package CSS + sidecar 
   it('discovers Typography and Link from CSS + sidecar fixture pairs, resolved back to their semantic names', () => {
     const discovered = discoverVariantComponentsFromPackageSources([
       {
-        cssPath: 'node_modules/@akli-dev/ui/dist/components/Typography/Typography.css',
+        cssPath:
+          'node_modules/@akli-dev/ui/dist/components/Typography/Typography.css',
         cssSource: TYPOGRAPHY_PACKAGE_CSS,
         moduleJsSource: TYPOGRAPHY_PACKAGE_MODULE_JS,
-        layerBlock: findLayerBlock(TYPOGRAPHY_PACKAGE_CSS, 'component-defaults'),
+        layerBlock: findLayerBlock(
+          TYPOGRAPHY_PACKAGE_CSS,
+          'component-defaults'
+        ),
       },
       {
         cssPath: 'node_modules/@akli-dev/ui/dist/components/Link/Link.css',
@@ -519,11 +564,15 @@ describe('discoverVariantComponentsFromPackageSources — package CSS + sidecar 
     ])
 
     expect(discovered).toHaveLength(2)
-    expect(discovered.find((c) => c.tag === 'Typography')?.layered).toEqual(new Set(['heading1', 'body', 'label']))
-    expect(discovered.find((c) => c.tag === 'Link')?.layered).toEqual(new Set(['link', 'ghost', 'solid']))
+    expect(discovered.find((c) => c.tag === 'Typography')?.layered).toEqual(
+      new Set(['heading1', 'body', 'label'])
+    )
+    expect(discovered.find((c) => c.tag === 'Link')?.layered).toEqual(
+      new Set(['link', 'ghost', 'solid'])
+    )
   })
 
-  it('discovers Input as a real candidate (a genuine @layer exists) even though it has no variant prop, resolving field\'s composed multi-token value', () => {
+  it("discovers Input as a real candidate (a genuine @layer exists) even though it has no variant prop, resolving field's composed multi-token value", () => {
     // Mirror-image of Button below: a real layer, but checkPair alone (unchanged) is what
     // ensures this never produces a finding, since Input.tsx has no variant= to tie against.
     const discovered = discoverVariantComponentsFromPackageSources([
@@ -536,7 +585,10 @@ describe('discoverVariantComponentsFromPackageSources — package CSS + sidecar 
     ])
 
     expect(discovered).toHaveLength(1)
-    expect(discovered[0]).toMatchObject({ tag: 'Input', layered: new Set(['field']) })
+    expect(discovered[0]).toMatchObject({
+      tag: 'Input',
+      layered: new Set(['field']),
+    })
   })
 
   it('does not discover Button — its shipped CSS has variant-shaped classes but no @layer component-defaults at all (sidecar never even parsed)', () => {
@@ -557,17 +609,24 @@ describe('discoverVariantComponentsFromPackageSources — package CSS + sidecar 
 
     const discovered = discoverVariantComponentsFromPackageSources([
       {
-        cssPath: 'node_modules/@akli-dev/ui/dist/components/Typography/Typography.css',
+        cssPath:
+          'node_modules/@akli-dev/ui/dist/components/Typography/Typography.css',
         cssSource: TYPOGRAPHY_PACKAGE_CSS,
         moduleJsSource: TYPOGRAPHY_PACKAGE_MODULE_JS,
-        layerBlock: findLayerBlock(TYPOGRAPHY_PACKAGE_CSS, 'component-defaults'),
+        layerBlock: findLayerBlock(
+          TYPOGRAPHY_PACKAGE_CSS,
+          'component-defaults'
+        ),
       },
       {
         // A layer exists, so this is a candidate — but its sidecar is malformed junk.
         cssPath: 'node_modules/@akli-dev/ui/dist/components/Broken/Broken.css',
         cssSource: '@layer component-defaults{._foo_abcde_1{color:red}}',
         moduleJsSource: 'export default {};',
-        layerBlock: findLayerBlock('@layer component-defaults{._foo_abcde_1{color:red}}', 'component-defaults'),
+        layerBlock: findLayerBlock(
+          '@layer component-defaults{._foo_abcde_1{color:red}}',
+          'component-defaults'
+        ),
       },
     ])
 
@@ -584,14 +643,26 @@ describe('discoverVariantComponentsFromPackageSources — integration against th
   // node_modules, so there's no need to re-glob/re-read/re-parse it per `it`.
   const repoRoot = resolve(__dirname, '..')
   const discovered = discoverVariantComponentsFromPackageSources(
-    globAndReadPackageComponentSources(repoRoot, 'node_modules/@akli-dev/ui/dist/components/**/*.css')
+    globAndReadPackageComponentSources(
+      repoRoot,
+      'node_modules/@akli-dev/ui/dist/components/**/*.css'
+    )
   )
 
   it('discovers Typography and Link from the real shipped, build-hashed dist CSS resolved via the real sidecar .module.js files — restoring the coverage lost when their local .module.css files were deleted', () => {
     const byTag = Object.fromEntries(discovered.map((c) => [c.tag, c.layered]))
 
     expect(byTag.Typography).toEqual(
-      new Set(['heading1', 'heading2', 'heading3', 'heading4', 'body', 'bodyLarge', 'label', 'caption'])
+      new Set([
+        'heading1',
+        'heading2',
+        'heading3',
+        'heading4',
+        'body',
+        'bodyLarge',
+        'label',
+        'caption',
+      ])
     )
     // Link's real shipped layer also includes `textOnly` (confirmed via the same grep) — per
     // Link.js's compiled source, this class is applied when neither an icon nor a `variant`
@@ -673,7 +744,9 @@ describe('checkComposesTies — the composes:-based tie (extension 2)', () => {
       }
     }
   `
-  const TEXT_MODULE_LAYERED = extractTopLevelClassNames(findLayerBlock(TEXT_MODULE_CSS, 'component-defaults')!)
+  const TEXT_MODULE_LAYERED = extractTopLevelClassNames(
+    findLayerBlock(TEXT_MODULE_CSS, 'component-defaults')!
+  )
   const REPO_ROOT = '/repo'
   const TEXT_MODULE_ABS_PATH = '/repo/src/styles/text.module.css'
 

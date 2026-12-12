@@ -213,7 +213,8 @@ const Login = () => {
 
           {isSetPassword && (
             <Typography variant="caption" as="p" className={styles.footnote}>
-              First time signing in? Choose a password to finish setting up your account.
+              First time signing in? Choose a password to finish setting up your
+              account.
             </Typography>
           )}
         </Card>

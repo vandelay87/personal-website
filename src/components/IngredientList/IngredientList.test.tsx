@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from 'vitest'
 import IngredientList from './IngredientList'
 import styles from './IngredientList.module.css'
 
-const makeIngredient = (item: string, quantity = '', unit = ''): Ingredient => ({
+const makeIngredient = (
+  item: string,
+  quantity = '',
+  unit = ''
+): Ingredient => ({
   item,
   quantity,
   unit,
@@ -68,7 +72,12 @@ describe('IngredientList', () => {
 
   it('remove is disabled on the last row (minimum 1)', () => {
     const onChange = vi.fn()
-    render(<IngredientList ingredients={[makeIngredient('Flour')]} onChange={onChange} />)
+    render(
+      <IngredientList
+        ingredients={[makeIngredient('Flour')]}
+        onChange={onChange}
+      />
+    )
 
     const removeButton = screen.getByRole('button', { name: /remove/i })
     expect(removeButton).toBeDisabled()
@@ -79,10 +88,15 @@ describe('IngredientList', () => {
     const onChange = vi.fn()
     render(<IngredientList ingredients={twoIngredients} onChange={onChange} />)
 
-    const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+    const moveDownButtons = screen.getAllByRole('button', {
+      name: /move down/i,
+    })
     await user.click(moveDownButtons[0])
 
-    expect(onChange).toHaveBeenCalledWith([twoIngredients[1], twoIngredients[0]])
+    expect(onChange).toHaveBeenCalledWith([
+      twoIngredients[1],
+      twoIngredients[0],
+    ])
   })
 
   it('move up disabled on first row, move down disabled on last', () => {
@@ -90,7 +104,9 @@ describe('IngredientList', () => {
     render(<IngredientList ingredients={twoIngredients} onChange={onChange} />)
 
     const moveUpButtons = screen.getAllByRole('button', { name: /move up/i })
-    const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+    const moveDownButtons = screen.getAllByRole('button', {
+      name: /move down/i,
+    })
 
     expect(moveUpButtons[0]).toBeDisabled()
     expect(moveDownButtons[moveDownButtons.length - 1]).toBeDisabled()
@@ -101,7 +117,9 @@ describe('IngredientList', () => {
     render(<IngredientList ingredients={twoIngredients} onChange={onChange} />)
 
     const moveUpButtons = screen.getAllByRole('button', { name: /move up/i })
-    const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+    const moveDownButtons = screen.getAllByRole('button', {
+      name: /move down/i,
+    })
 
     expect(moveUpButtons.length).toBeGreaterThan(0)
     expect(moveDownButtons.length).toBeGreaterThan(0)
@@ -113,7 +131,9 @@ describe('IngredientList', () => {
     // the 44x44px minimum in IngredientList.module.css.
     it('move up buttons carry the action-button class (44x44px min)', () => {
       const onChange = vi.fn()
-      render(<IngredientList ingredients={twoIngredients} onChange={onChange} />)
+      render(
+        <IngredientList ingredients={twoIngredients} onChange={onChange} />
+      )
 
       const moveUpButtons = screen.getAllByRole('button', { name: /move up/i })
       moveUpButtons.forEach((button) => {
@@ -123,9 +143,13 @@ describe('IngredientList', () => {
 
     it('move down buttons carry the action-button class (44x44px min)', () => {
       const onChange = vi.fn()
-      render(<IngredientList ingredients={twoIngredients} onChange={onChange} />)
+      render(
+        <IngredientList ingredients={twoIngredients} onChange={onChange} />
+      )
 
-      const moveDownButtons = screen.getAllByRole('button', { name: /move down/i })
+      const moveDownButtons = screen.getAllByRole('button', {
+        name: /move down/i,
+      })
       moveDownButtons.forEach((button) => {
         expect(button).toHaveClass(styles.actionButton)
       })
@@ -133,9 +157,13 @@ describe('IngredientList', () => {
 
     it('remove buttons carry the action-button class (44x44px min)', () => {
       const onChange = vi.fn()
-      render(<IngredientList ingredients={twoIngredients} onChange={onChange} />)
+      render(
+        <IngredientList ingredients={twoIngredients} onChange={onChange} />
+      )
 
-      const removeButtons = screen.getAllByRole('button', { name: /remove ingredient/i })
+      const removeButtons = screen.getAllByRole('button', {
+        name: /remove ingredient/i,
+      })
       removeButtons.forEach((button) => {
         expect(button).toHaveClass(styles.actionButton)
       })

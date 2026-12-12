@@ -59,7 +59,10 @@ const saveChecked = (slug: string, checked: Set<string>): void => {
   localStorage.setItem(storageKey(slug), JSON.stringify(state))
 }
 
-const RecipeIngredients: FC<RecipeIngredientsProps> = ({ ingredients, slug }) => {
+const RecipeIngredients: FC<RecipeIngredientsProps> = ({
+  ingredients,
+  slug,
+}) => {
   const [loadedSlug, setLoadedSlug] = useState(slug)
   const [checked, setChecked] = useState<Set<string>>(() => loadChecked(slug))
 

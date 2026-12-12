@@ -25,9 +25,17 @@ export interface RecipeDetailViewSkeletonProps {
  * for while it loads. Everything but the back link and `status` is hidden
  * from assistive tech.
  */
-const RecipeDetailViewSkeleton: FC<RecipeDetailViewSkeletonProps> = ({ status }) => (
+const RecipeDetailViewSkeleton: FC<RecipeDetailViewSkeletonProps> = ({
+  status,
+}) => (
   <article className={styles.article}>
-    <Link to="/recipes" icon="←" iconSide="left" nudge="left" className={styles.backLink}>
+    <Link
+      to="/recipes"
+      icon="←"
+      iconSide="left"
+      nudge="left"
+      className={styles.backLink}
+    >
       All recipes
     </Link>
 
@@ -36,7 +44,11 @@ const RecipeDetailViewSkeleton: FC<RecipeDetailViewSkeletonProps> = ({ status })
     </figure>
 
     <div className={styles.header}>
-      <Typography variant="heading1" className={styles.title} aria-hidden="true">
+      <Typography
+        variant="heading1"
+        className={styles.title}
+        aria-hidden="true"
+      >
         <Skeleton shape="text" width="68%" />
       </Typography>
       {status ? (
@@ -56,7 +68,11 @@ const RecipeDetailViewSkeleton: FC<RecipeDetailViewSkeletonProps> = ({ status })
           <Skeleton width="52px" height="29px" />
         </li>
       </ul>
-      <Typography variant="bodyLarge" className={styles.intro} aria-hidden="true">
+      <Typography
+        variant="bodyLarge"
+        className={styles.intro}
+        aria-hidden="true"
+      >
         <Skeleton shape="text" />
         <Skeleton shape="text" width="58%" />
       </Typography>

@@ -77,7 +77,9 @@ describe('Home', () => {
   it('displays the bio copy matching the design', () => {
     renderHome()
     expect(
-      screen.getByText(/I build beautiful, responsive web applications with React, TypeScript/i)
+      screen.getByText(
+        /I build beautiful, responsive web applications with React, TypeScript/i
+      )
     ).toBeInTheDocument()
   })
 
@@ -96,20 +98,43 @@ describe('Home', () => {
 
   it('renders the Apps & experiments link section as a list of rows linking to the new subdomain URLs', () => {
     renderHome()
-    const heading = screen.getByRole('heading', { level: 2, name: /apps & experiments/i })
+    const heading = screen.getByRole('heading', {
+      level: 2,
+      name: /apps & experiments/i,
+    })
     expect(heading).toBeInTheDocument()
 
-    const pokedexHeading = screen.getByRole('heading', { level: 3, name: 'Pokedex' })
-    expect(pokedexHeading.closest('a')).toHaveAttribute('href', APP_LINKS.Pokedex)
+    const pokedexHeading = screen.getByRole('heading', {
+      level: 3,
+      name: 'Pokedex',
+    })
+    expect(pokedexHeading.closest('a')).toHaveAttribute(
+      'href',
+      APP_LINKS.Pokedex
+    )
 
-    const storybookHeading = screen.getByRole('heading', { level: 3, name: 'Storybook' })
-    expect(storybookHeading.closest('a')).toHaveAttribute('href', APP_LINKS.Storybook)
+    const storybookHeading = screen.getByRole('heading', {
+      level: 3,
+      name: 'Storybook',
+    })
+    expect(storybookHeading.closest('a')).toHaveAttribute(
+      'href',
+      APP_LINKS.Storybook
+    )
 
-    const paperPlaneHeading = screen.getByRole('heading', { level: 3, name: 'Paper Plane' })
-    expect(paperPlaneHeading.closest('a')).toHaveAttribute('href', APP_LINKS.PaperPlane)
+    const paperPlaneHeading = screen.getByRole('heading', {
+      level: 3,
+      name: 'Paper Plane',
+    })
+    expect(paperPlaneHeading.closest('a')).toHaveAttribute(
+      'href',
+      APP_LINKS.PaperPlane
+    )
 
     const section = heading.closest('section')!
-    expect(within(section).getByRole('link', { name: 'All apps' })).toHaveAttribute('href', '/apps')
+    expect(
+      within(section).getByRole('link', { name: 'All apps' })
+    ).toHaveAttribute('href', '/apps')
   })
 
   it('shows only the 3 most recent apps', () => {
@@ -125,7 +150,9 @@ describe('Home', () => {
 
   it('shows only the 3 most recent blog posts', () => {
     renderHome()
-    const section = screen.getByRole('heading', { level: 2, name: /the blog/i }).closest('section')!
+    const section = screen
+      .getByRole('heading', { level: 2, name: /the blog/i })
+      .closest('section')!
     const rowTitles = within(section)
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent)
@@ -138,7 +165,9 @@ describe('Home', () => {
     expect(heading).toBeInTheDocument()
 
     const section = heading.closest('section')!
-    expect(within(section).getByRole('link', { name: 'All posts' })).toHaveAttribute('href', '/blog')
+    expect(
+      within(section).getByRole('link', { name: 'All posts' })
+    ).toHaveAttribute('href', '/blog')
   })
 
   it('renders the From the Kitchen recipe rail once recipes load', async () => {
@@ -149,10 +178,9 @@ describe('Home', () => {
     expect(
       screen.getByRole('heading', { name: /lately i.ve been cooking/i })
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /browse all recipes/i })).toHaveAttribute(
-      'href',
-      '/recipes'
-    )
+    expect(
+      screen.getByRole('link', { name: /browse all recipes/i })
+    ).toHaveAttribute('href', '/recipes')
   })
 
   it('shows the kitchen section with card skeletons and one status line, and no spinner, while loading', async () => {
@@ -163,8 +191,12 @@ describe('Home', () => {
       .getByRole('heading', { name: /lately i.ve been cooking/i })
       .closest('section')!
     // getByRole throws if a spinner's own status is also present.
-    expect(within(section).getByRole('status')).toHaveTextContent('Loading recipes…')
-    expect(within(section).getByRole('link', { name: /browse all recipes/i })).toBeInTheDocument()
+    expect(within(section).getByRole('status')).toHaveTextContent(
+      'Loading recipes…'
+    )
+    expect(
+      within(section).getByRole('link', { name: /browse all recipes/i })
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -184,7 +216,9 @@ describe('Home', () => {
     expect(screen.getByText(/lately i.ve been cooking/i)).toBeInTheDocument()
 
     await waitFor(() => {
-      expect(screen.queryByText(/lately i.ve been cooking/i)).not.toBeInTheDocument()
+      expect(
+        screen.queryByText(/lately i.ve been cooking/i)
+      ).not.toBeInTheDocument()
     })
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
@@ -195,7 +229,9 @@ describe('Home', () => {
     expect(screen.getByText(/lately i.ve been cooking/i)).toBeInTheDocument()
 
     await waitFor(() => {
-      expect(screen.queryByText(/lately i.ve been cooking/i)).not.toBeInTheDocument()
+      expect(
+        screen.queryByText(/lately i.ve been cooking/i)
+      ).not.toBeInTheDocument()
     })
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })

@@ -14,9 +14,8 @@ describe('SkipLink', () => {
   it('points at a custom targetId when provided', () => {
     render(<SkipLink targetId="content" />)
 
-    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
-      'href',
-      '#content'
-    )
+    expect(
+      screen.getByRole('link', { name: 'Skip to main content' })
+    ).toHaveAttribute('href', '#content')
   })
 })

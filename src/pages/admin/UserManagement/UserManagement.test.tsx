@@ -84,7 +84,11 @@ describe('Admin UserManagement page', () => {
       login: vi.fn(),
       logout: vi.fn(),
     })
-    vi.mocked(fetchUsers).mockResolvedValue([adminUser, contributorUser, pendingUser])
+    vi.mocked(fetchUsers).mockResolvedValue([
+      adminUser,
+      contributorUser,
+      pendingUser,
+    ])
     vi.mocked(inviteUser).mockResolvedValue(undefined)
     vi.mocked(removeUser).mockResolvedValue(undefined)
   })
@@ -103,7 +107,9 @@ describe('Admin UserManagement page', () => {
 
       // Role badges (at least one admin, two contributor)
       expect(screen.getAllByText(/admin/i).length).toBeGreaterThanOrEqual(1)
-      expect(screen.getAllByText(/contributor/i).length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText(/contributor/i).length).toBeGreaterThanOrEqual(
+        2
+      )
 
       // Status values
       expect(screen.getAllByText('Confirmed').length).toBeGreaterThanOrEqual(2)
@@ -124,13 +130,17 @@ describe('Admin UserManagement page', () => {
 
       // getByRole throws if a spinner's own status sat alongside this one.
       expect(screen.getByRole('status')).toHaveTextContent('Loading users…')
-      expect(screen.getByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Users' })
+      ).toBeInTheDocument()
       expect(await axe(container)).toHaveNoViolations()
     })
 
     it('shows an error state with a retry button when fetchUsers rejects', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
-      vi.mocked(fetchUsers).mockRejectedValueOnce(new Error('500 Internal Server Error'))
+      vi.mocked(fetchUsers).mockRejectedValueOnce(
+        new Error('500 Internal Server Error')
+      )
       await renderUserManagement()
 
       expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
@@ -138,7 +148,9 @@ describe('Admin UserManagement page', () => {
 
     it('re-fetches users when retry is clicked', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
-      vi.mocked(fetchUsers).mockRejectedValueOnce(new Error('500 Internal Server Error'))
+      vi.mocked(fetchUsers).mockRejectedValueOnce(
+        new Error('500 Internal Server Error')
+      )
       await renderUserManagement()
 
       const retryButton = screen.getByRole('button', { name: /retry/i })
@@ -164,8 +176,12 @@ describe('Admin UserManagement page', () => {
       expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
       expect(screen.getByRole('group', { name: /role/i })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'Contributor' })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /send invite/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Contributor' })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /send invite/i })
+      ).toBeInTheDocument()
     })
 
     it('disables the submit button while the email is invalid', async () => {
@@ -195,7 +211,9 @@ describe('Admin UserManagement page', () => {
       await user.type(screen.getByLabelText(/email/i), 'new@akli.dev')
 
       const adminRoleButton = screen.getByRole('button', { name: 'Admin' })
-      const contributorRoleButton = screen.getByRole('button', { name: 'Contributor' })
+      const contributorRoleButton = screen.getByRole('button', {
+        name: 'Contributor',
+      })
       expect(contributorRoleButton).toHaveAttribute('aria-pressed', 'true')
 
       await user.click(adminRoleButton)
@@ -208,9 +226,15 @@ describe('Admin UserManagement page', () => {
         await user.click(screen.getByRole('button', { name: /send invite/i }))
       })
 
-      expect(inviteUser).toHaveBeenCalledWith('token-123', 'new@akli.dev', 'admin')
+      expect(inviteUser).toHaveBeenCalledWith(
+        'token-123',
+        'new@akli.dev',
+        'admin'
+      )
 
-      const toast = await screen.findByRole('button', { name: /invite sent to new@akli\.dev/i })
+      const toast = await screen.findByRole('button', {
+        name: /invite sent to new@akli\.dev/i,
+      })
       expect(toast).toBeInTheDocument()
     })
 
@@ -243,9 +267,12 @@ describe('Admin UserManagement page', () => {
       const adminRow = screen.getByText('admin@akli.dev').closest('li')
       expect(adminRow).not.toBeNull()
 
-      const removeButton = within(adminRow as HTMLElement).queryByRole('button', {
-        name: /remove/i,
-      })
+      const removeButton = within(adminRow as HTMLElement).queryByRole(
+        'button',
+        {
+          name: /remove/i,
+        }
+      )
       expect(removeButton).toBeNull()
     })
 
@@ -254,9 +281,12 @@ describe('Admin UserManagement page', () => {
       await renderUserManagement()
 
       const contribRow = screen.getByText('contrib@akli.dev').closest('li')
-      const removeButton = within(contribRow as HTMLElement).getByRole('button', {
-        name: /remove/i,
-      })
+      const removeButton = within(contribRow as HTMLElement).getByRole(
+        'button',
+        {
+          name: /remove/i,
+        }
+      )
 
       await user.click(removeButton)
 
@@ -268,9 +298,12 @@ describe('Admin UserManagement page', () => {
       await renderUserManagement()
 
       const contribRow = screen.getByText('contrib@akli.dev').closest('li')
-      const removeButton = within(contribRow as HTMLElement).getByRole('button', {
-        name: /remove/i,
-      })
+      const removeButton = within(contribRow as HTMLElement).getByRole(
+        'button',
+        {
+          name: /remove/i,
+        }
+      )
       await user.click(removeButton)
 
       const confirmButton = screen.getByRole('button', { name: /confirm/i })
@@ -318,9 +351,12 @@ describe('Admin UserManagement page', () => {
       const { container } = await renderUserManagement()
 
       const contribRow = screen.getByText('contrib@akli.dev').closest('li')
-      const removeButton = within(contribRow as HTMLElement).getByRole('button', {
-        name: /remove/i,
-      })
+      const removeButton = within(contribRow as HTMLElement).getByRole(
+        'button',
+        {
+          name: /remove/i,
+        }
+      )
       await user.click(removeButton)
       expect(screen.getByRole('dialog')).toBeInTheDocument()
 

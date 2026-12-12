@@ -93,7 +93,9 @@ describe('AppCard', () => {
   it('renders the arrow once, hidden from assistive tech, next to the title rather than "Open app"', () => {
     renderCard()
 
-    const arrows = screen.getAllByText('↗', { selector: '[aria-hidden="true"]' })
+    const arrows = screen.getAllByText('↗', {
+      selector: '[aria-hidden="true"]',
+    })
     expect(arrows).toHaveLength(1)
 
     const title = screen.getByRole('heading', { name: mockProps.title })

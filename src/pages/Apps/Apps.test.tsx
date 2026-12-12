@@ -27,7 +27,10 @@ describe('Apps', () => {
   it('renders a single page heading', () => {
     renderApps()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'A few things I built for fun.' })
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'A few things I built for fun.',
+      })
     ).toBeInTheDocument()
   })
 
@@ -76,7 +79,9 @@ describe('Apps', () => {
     renderApps()
     expect(screen.getByText('Storybook')).toBeInTheDocument()
     expect(
-      screen.getByText('The interactive design system and component catalog for akli.dev.')
+      screen.getByText(
+        'The interactive design system and component catalog for akli.dev.'
+      )
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'https://storybook.akli.dev' })
@@ -85,7 +90,9 @@ describe('Apps', () => {
 
   it('renders the Paper Plane card with correct title, description, and link', () => {
     renderApps()
-    expect(screen.getByRole('heading', { level: 2, name: 'Paper Plane' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Paper Plane' })
+    ).toBeInTheDocument()
     expect(
       screen.getByText(
         'Shape a paper plane from one A4 sheet, throw it off a hill and chase the all-time leaderboard.'
@@ -118,10 +125,9 @@ describe('Apps', () => {
   it('renders an "In progress" aside with a link to the blog', () => {
     renderApps()
     expect(screen.getByText(/in progress/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /read the blog/i })).toHaveAttribute(
-      'href',
-      '/blog'
-    )
+    expect(
+      screen.getByRole('link', { name: /read the blog/i })
+    ).toHaveAttribute('href', '/blog')
   })
 
   it('renders content with no detectable axe violations', async () => {

@@ -14,7 +14,9 @@ const ADMIN_LINKS: HeaderLink[] = [
   { label: 'Users', to: '/admin/users' },
 ]
 
-const ADMIN_LINKS_RECIPES_ONLY: HeaderLink[] = [{ label: 'Recipes', to: '/admin/recipes' }]
+const ADMIN_LINKS_RECIPES_ONLY: HeaderLink[] = [
+  { label: 'Recipes', to: '/admin/recipes' },
+]
 
 const AdminLayout: FC<AdminLayoutProps> = ({ children }) => {
   const { user, isAdmin, logout } = useAuth()
@@ -24,7 +26,14 @@ const AdminLayout: FC<AdminLayoutProps> = ({ children }) => {
   return (
     <div className={styles.layout}>
       <PageShell
-        header={<Header variant="admin" links={links} email={user?.email} onLogout={logout} />}
+        header={
+          <Header
+            variant="admin"
+            links={links}
+            email={user?.email}
+            onLogout={logout}
+          />
+        }
         footer={<Footer variant="admin" email={user?.email} />}
         mainClassName={styles.content}
       >

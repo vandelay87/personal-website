@@ -40,7 +40,10 @@ const StepList: FC<StepListProps> = ({
     (next: Step[]) => onChange(renumber(next)),
     [onChange]
   )
-  const { add, remove, update, moveUp, moveDown } = useReorderableList(steps, onChangeRenumbered)
+  const { add, remove, update, moveUp, moveDown } = useReorderableList(
+    steps,
+    onChangeRenumbered
+  )
 
   const handleTextChange = (index: number, text: string) => {
     update(index, { ...steps[index], text })
@@ -127,7 +130,9 @@ const StepList: FC<StepListProps> = ({
                     ariaLabel={`Step ${index + 1} image alt text`}
                     placeholder="Alt text for this image"
                     value={step.image?.alt ?? ''}
-                    onChange={(e) => updateImage(index, { alt: e.target.value })}
+                    onChange={(e) =>
+                      updateImage(index, { alt: e.target.value })
+                    }
                   />
                 )}
               </div>
@@ -135,7 +140,12 @@ const StepList: FC<StepListProps> = ({
           </ListItem>
         ))}
       </List>
-      <Button onClick={handleAdd} variant="outline" iconLeft={<IconPlus size={14} />} className={styles.addButton}>
+      <Button
+        onClick={handleAdd}
+        variant="outline"
+        iconLeft={<IconPlus size={14} />}
+        className={styles.addButton}
+      >
         Add step
       </Button>
     </>

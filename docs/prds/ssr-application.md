@@ -38,13 +38,14 @@ No visual changes. The site looks and behaves identically — the difference is 
 
 ### Per-page meta tags
 
-| Route | Title | Description | OG Image |
-|-------|-------|-------------|----------|
-| `/` | `Akli Aissat — Full-Stack Engineer` | `Full-stack engineer building responsive web applications with React, TypeScript, and modern web technologies. Explore my projects and experiments.` | (none for now — follow-up) |
-| `/apps` | `Apps & Experiments \| Akli Aissat` | `Interactive side projects and experiments built to explore ideas and learn how things work.` | (none for now) |
-| `/*` (404) | `Page Not Found \| Akli Aissat` | `The page you are looking for does not exist.` | (none for now) |
+| Route      | Title                               | Description                                                                                                                                          | OG Image                   |
+| ---------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `/`        | `Akli Aissat — Full-Stack Engineer` | `Full-stack engineer building responsive web applications with React, TypeScript, and modern web technologies. Explore my projects and experiments.` | (none for now — follow-up) |
+| `/apps`    | `Apps & Experiments \| Akli Aissat` | `Interactive side projects and experiments built to explore ideas and learn how things work.`                                                        | (none for now)             |
+| `/*` (404) | `Page Not Found \| Akli Aissat`     | `The page you are looking for does not exist.`                                                                                                       | (none for now)             |
 
 All pages also include:
+
 - `<meta property="og:type" content="website" />`
 - `<meta property="og:url" content="https://akli.dev{path}" />`
 - `<meta property="og:title" content="{title}" />`
@@ -67,11 +68,13 @@ The 404 page additionally includes `<meta name="robots" content="noindex" />`.
 ### Entry points
 
 **`src/entry-client.tsx`** (replaces `src/main.tsx` for the client build):
+
 - Uses `hydrateRoot` instead of `createRoot` to attach to the server-rendered HTML
 - Wrapped in `StrictMode` and `BrowserRouter` (same as current `main.tsx`)
 - Imports `index.css` for styles
 
 **`src/entry-server.tsx`** (new, imported by the Lambda handler):
+
 - Exports a `render(url: string)` function
 - Uses `renderToString` with `StaticRouter` from `react-router-dom/server`
 - Returns the rendered HTML string and the meta tags for the given route
@@ -108,6 +111,7 @@ Update `vite.config.ts` to support SSR builds. Vite has built-in SSR support:
 ### Lambda handler
 
 **`src/lambda-handler.ts`** is the server build entry point. It:
+
 - Imports the `render` function from `./entry-server`
 - Receives API Gateway v2 events (`APIGatewayProxyEventV2`)
 - Strips trailing slashes from `event.rawPath`
@@ -121,6 +125,7 @@ Update `vite.config.ts` to support SSR builds. Vite has built-in SSR support:
 The HTML template must be embedded at build time — Lambda has no filesystem access to `dist/client/`.
 
 **Build-time template strategy:**
+
 1. After the client build completes, read `dist/client/.vite/manifest.json` to get hashed asset filenames
 2. Read `dist/client/index.html` (Vite's processed version with correct asset links)
 3. During the server build or as a post-build step, inline the HTML template as a string constant in the server bundle
@@ -131,6 +136,7 @@ This eliminates any runtime file reads and keeps the Lambda handler fast.
 ### CSS Modules and hydration
 
 Vite's SSR build handles CSS Modules correctly — it generates the same class name mappings on both server and client. The server build imports CSS Modules for their class name mappings but doesn't emit CSS files. The client build emits the actual CSS. This means:
+
 - Server-rendered HTML has the correct CSS class names
 - Client CSS is loaded via `<link>` tags in the HTML
 - No hydration mismatches from class name differences
@@ -142,6 +148,7 @@ Components that reference browser-only APIs (`window`, `document`, `Intersection
 ### CI/CD updates
 
 Update `.github/workflows/deploy.yml`:
+
 1. Build both client and server bundles (`pnpm build:prod`)
 2. Deploy client bundle to S3 (`aws s3 sync ./dist/client ...`)
 3. Zip and deploy server bundle to Lambda (`cd dist/server && zip -r ../server.zip . && aws lambda update-function-code --function-name ${{ secrets.SSR_LAMBDA_FUNCTION_NAME }} --zip-file fileb://dist/server.zip`)
@@ -162,25 +169,26 @@ Tests are written before implementation where applicable:
 
 ### What changes
 
-| File | Change |
-|------|--------|
-| `src/entry-client.tsx` | New — hydrateRoot entry point with StrictMode |
-| `src/entry-server.tsx` | New — renderToString entry point |
-| `src/lambda-handler.ts` | New — Lambda handler (server build entry point) |
-| `src/meta.ts` | New — route-to-meta-tags mapping |
-| `src/meta.test.ts` | New — tests for meta mapping (TDD) |
-| `src/lambda-handler.test.ts` | New — tests for Lambda handler (TDD) |
-| `src/entry-server.test.tsx` | New — tests for server render |
-| `src/main.tsx` | Unchanged — still used for dev server |
-| `src/App.tsx` | May need minor changes to accept router from outside (StaticRouter vs BrowserRouter) |
-| `vite.config.ts` | Updated — SSR build config, ssr.noExternal |
-| `package.json` | Updated — new build scripts |
-| `index.html` | Updated — add SSR outlet marker, remove hardcoded generic description |
-| `.github/workflows/deploy.yml` | Updated — deploy server bundle to Lambda |
+| File                           | Change                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `src/entry-client.tsx`         | New — hydrateRoot entry point with StrictMode                                        |
+| `src/entry-server.tsx`         | New — renderToString entry point                                                     |
+| `src/lambda-handler.ts`        | New — Lambda handler (server build entry point)                                      |
+| `src/meta.ts`                  | New — route-to-meta-tags mapping                                                     |
+| `src/meta.test.ts`             | New — tests for meta mapping (TDD)                                                   |
+| `src/lambda-handler.test.ts`   | New — tests for Lambda handler (TDD)                                                 |
+| `src/entry-server.test.tsx`    | New — tests for server render                                                        |
+| `src/main.tsx`                 | Unchanged — still used for dev server                                                |
+| `src/App.tsx`                  | May need minor changes to accept router from outside (StaticRouter vs BrowserRouter) |
+| `vite.config.ts`               | Updated — SSR build config, ssr.noExternal                                           |
+| `package.json`                 | Updated — new build scripts                                                          |
+| `index.html`                   | Updated — add SSR outlet marker, remove hardcoded generic description                |
+| `.github/workflows/deploy.yml` | Updated — deploy server bundle to Lambda                                             |
 
 ## Acceptance Criteria
 
 ### Functionality
+
 - [ ] `src/entry-server.tsx` exports a `render(url)` function that returns HTML with correct page content
 - [ ] `src/lambda-handler.ts` handles API Gateway v2 events and returns HTML responses with correct status codes (200 for matched routes, 404 for unmatched)
 - [ ] `src/lambda-handler.ts` handles missing/empty `rawPath` by defaulting to `/`
@@ -193,15 +201,18 @@ Tests are written before implementation where applicable:
 - [ ] Meta tag values are HTML-escaped
 
 ### Build
+
 - [ ] `pnpm build:prod` produces both `dist/client/` and `dist/server/` bundles
 - [ ] The server bundle is self-contained (no external `node_modules` dependencies)
 - [ ] The HTML template with client asset links is embedded in the server bundle at build time
 - [ ] `pnpm dev` continues to work with CSR as before (no regressions to local development)
 
 ### Deployment
+
 - [ ] `.github/workflows/deploy.yml` deploys client bundle to S3 and server bundle to Lambda
 
 ### Tests (TDD)
+
 - [ ] Tests for `src/meta.ts` verify correct meta tags for each route, trailing slash normalisation, and 404 fallback
 - [ ] Tests for `src/lambda-handler.ts` verify status codes, headers, trailing slash handling, and missing rawPath
 - [ ] Tests for `src/entry-server.tsx` verify rendered HTML contains correct content and meta tags (runs in node environment)
@@ -209,6 +220,7 @@ Tests are written before implementation where applicable:
 - [ ] `pnpm exec eslint --fix` passes on all changed files
 
 ### Manual verification (not unit-testable)
+
 - [ ] `src/entry-client.tsx` uses `hydrateRoot` with `StrictMode` and renders without hydration mismatch warnings in the browser console
 - [ ] CSS Module class names match between server and client (no visual differences)
 - [ ] The server bundle runs in Node.js 20 without errors (verify with local smoke test or post-deploy check)

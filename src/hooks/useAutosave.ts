@@ -1,6 +1,12 @@
 import { handleSessionError } from '@api/auth'
 import { useAuth } from '@contexts/AuthContext'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useNavigate } from 'react-router-dom'
 
 export type AutosaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -18,7 +24,9 @@ export interface UseAutosaveResult {
 
 const DEFAULT_INTERVAL_MS = 2000
 
-const stripDirty = <T extends { dirty: boolean }>(state: T): Omit<T, 'dirty'> => {
+const stripDirty = <T extends { dirty: boolean }>(
+  state: T
+): Omit<T, 'dirty'> => {
   const rest = { ...state } as Partial<T>
   delete rest.dirty
   return rest as Omit<T, 'dirty'>
@@ -91,7 +99,11 @@ export const useAutosave = <T extends { dirty: boolean }>(
       }
     } catch (err) {
       if (controller.signal.aborted) return
-      const redirected = handleSessionError(err, logoutRef.current, navigateRef.current)
+      const redirected = handleSessionError(
+        err,
+        logoutRef.current,
+        navigateRef.current
+      )
       if (!redirected && isMountedRef.current) {
         setStatus('error')
       }

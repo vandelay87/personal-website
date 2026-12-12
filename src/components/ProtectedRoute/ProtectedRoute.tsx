@@ -8,7 +8,10 @@ export interface ProtectedRouteProps {
   requiredRole?: string
 }
 
-const ProtectedRoute: FC<ProtectedRouteProps> = ({ children, requiredRole }) => {
+const ProtectedRoute: FC<ProtectedRouteProps> = ({
+  children,
+  requiredRole,
+}) => {
   const { isAuthenticated, isAdmin, loading } = useAuth()
   const location = useLocation()
 
@@ -17,11 +20,15 @@ const ProtectedRoute: FC<ProtectedRouteProps> = ({ children, requiredRole }) => 
   }
 
   if (!isAuthenticated) {
-    return <Navigate to={`/admin/login?redirect=${location.pathname}`} replace />
+    return (
+      <Navigate to={`/admin/login?redirect=${location.pathname}`} replace />
+    )
   }
 
   if (requiredRole === 'admin' && !isAdmin) {
-    return <Navigate to="/admin/recipes" replace state={{ accessDenied: true }} />
+    return (
+      <Navigate to="/admin/recipes" replace state={{ accessDenied: true }} />
+    )
   }
 
   return <>{children}</>

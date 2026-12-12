@@ -10,7 +10,12 @@ export interface RecipeTagFilterProps {
   onClear: () => void
 }
 
-const RecipeTagFilter: FC<RecipeTagFilterProps> = ({ tags, activeTag, onTagClick, onClear }) => {
+const RecipeTagFilter: FC<RecipeTagFilterProps> = ({
+  tags,
+  activeTag,
+  onTagClick,
+  onClear,
+}) => {
   return (
     <div className={styles.wrapper} role="group" aria-label="Filter by tag">
       <TagChip as="button" active={activeTag === null} onClick={onClear}>

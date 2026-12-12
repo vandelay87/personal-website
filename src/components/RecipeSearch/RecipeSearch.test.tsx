@@ -5,7 +5,12 @@ import RecipeSearch from './RecipeSearch'
 
 const LocationDisplay = () => {
   const location = useLocation()
-  return <div data-testid="location">{location.pathname}{location.search}</div>
+  return (
+    <div data-testid="location">
+      {location.pathname}
+      {location.search}
+    </div>
+  )
 }
 
 describe('RecipeSearch', () => {
@@ -79,7 +84,9 @@ describe('RecipeSearch form semantics', () => {
     fireEvent.change(input, { target: { value: 'pizza' } })
 
     expect(screen.getByTestId('location')).toHaveTextContent('/recipes')
-    expect(screen.getByTestId('location').textContent).not.toMatch(/[?&](q|query|search)=/)
+    expect(screen.getByTestId('location').textContent).not.toMatch(
+      /[?&](q|query|search)=/
+    )
   })
 
   it('does not change the URL when the form is submitted', () => {
@@ -93,6 +100,8 @@ describe('RecipeSearch form semantics', () => {
     fireEvent.submit(screen.getByRole('search'))
 
     expect(screen.getByTestId('location')).toHaveTextContent('/recipes')
-    expect(screen.getByTestId('location').textContent).not.toMatch(/[?&](q|query|search)=/)
+    expect(screen.getByTestId('location').textContent).not.toMatch(
+      /[?&](q|query|search)=/
+    )
   })
 })

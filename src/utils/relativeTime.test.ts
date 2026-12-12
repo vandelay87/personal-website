@@ -39,6 +39,8 @@ describe('relativeUpdatedLabel', () => {
   })
 
   it('shows a full date matching the original update date, not the elapsed time', () => {
-    expect(relativeUpdatedLabel('2026-01-15T10:00:00Z', NOW)).toBe('Updated 15 Jan 2026')
+    expect(relativeUpdatedLabel('2026-01-15T10:00:00Z', NOW)).toBe(
+      'Updated 15 Jan 2026'
+    )
   })
 })

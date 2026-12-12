@@ -18,8 +18,7 @@ const mockPosts = vi.hoisted(() => ({
     {
       title: 'CDK Custom Resources Deep Dive',
       date: '2026-03-15',
-      description:
-        'A deep dive into AWS CDK custom resources and providers.',
+      description: 'A deep dive into AWS CDK custom resources and providers.',
       tags: ['aws', 'cdk'],
       slug: 'cdk-custom-resources',
       readingTime: 12,
@@ -57,7 +56,8 @@ const renderBlog = (initialRoute = '/blog') => {
   )
 }
 
-const getFilterBar = () => screen.getByRole('group', { name: /filter posts by tag/i })
+const getFilterBar = () =>
+  screen.getByRole('group', { name: /filter posts by tag/i })
 
 // The active tag name renders in its own <span>, splitting text like
 // "2 posts tagged aws" across sibling text nodes — a plain string/regex
@@ -81,8 +81,7 @@ describe('Blog', () => {
       {
         title: 'CDK Custom Resources Deep Dive',
         date: '2026-03-15',
-        description:
-          'A deep dive into AWS CDK custom resources and providers.',
+        description: 'A deep dive into AWS CDK custom resources and providers.',
         tags: ['aws', 'cdk'],
         slug: 'cdk-custom-resources',
         readingTime: 12,
@@ -101,7 +100,10 @@ describe('Blog', () => {
   it('renders the page heading', () => {
     renderBlog()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Notes I keep meaning to write more of.' })
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Notes I keep meaning to write more of.',
+      })
     ).toBeInTheDocument()
   })
 
@@ -121,9 +123,7 @@ describe('Blog', () => {
       expect(postLinks[0]).toHaveTextContent(
         'Building a Pokedex with React and AWS'
       )
-      expect(postLinks[1]).toHaveTextContent(
-        'CDK Custom Resources Deep Dive'
-      )
+      expect(postLinks[1]).toHaveTextContent('CDK Custom Resources Deep Dive')
       expect(postLinks[2]).toHaveTextContent('React Testing Patterns')
     })
 
@@ -133,18 +133,17 @@ describe('Blog', () => {
         level: 2,
         name: 'Building a Pokedex with React and AWS',
       })
-      expect(heading.closest('a')).toHaveAttribute('href', '/blog/building-a-pokedex')
+      expect(heading.closest('a')).toHaveAttribute(
+        'href',
+        '/blog/building-a-pokedex'
+      )
     })
 
     it('renders the date for each post', () => {
       renderBlog()
       expect(screen.getByText(/6\s+April\s+2026/)).toBeInTheDocument()
-      expect(
-        screen.getByText(/15\s+March\s+2026/)
-      ).toBeInTheDocument()
-      expect(
-        screen.getByText(/1\s+February\s+2026/)
-      ).toBeInTheDocument()
+      expect(screen.getByText(/15\s+March\s+2026/)).toBeInTheDocument()
+      expect(screen.getByText(/1\s+February\s+2026/)).toBeInTheDocument()
     })
 
     it('renders the reading time for each post', () => {
@@ -174,9 +173,7 @@ describe('Blog', () => {
     it('renders a tag chip list within each post', () => {
       renderBlog()
       // 2 posts have "aws"; each post's tag chips live in their own <ul>
-      expect(
-        screen.getAllByRole('button', { name: 'aws' })
-      ).toHaveLength(3) // 1 in the top filter bar + 2 within post cards
+      expect(screen.getAllByRole('button', { name: 'aws' })).toHaveLength(3) // 1 in the top filter bar + 2 within post cards
     })
   })
 
@@ -184,11 +181,21 @@ describe('Blog', () => {
     it('renders a group of tag filter chips including "All"', () => {
       renderBlog()
       const bar = getFilterBar()
-      expect(within(bar).getByRole('button', { name: 'All' })).toBeInTheDocument()
-      expect(within(bar).getByRole('button', { name: 'react' })).toBeInTheDocument()
-      expect(within(bar).getByRole('button', { name: 'aws' })).toBeInTheDocument()
-      expect(within(bar).getByRole('button', { name: 'cdk' })).toBeInTheDocument()
-      expect(within(bar).getByRole('button', { name: 'testing' })).toBeInTheDocument()
+      expect(
+        within(bar).getByRole('button', { name: 'All' })
+      ).toBeInTheDocument()
+      expect(
+        within(bar).getByRole('button', { name: 'react' })
+      ).toBeInTheDocument()
+      expect(
+        within(bar).getByRole('button', { name: 'aws' })
+      ).toBeInTheDocument()
+      expect(
+        within(bar).getByRole('button', { name: 'cdk' })
+      ).toBeInTheDocument()
+      expect(
+        within(bar).getByRole('button', { name: 'testing' })
+      ).toBeInTheDocument()
     })
 
     it('"All" is pressed by default', () => {
@@ -208,9 +215,7 @@ describe('Blog', () => {
       const bar = getFilterBar()
       fireEvent.click(within(bar).getByRole('button', { name: 'testing' }))
 
-      expect(
-        screen.getByText('React Testing Patterns')
-      ).toBeInTheDocument()
+      expect(screen.getByText('React Testing Patterns')).toBeInTheDocument()
       expect(
         screen.queryByText('Building a Pokedex with React and AWS')
       ).not.toBeInTheDocument()
@@ -248,9 +253,7 @@ describe('Blog', () => {
       expect(
         screen.getByText('CDK Custom Resources Deep Dive')
       ).toBeInTheDocument()
-      expect(
-        screen.getByText('React Testing Patterns')
-      ).toBeInTheDocument()
+      expect(screen.getByText('React Testing Patterns')).toBeInTheDocument()
     })
 
     it('clicking "All" clears an active filter', () => {
@@ -284,9 +287,7 @@ describe('Blog', () => {
     it('pre-filters posts when loaded with ?tag= in the URL', () => {
       renderBlog('/blog?tag=testing')
 
-      expect(
-        screen.getByText('React Testing Patterns')
-      ).toBeInTheDocument()
+      expect(screen.getByText('React Testing Patterns')).toBeInTheDocument()
       expect(
         screen.queryByText('Building a Pokedex with React and AWS')
       ).not.toBeInTheDocument()
@@ -306,12 +307,16 @@ describe('Blog', () => {
 
     it('provides a visible "clear" affordance when a tag is active', () => {
       renderBlog('/blog?tag=aws')
-      expect(screen.getByRole('button', { name: '✕ clear' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: '✕ clear' })
+      ).toBeInTheDocument()
     })
 
     it('does not show the "clear" affordance when no tag is active', () => {
       renderBlog()
-      expect(screen.queryByRole('button', { name: '✕ clear' })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: '✕ clear' })
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -338,9 +343,13 @@ describe('Blog', () => {
     it('shows "No posts tagged" with a "Show all posts" link when tag matches nothing', () => {
       renderBlog('/blog?tag=nonexistent')
 
-      expect(getByExactText('No posts tagged nonexistent yet.')).toBeInTheDocument()
+      expect(
+        getByExactText('No posts tagged nonexistent yet.')
+      ).toBeInTheDocument()
 
-      const showAllLink = screen.getByRole('button', { name: /show all posts/i })
+      const showAllLink = screen.getByRole('button', {
+        name: /show all posts/i,
+      })
       expect(showAllLink).toBeInTheDocument()
     })
 

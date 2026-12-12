@@ -10,8 +10,12 @@ const TestConsumer: FC = () => {
   const { showToast } = useToast()
   return (
     <>
-      <button onClick={() => showToast('Recipe saved', 'success')}>Show success</button>
-      <button onClick={() => showToast('Something broke', 'error')}>Show error</button>
+      <button onClick={() => showToast('Recipe saved', 'success')}>
+        Show success
+      </button>
+      <button onClick={() => showToast('Something broke', 'error')}>
+        Show error
+      </button>
     </>
   )
 }
@@ -54,7 +58,8 @@ describe('ToastProvider', () => {
         <TestConsumer />
       </ToastProvider>
     )
-    const getLiveRegion = () => container.querySelector('[aria-live]') as HTMLElement
+    const getLiveRegion = () =>
+      container.querySelector('[aria-live]') as HTMLElement
 
     expect(getLiveRegion()).toHaveAttribute('aria-live', 'polite')
 

@@ -22,7 +22,11 @@ export interface MetaTags {
 import { matchRoutes, type RouteMatch } from 'react-router-dom'
 import type { RecipeData } from './contexts/RecipeDataContext'
 import * as postsModule from './pages/Blog/posts/index'
-import { HERO_IMAGE_SIZES, type PostHeroImage, type PostMeta } from './pages/Blog/posts/index'
+import {
+  HERO_IMAGE_SIZES,
+  type PostHeroImage,
+  type PostMeta,
+} from './pages/Blog/posts/index'
 import { routes, type RouteMeta } from './routes'
 import { recipeImageUrl } from './types/recipe'
 
@@ -59,7 +63,10 @@ const getStaticMetaForPath = (path: string): RouteMeta | undefined => {
   return isRouteMeta(handle) ? handle : undefined
 }
 
-const getSlugForRoute = (path: string, routePath: string): string | undefined => {
+const getSlugForRoute = (
+  path: string,
+  routePath: string
+): string | undefined => {
   const leaf = matchLeafRoute(path)
   return leaf?.route.path === routePath ? leaf.params.slug : undefined
 }
@@ -84,7 +91,10 @@ export const escapeHtml = (str: string): string => {
 export const isKnownRoute = (path: string): boolean => {
   const leaf = matchLeafRoute(path)
   if (!leaf) return false
-  return leaf.route.path !== BLOG_POST_ROUTE || getBlogPostForPath(path) !== undefined
+  return (
+    leaf.route.path !== BLOG_POST_ROUTE ||
+    getBlogPostForPath(path) !== undefined
+  )
 }
 
 const buildMetaTags = (
@@ -93,7 +103,7 @@ const buildMetaTags = (
   canonical: string,
   robots?: string,
   ogType: string = 'website',
-  image?: string,
+  image?: string
 ): MetaTags => {
   return {
     title,
@@ -134,28 +144,38 @@ export const getMetaTags = (path: string, data?: RecipeData): MetaTags => {
         canonical,
         undefined,
         'article',
-        post.hero?.ogImage,
+        post.hero?.ogImage
       ),
       ...(post.hero && {
-        preloadImage: { src: post.hero.image.src, srcSet: post.hero.image.srcSet, sizes: HERO_IMAGE_SIZES },
+        preloadImage: {
+          src: post.hero.image.src,
+          srcSet: post.hero.image.srcSet,
+          sizes: HERO_IMAGE_SIZES,
+        },
       }),
     }
   }
 
   if (getRecipeSlugForPath(normalised) && data?.recipe) {
     const recipe = data.recipe
-    const description = recipe.intro.length > 160
-      ? recipe.intro.slice(0, 157) + '...'
-      : recipe.intro
+    const description =
+      recipe.intro.length > 160
+        ? recipe.intro.slice(0, 157) + '...'
+        : recipe.intro
     return buildMetaTags(
       `${recipe.title} | Akli Aissat`,
       description,
       canonical,
       undefined,
       'article',
-      recipeImageUrl(recipe.slug, 'cover', 'medium'),
+      recipeImageUrl(recipe.slug, 'cover', 'medium')
     )
   }
 
-  return buildMetaTags(notFoundMeta.title, notFoundMeta.description, canonical, 'noindex')
+  return buildMetaTags(
+    notFoundMeta.title,
+    notFoundMeta.description,
+    canonical,
+    'noindex'
+  )
 }

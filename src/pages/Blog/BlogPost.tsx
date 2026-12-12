@@ -8,11 +8,22 @@ import type { AnchorHTMLAttributes } from 'react'
 import { Suspense, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import styles from './BlogPost.module.css'
-import { formatDate, getPost, HERO_IMAGE_SIZES, lazyPosts, posts } from './posts'
+import {
+  formatDate,
+  getPost,
+  HERO_IMAGE_SIZES,
+  lazyPosts,
+  posts,
+} from './posts'
 import type { PostMeta } from './posts'
 
-const BlogLink = ({ href, children }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-  <Link to={href ?? '#'} tone="accent">{children}</Link>
+const BlogLink = ({
+  href,
+  children,
+}: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <Link to={href ?? '#'} tone="accent">
+    {children}
+  </Link>
 )
 
 const createMdxComponents = (slug: string) => ({
@@ -20,10 +31,15 @@ const createMdxComponents = (slug: string) => ({
   a: BlogLink,
   Callout,
   FileTree,
-  PostImage: (props: Omit<PostImageProps, 'slug'>) => <PostImage slug={slug} {...props} />,
+  PostImage: (props: Omit<PostImageProps, 'slug'>) => (
+    <PostImage slug={slug} {...props} />
+  ),
 })
 
-const getRelatedPosts = (current: PostMeta, allPosts: PostMeta[]): PostMeta[] => {
+const getRelatedPosts = (
+  current: PostMeta,
+  allPosts: PostMeta[]
+): PostMeta[] => {
   const others = allPosts.filter((p) => p.slug !== current.slug)
 
   const scored = others.map((p) => {
@@ -48,7 +64,10 @@ const BlogPost = () => {
     () => (post ? getRelatedPosts(post, posts) : []),
     [post]
   )
-  const mdxComponents = useMemo(() => post && createMdxComponents(post.slug), [post])
+  const mdxComponents = useMemo(
+    () => post && createMdxComponents(post.slug),
+    [post]
+  )
 
   if (!post || !PostContent) {
     return <NotFound />
@@ -93,7 +112,9 @@ const BlogPost = () => {
       </header>
 
       <div className={styles.prose}>
-        {post.hero && <Image {...post.hero.image} sizes={HERO_IMAGE_SIZES} priority />}
+        {post.hero && (
+          <Image {...post.hero.image} sizes={HERO_IMAGE_SIZES} priority />
+        )}
         <Suspense fallback={<Typography variant="body">Loading...</Typography>}>
           <PostContent components={mdxComponents} />
         </Suspense>

@@ -50,15 +50,31 @@ describe('RecipeIngredients checkboxes', () => {
   })
 
   it('renders each ingredient as a checkbox with an accessible name derived from its text', () => {
-    render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
+    )
 
-    expect(screen.getByRole('checkbox', { name: 'flour 200 g' })).toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: 'sugar 100 g' })).toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: 'butter 50 g' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', { name: 'flour 200 g' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', { name: 'sugar 100 g' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', { name: 'butter 50 g' })
+    ).toBeInTheDocument()
   })
 
   it('starts unchecked and toggles checked state on click', () => {
-    render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
+    )
 
     const flourCheckbox = screen.getByRole('checkbox', { name: 'flour 200 g' })
     expect(flourCheckbox).not.toBeChecked()
@@ -71,21 +87,37 @@ describe('RecipeIngredients checkboxes', () => {
   })
 
   it('toggling one ingredient does not affect the checked state of the others', () => {
-    render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
+    )
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'flour 200 g' }))
 
     expect(screen.getByRole('checkbox', { name: 'flour 200 g' })).toBeChecked()
-    expect(screen.getByRole('checkbox', { name: 'sugar 100 g' })).not.toBeChecked()
-    expect(screen.getByRole('checkbox', { name: 'butter 50 g' })).not.toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'sugar 100 g' })
+    ).not.toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'butter 50 g' })
+    ).not.toBeChecked()
   })
 
   it('persists checked state to localStorage keyed by the recipe slug', () => {
-    render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
+    )
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'flour 200 g' }))
 
-    const stored = localStorage.getItem('recipe-ingredients:spaghetti-bolognese')
+    const stored = localStorage.getItem(
+      'recipe-ingredients:spaghetti-bolognese'
+    )
     expect(stored).not.toBeNull()
     const parsed = JSON.parse(stored as string)
     expect(parsed.checked).toContain('flour-0')
@@ -94,38 +126,68 @@ describe('RecipeIngredients checkboxes', () => {
 
   it('restores checked state from localStorage when remounted with the same slug', () => {
     const { unmount } = render(
-      <RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
     )
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'flour 200 g' }))
     unmount()
 
-    render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
+    )
 
     expect(screen.getByRole('checkbox', { name: 'flour 200 g' })).toBeChecked()
-    expect(screen.getByRole('checkbox', { name: 'sugar 100 g' })).not.toBeChecked()
-    expect(screen.getByRole('checkbox', { name: 'butter 50 g' })).not.toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'sugar 100 g' })
+    ).not.toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'butter 50 g' })
+    ).not.toBeChecked()
   })
 
   it('does not bleed checked state between different recipes', () => {
     const { unmount } = render(
-      <RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
     )
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'flour 200 g' }))
     unmount()
 
-    render(<RecipeIngredients ingredients={mockIngredients} slug="thai-green-curry" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="thai-green-curry"
+      />
+    )
 
-    expect(screen.getByRole('checkbox', { name: 'flour 200 g' })).not.toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'flour 200 g' })
+    ).not.toBeChecked()
     expect(
       localStorage.getItem('recipe-ingredients:thai-green-curry')
     ).toBeNull()
   })
 
   it.each<[string, number, boolean]>([
-    ['treats checked state older than 7 days as expired', 7 * 24 * 60 * 60 * 1000 + 1, false],
-    ['keeps checked state that has not yet expired', 7 * 24 * 60 * 60 * 1000 - 1, true],
+    [
+      'treats checked state older than 7 days as expired',
+      7 * 24 * 60 * 60 * 1000 + 1,
+      false,
+    ],
+    [
+      'keeps checked state that has not yet expired',
+      7 * 24 * 60 * 60 * 1000 - 1,
+      true,
+    ],
   ])('%s', (_label, elapsedMs, expectStillChecked) => {
     // The clock is faked before the initial click (rather than started
     // afterwards) so the write's `Date.now()` and the later expiry check
@@ -136,7 +198,10 @@ describe('RecipeIngredients checkboxes', () => {
     vi.useFakeTimers()
 
     const { unmount } = render(
-      <RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
     )
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'flour 200 g' }))
@@ -144,9 +209,16 @@ describe('RecipeIngredients checkboxes', () => {
 
     vi.advanceTimersByTime(elapsedMs)
 
-    render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />)
+    render(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
+    )
 
-    const checkbox = screen.getByRole('checkbox', { name: 'flour 200 g' }) as HTMLInputElement
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'flour 200 g',
+    }) as HTMLInputElement
     expect(checkbox.checked).toBe(expectStillChecked)
 
     vi.useRealTimers()
@@ -154,7 +226,10 @@ describe('RecipeIngredients checkboxes', () => {
 
   it('does not bleed checked state when the slug prop changes on the same instance (client-side navigation, no unmount)', () => {
     const { rerender } = render(
-      <RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="spaghetti-bolognese"
+      />
     )
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'flour 200 g' }))
@@ -162,9 +237,16 @@ describe('RecipeIngredients checkboxes', () => {
 
     // Same component instance, no unmount — mirrors React Router reusing
     // the <RecipeDetail> route element when navigating between recipes.
-    rerender(<RecipeIngredients ingredients={mockIngredients} slug="thai-green-curry" />)
+    rerender(
+      <RecipeIngredients
+        ingredients={mockIngredients}
+        slug="thai-green-curry"
+      />
+    )
 
-    expect(screen.getByRole('checkbox', { name: 'flour 200 g' })).not.toBeChecked()
+    expect(
+      screen.getByRole('checkbox', { name: 'flour 200 g' })
+    ).not.toBeChecked()
     expect(
       localStorage.getItem('recipe-ingredients:thai-green-curry')
     ).toBeNull()

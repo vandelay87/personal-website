@@ -1,6 +1,8 @@
 import { Button } from '@akli-dev/ui'
 import { fetchRecipe } from '@api/recipes'
-import RecipeDetailView, { RecipeDetailViewSkeleton } from '@components/RecipeDetailView'
+import RecipeDetailView, {
+  RecipeDetailViewSkeleton,
+} from '@components/RecipeDetailView'
 import { RecipeDataContext } from '@contexts/RecipeDataContext'
 import type { Recipe } from '@models/recipe'
 import NotFound from '@pages/NotFound'
@@ -26,8 +28,10 @@ interface RecipeDetailContentProps {
   ssrRecipe: Recipe | undefined
 }
 
-const RecipeDetailContent: FC<RecipeDetailContentProps> = ({ slug, ssrRecipe }) => {
-
+const RecipeDetailContent: FC<RecipeDetailContentProps> = ({
+  slug,
+  ssrRecipe,
+}) => {
   const [recipe, setRecipe] = useState<Recipe | undefined>(ssrRecipe)
   const [loading, setLoading] = useState(!ssrRecipe)
   const [error, setError] = useState<string | undefined>()

@@ -12,8 +12,12 @@ export interface RecipeCardProps {
   hideMeta?: boolean
 }
 
-
-const RecipeCard: FC<RecipeCardProps> = ({ recipe, eager = false, hideTags = false, hideMeta = false }) => {
+const RecipeCard: FC<RecipeCardProps> = ({
+  recipe,
+  eager = false,
+  hideTags = false,
+  hideMeta = false,
+}) => {
   const thumbnailSrc = recipeImageUrl(recipe.slug, 'cover', 'thumb')
 
   return (

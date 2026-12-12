@@ -9,7 +9,13 @@ import react from '@vitejs/plugin-react'
 import rehypeMermaid from 'rehype-mermaid'
 import remarkFrontmatter from 'remark-frontmatter'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
-import { isCSSRequest, loadEnv, type ModuleNode, type Plugin, type ViteDevServer } from 'vite'
+import {
+  isCSSRequest,
+  loadEnv,
+  type ModuleNode,
+  type Plugin,
+  type ViteDevServer,
+} from 'vite'
 import { imagetools } from 'vite-imagetools'
 import { defineConfig } from 'vitest/config'
 import { blogPostsMeta } from './plugins/blog-posts-meta'
@@ -109,7 +115,10 @@ const collectInlineStyles = async (
     const css = cssTexts.filter(Boolean).join('\n')
     return css ? `<style data-vite-dev-ssr-inline>${css}</style>` : ''
   } catch (error) {
-    console.warn('[ssr-dev-server] Failed to collect inline styles, falling back to unstyled HTML:', error)
+    console.warn(
+      '[ssr-dev-server] Failed to collect inline styles, falling back to unstyled HTML:',
+      error
+    )
     return ''
   }
 }
@@ -150,7 +159,10 @@ const ssrDevServerPlugin = (): Plugin => ({
           // render() actually reaches and awaits that Suspense boundary.
           // Collecting styles concurrently with render() would race that.
           const html = await render(url, undefined, transformedHtml)
-          const inlineStyles = await collectInlineStyles(server, '/src/entry-server.tsx')
+          const inlineStyles = await collectInlineStyles(
+            server,
+            '/src/entry-server.tsx'
+          )
           const htmlWithStyles = inlineStyles
             ? html.replace('</head>', `${inlineStyles}</head>`)
             : html
@@ -167,7 +179,11 @@ const ssrDevServerPlugin = (): Plugin => ({
   },
 })
 
-const getBlogRoutes = (): Array<{ route: string; priority: number; changefreq: 'monthly' }> => {
+const getBlogRoutes = (): Array<{
+  route: string
+  priority: number
+  changefreq: 'monthly'
+}> => {
   const postsDir = join(rootDir, 'src/pages/Blog/posts')
   try {
     const files = readdirSync(postsDir)
@@ -183,147 +199,162 @@ const getBlogRoutes = (): Array<{ route: string; priority: number; changefreq: '
   }
 }
 
-const clientOnlyPlugins = (isSsrBuild: boolean | undefined, plugins: Plugin[]): Plugin[] =>
-  isSsrBuild ? [] : plugins
+const clientOnlyPlugins = (
+  isSsrBuild: boolean | undefined,
+  plugins: Plugin[]
+): Plugin[] => (isSsrBuild ? [] : plugins)
 
 export default defineConfig(({ command, isSsrBuild, mode }) => {
   const env = loadEnv(mode, rootDir, '')
   return {
-  plugins: [
-    react(),
-    ssrDevServerPlugin(),
-    blogPostsMeta(join(rootDir, 'src/pages/Blog/posts')),
-    mdx({
-      remarkPlugins: [
-        remarkFrontmatter,
-        [remarkMdxFrontmatter, { name: 'frontmatter' }],
-        remarkReadingTime,
-      ],
-      rehypePlugins: [
-        [rehypeMermaid, {
-          strategy: 'inline-svg',
-          mermaidConfig: {
-            theme: 'neutral',
-          },
-        }],
-        [rehypeShiki, {
-          themes: { light: 'github-light', dark: 'github-dark' },
-          defaultColor: false,
-          cssVariablePrefix: '--shiki-',
-          transformers: [{
-            name: 'preserve-meta',
-            pre(node) {
-              if (this.options.meta?.__raw) {
-                node.properties['data-meta'] = this.options.meta.__raw
-              }
+    plugins: [
+      react(),
+      ssrDevServerPlugin(),
+      blogPostsMeta(join(rootDir, 'src/pages/Blog/posts')),
+      mdx({
+        remarkPlugins: [
+          remarkFrontmatter,
+          [remarkMdxFrontmatter, { name: 'frontmatter' }],
+          remarkReadingTime,
+        ],
+        rehypePlugins: [
+          [
+            rehypeMermaid,
+            {
+              strategy: 'inline-svg',
+              mermaidConfig: {
+                theme: 'neutral',
+              },
             },
-          } satisfies ShikiTransformer],
-        }],
-      ],
-    }),
-    imagetools(),
-    ...clientOnlyPlugins(isSsrBuild, [
-      preloadFonts(),
-      bootstrapTheme(),
-      sitemapPlugin({
-        hostname: 'https://akli.dev',
-        pagesDir: 'src/pages',
-        include: ['**/*.tsx'],
-        exclude: ['**/*.test.*', '**/*.spec.*', '**/NotFound.*', '**/*test*', '**/BlogPost.*'],
-        routeMapping: {
-          '/home': '/',
-        },
-        routeConfig: {
-          '/': {
-            priority: 1.0,
-            changefreq: 'monthly',
-          },
-          '/apps': {
-            priority: 0.8,
-            changefreq: 'monthly',
-          },
-        },
-        defaultPriority: 0.5,
-        defaultChangefreq: 'monthly',
-        additionalRoutes: [
-          ...getBlogRoutes(),
+          ],
+          [
+            rehypeShiki,
+            {
+              themes: { light: 'github-light', dark: 'github-dark' },
+              defaultColor: false,
+              cssVariablePrefix: '--shiki-',
+              transformers: [
+                {
+                  name: 'preserve-meta',
+                  pre(node) {
+                    if (this.options.meta?.__raw) {
+                      node.properties['data-meta'] = this.options.meta.__raw
+                    }
+                  },
+                } satisfies ShikiTransformer,
+              ],
+            },
+          ],
         ],
       }),
-    ]),
-  ],
-  resolve: {
-    alias: {
-      '@api': '/src/api',
-      '@components': '/src/components',
-      '@contexts': '/src/contexts',
-      '@hooks': '/src/hooks',
-      '@pages': '/src/pages',
-      '@models': '/src/types',
-    },
-  },
-  server: {
-    proxy: {
-      '/api': {
-        target: 'https://api.akli.dev',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
+      imagetools(),
+      ...clientOnlyPlugins(isSsrBuild, [
+        preloadFonts(),
+        bootstrapTheme(),
+        sitemapPlugin({
+          hostname: 'https://akli.dev',
+          pagesDir: 'src/pages',
+          include: ['**/*.tsx'],
+          exclude: [
+            '**/*.test.*',
+            '**/*.spec.*',
+            '**/NotFound.*',
+            '**/*test*',
+            '**/BlogPost.*',
+          ],
+          routeMapping: {
+            '/home': '/',
+          },
+          routeConfig: {
+            '/': {
+              priority: 1.0,
+              changefreq: 'monthly',
+            },
+            '/apps': {
+              priority: 0.8,
+              changefreq: 'monthly',
+            },
+          },
+          defaultPriority: 0.5,
+          defaultChangefreq: 'monthly',
+          additionalRoutes: [...getBlogRoutes()],
+        }),
+      ]),
+    ],
+    resolve: {
+      alias: {
+        '@api': '/src/api',
+        '@components': '/src/components',
+        '@contexts': '/src/contexts',
+        '@hooks': '/src/hooks',
+        '@pages': '/src/pages',
+        '@models': '/src/types',
       },
-      ...(env.VITE_S3_BUCKET_HOST && {
-        '/s3-upload': {
-          target: `https://${env.VITE_S3_BUCKET_HOST}`,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/s3-upload/, ''),
-        },
-      }),
     },
-  },
-  ssr: {
-    // Bundle deps for production builds (a single CJS file for Lambda, with
-    // no node_modules) and for Vitest, which also resolves through this
-    // config with command === 'serve' (it calls Vite's createServer()
-    // internally) — forcing noExternal there matches production's bundled
-    // path and preserves prior test coverage. `process.env.VITEST` is the
-    // reliable Vitest-detection signal here (Vitest always sets it), unlike
-    // `mode`, which is a general Vite concept a real dev server run could
-    // also set to 'test' (e.g. `vite dev --mode test` for a `.env.test`
-    // file) without being Vitest at all. The real interactive dev server
-    // gets noExternal: undefined, since Vite's dev-mode ssrLoadModule, run
-    // live over HTTP, breaks when packages like React's dev runtime are
-    // forced through Vite's SSR transform pipeline instead of
-    // externalized/required from node_modules, on their `typeof module`
-    // CJS-interop checks. `@akli-dev/ui` is the one dep that must stay
-    // noExternal even in that mode: its barrel (`dist/index.js`) has a bare
-    // `import './index.css'` side effect, declared as such via that
-    // package's own `package.json` `sideEffects` field (`["*.css",
-    // "./dist/index.js"]`), and Node's own ESM loader — which is what
-    // actually resolves an externalized SSR dep in dev — can't parse a
-    // `.css` specifier the way Vite's transform pipeline can.
-    noExternal: command === 'build' || process.env.VITEST ? true : ['@akli-dev/ui'],
-    external: ['node:fs', 'node:path'],
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        ...(isSsrBuild && {
-          entryFileNames: 'index.js',
-          format: 'cjs',
+    server: {
+      proxy: {
+        '/api': {
+          target: 'https://api.akli.dev',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api/, ''),
+        },
+        ...(env.VITE_S3_BUCKET_HOST && {
+          '/s3-upload': {
+            target: `https://${env.VITE_S3_BUCKET_HOST}`,
+            changeOrigin: true,
+            rewrite: (path) => path.replace(/^\/s3-upload/, ''),
+          },
         }),
       },
     },
-  },
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: ['./tests/setup.ts'],
-    // Default 5000ms is tight for the SSR/Suspense-resolving tests under
-    // full-suite parallel load on CI's constrained runners (in isolation
-    // they run in well under a second) — 10000ms gives headroom without
-    // masking a genuine hang.
-    testTimeout: 10000,
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
+    ssr: {
+      // Bundle deps for production builds (a single CJS file for Lambda, with
+      // no node_modules) and for Vitest, which also resolves through this
+      // config with command === 'serve' (it calls Vite's createServer()
+      // internally) — forcing noExternal there matches production's bundled
+      // path and preserves prior test coverage. `process.env.VITEST` is the
+      // reliable Vitest-detection signal here (Vitest always sets it), unlike
+      // `mode`, which is a general Vite concept a real dev server run could
+      // also set to 'test' (e.g. `vite dev --mode test` for a `.env.test`
+      // file) without being Vitest at all. The real interactive dev server
+      // gets noExternal: undefined, since Vite's dev-mode ssrLoadModule, run
+      // live over HTTP, breaks when packages like React's dev runtime are
+      // forced through Vite's SSR transform pipeline instead of
+      // externalized/required from node_modules, on their `typeof module`
+      // CJS-interop checks. `@akli-dev/ui` is the one dep that must stay
+      // noExternal even in that mode: its barrel (`dist/index.js`) has a bare
+      // `import './index.css'` side effect, declared as such via that
+      // package's own `package.json` `sideEffects` field (`["*.css",
+      // "./dist/index.js"]`), and Node's own ESM loader — which is what
+      // actually resolves an externalized SSR dep in dev — can't parse a
+      // `.css` specifier the way Vite's transform pipeline can.
+      noExternal:
+        command === 'build' || process.env.VITEST ? true : ['@akli-dev/ui'],
+      external: ['node:fs', 'node:path'],
     },
-  },
+    build: {
+      rollupOptions: {
+        output: {
+          ...(isSsrBuild && {
+            entryFileNames: 'index.js',
+            format: 'cjs',
+          }),
+        },
+      },
+    },
+    test: {
+      globals: true,
+      environment: 'jsdom',
+      setupFiles: ['./tests/setup.ts'],
+      // Default 5000ms is tight for the SSR/Suspense-resolving tests under
+      // full-suite parallel load on CI's constrained runners (in isolation
+      // they run in well under a second) — 10000ms gives headroom without
+      // masking a genuine hang.
+      testTimeout: 10000,
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'json', 'html'],
+      },
+    },
   }
 })

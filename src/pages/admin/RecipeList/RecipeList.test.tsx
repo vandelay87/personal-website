@@ -1,4 +1,9 @@
-import { deleteRecipe, fetchAllRecipes, publishRecipe, unpublishRecipe } from '@api/recipes'
+import {
+  deleteRecipe,
+  fetchAllRecipes,
+  publishRecipe,
+  unpublishRecipe,
+} from '@api/recipes'
 import { useAuth } from '@contexts/AuthContext'
 import { ToastProvider } from '@contexts/ToastContext'
 import type { Recipe } from '@models/recipe'
@@ -89,7 +94,9 @@ const renderRecipeListWithAccessDenied = async (): Promise<RenderResult> => {
   await act(async () => {
     result = render(
       <MemoryRouter
-        initialEntries={[{ pathname: '/admin/recipes', state: { accessDenied: true } }]}
+        initialEntries={[
+          { pathname: '/admin/recipes', state: { accessDenied: true } },
+        ]}
       >
         <ToastProvider>
           <RecipeList />
@@ -112,7 +119,10 @@ describe('Admin RecipeList page', () => {
       login: vi.fn(),
       logout: vi.fn(),
     })
-    vi.mocked(fetchAllRecipes).mockResolvedValue([mockDraftRecipe, mockPublishedRecipe])
+    vi.mocked(fetchAllRecipes).mockResolvedValue([
+      mockDraftRecipe,
+      mockPublishedRecipe,
+    ])
     vi.mocked(publishRecipe).mockResolvedValue(mockPublishedRecipe)
     vi.mocked(unpublishRecipe).mockResolvedValue(mockDraftRecipe)
     vi.mocked(deleteRecipe).mockResolvedValue(undefined)
@@ -215,14 +225,20 @@ describe('Admin RecipeList page', () => {
 
     // getByRole throws if a spinner's own status sat alongside this one.
     expect(screen.getByRole('status')).toHaveTextContent('Loading recipes…')
-    expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /new recipe/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Recipes' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /new recipe/i })
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('shows error state with retry button when fetch fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.mocked(fetchAllRecipes).mockRejectedValue(new Error('500 Internal Server Error'))
+    vi.mocked(fetchAllRecipes).mockRejectedValue(
+      new Error('500 Internal Server Error')
+    )
     await renderRecipeList()
 
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
@@ -230,7 +246,9 @@ describe('Admin RecipeList page', () => {
 
   it('retrying after an error re-fetches and shows the recipe list', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.mocked(fetchAllRecipes).mockRejectedValueOnce(new Error('500 Internal Server Error'))
+    vi.mocked(fetchAllRecipes).mockRejectedValueOnce(
+      new Error('500 Internal Server Error')
+    )
     await renderRecipeList()
 
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
@@ -301,8 +319,12 @@ describe('Admin RecipeList page', () => {
     expect(draftRow).not.toBeNull()
     expect(publishedRow).not.toBeNull()
 
-    expect(within(draftRow as HTMLElement).getByText(/draft/i)).toBeInTheDocument()
-    expect(within(publishedRow as HTMLElement).getByText(/^published$/i)).toBeInTheDocument()
+    expect(
+      within(draftRow as HTMLElement).getByText(/draft/i)
+    ).toBeInTheDocument()
+    expect(
+      within(publishedRow as HTMLElement).getByText(/^published$/i)
+    ).toBeInTheDocument()
   })
 
   describe('accessibility', () => {
@@ -323,7 +345,9 @@ describe('Admin RecipeList page', () => {
 
     it('renders the error state with no detectable axe violations', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
-      vi.mocked(fetchAllRecipes).mockRejectedValue(new Error('500 Internal Server Error'))
+      vi.mocked(fetchAllRecipes).mockRejectedValue(
+        new Error('500 Internal Server Error')
+      )
       const { container } = await renderRecipeList()
 
       expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()

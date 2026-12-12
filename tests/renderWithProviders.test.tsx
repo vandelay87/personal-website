@@ -13,7 +13,9 @@ vi.mock('@api/auth', () => ({
   refreshSession: vi.fn(),
 }))
 
-const LocationDisplay = () => <div data-testid="location">{useLocation().pathname}</div>
+const LocationDisplay = () => (
+  <div data-testid="location">{useLocation().pathname}</div>
+)
 
 const AuthDisplay = () => {
   const { isAuthenticated, isAdmin } = useAuth()
@@ -22,7 +24,9 @@ const AuthDisplay = () => {
 
 describe('renderWithProviders', () => {
   it('wraps with MemoryRouter using the given initialEntries', () => {
-    renderWithProviders(<LocationDisplay />, { initialEntries: ['/admin/recipes'] })
+    renderWithProviders(<LocationDisplay />, {
+      initialEntries: ['/admin/recipes'],
+    })
 
     expect(screen.getByTestId('location')).toHaveTextContent('/admin/recipes')
   })

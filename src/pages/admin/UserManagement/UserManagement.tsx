@@ -18,7 +18,14 @@ import StatusBadge from '@components/StatusBadge'
 import { useAuth } from '@contexts/AuthContext'
 import { useToast } from '@contexts/ToastContext'
 import type { AdminRole, AdminUser } from '@models/auth'
-import { Suspense, use, useId, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  Suspense,
+  use,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useSuspenseResource } from '../../../hooks/useSuspenseResource'
@@ -118,7 +125,11 @@ const UserManagementLoading = () => (
             </span>
           </div>
           <div className={styles.rowMeta}>
-            <Skeleton width={row.role} height="24px" radius="var(--radius-full)" />
+            <Skeleton
+              width={row.role}
+              height="24px"
+              radius="var(--radius-full)"
+            />
             <span className={styles.statusCell}>
               <Skeleton shape="text" width="72px" />
             </span>
@@ -391,7 +402,10 @@ const UserManagementContent = ({
         subtitle={subtitle}
         action={
           !inviteFormOpen && (
-            <Button onClick={() => setInviteFormOpen(true)} iconLeft={iconInvite}>
+            <Button
+              onClick={() => setInviteFormOpen(true)}
+              iconLeft={iconInvite}
+            >
               Invite user
             </Button>
           )

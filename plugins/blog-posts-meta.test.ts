@@ -2,9 +2,16 @@ import { writeFileSync } from 'fs'
 import { join } from 'path'
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
 import { createTempTestDir } from '../tests/tempTestDir'
-import { blogPostsMeta, extractPlainText, parseFrontmatter } from './blog-posts-meta'
+import {
+  blogPostsMeta,
+  extractPlainText,
+  parseFrontmatter,
+} from './blog-posts-meta'
 
-type LoadFn = (this: { addWatchFile: (file: string) => void }, id: string) => string | undefined
+type LoadFn = (
+  this: { addWatchFile: (file: string) => void },
+  id: string
+) => string | undefined
 
 describe('parseFrontmatter', () => {
   it('parses the frontmatter block into an object', () => {
@@ -143,7 +150,9 @@ ${Array(250).fill('word').join(' ')}`
     const plugin = blogPostsMeta(postsDir)
     const resolveId = plugin.resolveId as (id: string) => string | undefined
 
-    expect(resolveId.call({}, 'virtual:blog-posts-meta')).toBe('\0virtual:blog-posts-meta')
+    expect(resolveId.call({}, 'virtual:blog-posts-meta')).toBe(
+      '\0virtual:blog-posts-meta'
+    )
   })
 
   it('does not resolve unrelated ids', () => {
@@ -174,8 +183,12 @@ ${Array(250).fill('word').join(' ')}`
     expect(addWatchFile).toHaveBeenCalledWith(join(postsDir, 'post-b.mdx'))
 
     expect(source).toBeDefined()
-    const frontmatterMap = JSON.parse(source!.match(/export const frontmatterMap = (.+)/)![1])
-    const readingTimeMap = JSON.parse(source!.match(/export const readingTimeMap = (.+)/)![1])
+    const frontmatterMap = JSON.parse(
+      source!.match(/export const frontmatterMap = (.+)/)![1]
+    )
+    const readingTimeMap = JSON.parse(
+      source!.match(/export const readingTimeMap = (.+)/)![1]
+    )
 
     expect(frontmatterMap['./post-a.mdx']).toEqual({
       title: 'Post A',
@@ -205,7 +218,10 @@ describe('blogPostsMeta frontmatter validation', () => {
   const loadPost = (frontmatterLines: string[]): string | undefined => {
     const temp = createTempTestDir('blog-posts-meta-validation-test-')
     try {
-      writeFileSync(join(temp.dir, 'broken-post.mdx'), `---\n${frontmatterLines.join('\n')}\n---\n\nBody.`)
+      writeFileSync(
+        join(temp.dir, 'broken-post.mdx'),
+        `---\n${frontmatterLines.join('\n')}\n---\n\nBody.`
+      )
       const load = blogPostsMeta(temp.dir).load as unknown as LoadFn
       return load.call({ addWatchFile: () => {} }, '\0virtual:blog-posts-meta')
     } finally {
@@ -216,16 +232,25 @@ describe('blogPostsMeta frontmatter validation', () => {
   const loadWithHero = (heroLines: string[]): string | undefined =>
     loadPost([...Object.values(validFieldLines), 'hero:', ...heroLines])
 
-  const emittedFrontmatter = (source: string | undefined): Record<string, unknown> =>
-    JSON.parse(source!.match(/export const frontmatterMap = (.+)/)![1])['./broken-post.mdx']
+  const emittedFrontmatter = (
+    source: string | undefined
+  ): Record<string, unknown> =>
+    JSON.parse(source!.match(/export const frontmatterMap = (.+)/)![1])[
+      './broken-post.mdx'
+    ]
 
-  const linesWithout = <T extends Record<string, string>>(lines: T, missingKey: keyof T): string[] =>
+  const linesWithout = <T extends Record<string, string>>(
+    lines: T,
+    missingKey: keyof T
+  ): string[] =>
     Object.entries(lines)
       .filter(([key]) => key !== missingKey)
       .map(([, line]) => line)
 
   const fieldError = (field: string, detail = '.+'): RegExp =>
-    new RegExp(`^broken-post\\.mdx: ✖ ${detail}\\n  → at ${field.replace(/[.[\]]/g, '\\$&')}$`)
+    new RegExp(
+      `^broken-post\\.mdx: ✖ ${detail}\\n  → at ${field.replace(/[.[\]]/g, '\\$&')}$`
+    )
 
   const missingFieldError = (field: string): RegExp =>
     fieldError(field, 'Invalid input: expected \\w+, received undefined')
@@ -233,46 +258,76 @@ describe('blogPostsMeta frontmatter validation', () => {
   it.each(Object.keys(validFieldLines) as (keyof typeof validFieldLines)[])(
     'refuses to build when the required %s field is missing, naming the file and the field',
     (missingKey) => {
-      expect(() => loadPost(linesWithout(validFieldLines, missingKey))).toThrow(missingFieldError(missingKey))
+      expect(() => loadPost(linesWithout(validFieldLines, missingKey))).toThrow(
+        missingFieldError(missingKey)
+      )
     }
   )
 
   it.each([
     { scenario: 'tags is not a list', key: 'tags', line: 'tags: react' },
-    { scenario: 'date is not a YYYY-MM-DD date', key: 'date', line: 'date: soon' },
-  ] as const)('refuses to build when $scenario, naming the file and the field', ({ key, line }) => {
-    expect(() => loadPost([...linesWithout(validFieldLines, key), line])).toThrow(fieldError(key))
-  })
+    {
+      scenario: 'date is not a YYYY-MM-DD date',
+      key: 'date',
+      line: 'date: soon',
+    },
+  ] as const)(
+    'refuses to build when $scenario, naming the file and the field',
+    ({ key, line }) => {
+      expect(() =>
+        loadPost([...linesWithout(validFieldLines, key), line])
+      ).toThrow(fieldError(key))
+    }
+  )
 
   it('refuses to build when a required field is present but empty, reporting it as missing', () => {
-    expect(() => loadPost([...linesWithout(validFieldLines, 'title'), 'title:'])).toThrow(missingFieldError('title'))
+    expect(() =>
+      loadPost([...linesWithout(validFieldLines, 'title'), 'title:'])
+    ).toThrow(missingFieldError('title'))
   })
 
   it('refuses to build when tags contains an empty entry, naming the file and the entry', () => {
-    expect(() => loadPost([...linesWithout(validFieldLines, 'tags'), 'tags: [a, ~]'])).toThrow(fieldError('tags[1]'))
+    expect(() =>
+      loadPost([...linesWithout(validFieldLines, 'tags'), 'tags: [a, ~]'])
+    ).toThrow(fieldError('tags[1]'))
   })
 
   it('refuses to build when the frontmatter block is empty, naming each missing required field', () => {
     const load = () => loadPost([])
     for (const key of Object.keys(validFieldLines)) {
-      expect(load).toThrow(new RegExp(`✖ Invalid input: expected \\w+, received undefined\\n  → at ${key}$`, 'm'))
+      expect(load).toThrow(
+        new RegExp(
+          `✖ Invalid input: expected \\w+, received undefined\\n  → at ${key}$`,
+          'm'
+        )
+      )
     }
   })
 
   it('refuses to build when the frontmatter is not valid YAML, naming the file', () => {
-    expect(() => loadPost([...Object.values(validFieldLines), 'notes: [unclosed'])).toThrow(/^broken-post\.mdx: /)
+    expect(() =>
+      loadPost([...Object.values(validFieldLines), 'notes: [unclosed'])
+    ).toThrow(/^broken-post\.mdx: /)
   })
 
   it('accepts a full post without the optional hero', () => {
-    expect(emittedFrontmatter(loadPost(Object.values(validFieldLines)))).not.toHaveProperty('hero')
+    expect(
+      emittedFrontmatter(loadPost(Object.values(validFieldLines)))
+    ).not.toHaveProperty('hero')
   })
 
   it('accepts a hero mapping without the optional caption', () => {
-    expect(emittedFrontmatter(loadWithHero(Object.values(validHeroLines))).hero).not.toHaveProperty('caption')
+    expect(
+      emittedFrontmatter(loadWithHero(Object.values(validHeroLines))).hero
+    ).not.toHaveProperty('caption')
   })
 
   it('accepts a hero mapping with the optional caption and emits it', () => {
-    expect(emittedFrontmatter(loadWithHero([...Object.values(validHeroLines), '  caption: A caption'])).hero).toEqual({
+    expect(
+      emittedFrontmatter(
+        loadWithHero([...Object.values(validHeroLines), '  caption: A caption'])
+      ).hero
+    ).toEqual({
       stem: 'hero',
       alt: 'A hero image',
       caption: 'A caption',
@@ -282,7 +337,8 @@ describe('blogPostsMeta frontmatter validation', () => {
   it.each([
     {
       scenario: 'unknown top-level keys',
-      source: () => loadPost([...Object.values(validFieldLines), 'notes: draft']),
+      source: () =>
+        loadPost([...Object.values(validFieldLines), 'notes: draft']),
       select: (frontmatter: Record<string, unknown>) => frontmatter,
       key: 'notes',
     },
@@ -294,26 +350,37 @@ describe('blogPostsMeta frontmatter validation', () => {
     },
     {
       scenario: 'empty optional keys nested in the hero',
-      source: () => loadWithHero([...Object.values(validHeroLines), '  caption:']),
+      source: () =>
+        loadWithHero([...Object.values(validHeroLines), '  caption:']),
       select: (frontmatter: Record<string, unknown>) => frontmatter.hero,
       key: 'caption',
     },
-  ])('omits $scenario from the emitted frontmatter', ({ source, select, key }) => {
-    expect(select(emittedFrontmatter(source()))).not.toHaveProperty(key)
-  })
+  ])(
+    'omits $scenario from the emitted frontmatter',
+    ({ source, select, key }) => {
+      expect(select(emittedFrontmatter(source()))).not.toHaveProperty(key)
+    }
+  )
 
   it.each([
-    ...(Object.keys(validHeroLines) as (keyof typeof validHeroLines)[]).map((missingKey) => ({
-      scenario: `is missing the required ${missingKey} key`,
-      heroLines: linesWithout(validHeroLines, missingKey),
-      missingKey,
-    })),
+    ...(Object.keys(validHeroLines) as (keyof typeof validHeroLines)[]).map(
+      (missingKey) => ({
+        scenario: `is missing the required ${missingKey} key`,
+        heroLines: linesWithout(validHeroLines, missingKey),
+        missingKey,
+      })
+    ),
     {
       scenario: "has stem typo'd as src",
       heroLines: ['  src: hero', validHeroLines.alt],
       missingKey: 'stem',
     },
-  ])('refuses to build when a hero mapping $scenario, naming the file and the missing key', ({ heroLines, missingKey }) => {
-    expect(() => loadWithHero(heroLines)).toThrow(missingFieldError(`hero.${missingKey}`))
-  })
+  ])(
+    'refuses to build when a hero mapping $scenario, naming the file and the missing key',
+    ({ heroLines, missingKey }) => {
+      expect(() => loadWithHero(heroLines)).toThrow(
+        missingFieldError(`hero.${missingKey}`)
+      )
+    }
+  )
 })

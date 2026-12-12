@@ -31,7 +31,8 @@ const APPS_ROWS: LinkRow[] = [
   },
   {
     title: 'Storybook',
-    description: 'The interactive design system and component catalog for akli.dev.',
+    description:
+      'The interactive design system and component catalog for akli.dev.',
     href: APP_LINKS.Storybook,
   },
   {
@@ -62,7 +63,13 @@ interface LinkSectionProps {
   rows: LinkRow[]
 }
 
-const LinkSection: FC<LinkSectionProps> = ({ headingId, eyebrow, allHref, allLabel, rows }) => (
+const LinkSection: FC<LinkSectionProps> = ({
+  headingId,
+  eyebrow,
+  allHref,
+  allLabel,
+  rows,
+}) => (
   <section className={styles.linkSection} aria-labelledby={headingId}>
     <div className={styles.sectionHeader}>
       <Typography
@@ -73,7 +80,13 @@ const LinkSection: FC<LinkSectionProps> = ({ headingId, eyebrow, allHref, allLab
       >
         {eyebrow}
       </Typography>
-      <Link to={allHref} icon="↗" nudge="right" rotateIcon className={styles.sectionAll}>
+      <Link
+        to={allHref}
+        icon="↗"
+        nudge="right"
+        rotateIcon
+        className={styles.sectionAll}
+      >
         {allLabel}
       </Link>
     </div>
@@ -82,7 +95,11 @@ const LinkSection: FC<LinkSectionProps> = ({ headingId, eyebrow, allHref, allLab
         <li key={row.href}>
           <Link to={row.href} icon="↗" nudge="up-right" className={styles.row}>
             <span>
-              <Typography variant="heading4" as="h3" className={styles.rowTitle}>
+              <Typography
+                variant="heading4"
+                as="h3"
+                className={styles.rowTitle}
+              >
                 {row.title}
               </Typography>
               <Typography variant="body" as="p" className={styles.rowSub}>
@@ -96,7 +113,9 @@ const LinkSection: FC<LinkSectionProps> = ({ headingId, eyebrow, allHref, allLab
   </section>
 )
 
-const Divider = (): ReactNode => <hr className={styles.divider} aria-hidden="true" />
+const Divider = (): ReactNode => (
+  <hr className={styles.divider} aria-hidden="true" />
+)
 
 const Home: FC = () => {
   // `undefined` while loading. The kitchen section renders while loading,
@@ -141,9 +160,9 @@ const Home: FC = () => {
           Full-stack engineer
         </Typography>
         <Typography variant="body" as="p" className={styles.bio}>
-          I build beautiful, responsive web applications with React,
-          TypeScript, and modern web technologies — with a focus on
-          accessible, user-friendly experiences.
+          I build beautiful, responsive web applications with React, TypeScript,
+          and modern web technologies — with a focus on accessible,
+          user-friendly experiences.
         </Typography>
         <div className={styles.ctaRow}>
           <a
@@ -170,9 +189,16 @@ const Home: FC = () => {
         <>
           <Divider />
 
-          <section className={styles.kitchenSection} aria-labelledby="kitchen-section-heading">
+          <section
+            className={styles.kitchenSection}
+            aria-labelledby="kitchen-section-heading"
+          >
             <div className={styles.kitchenIntro}>
-              <Typography variant="caption" as="p" className={styles.kitchenKicker}>
+              <Typography
+                variant="caption"
+                as="p"
+                className={styles.kitchenKicker}
+              >
                 Recipe collection
               </Typography>
               <Typography
@@ -199,7 +225,12 @@ const Home: FC = () => {
                     <RecipeCardSkeleton key={index} index={index} hideTags />
                   ))
                 : recipes.map((recipe) => (
-                    <RecipeCard key={recipe.id} recipe={recipe} eager hideTags />
+                    <RecipeCard
+                      key={recipe.id}
+                      recipe={recipe}
+                      eager
+                      hideTags
+                    />
                   ))}
             </Grid>
             <div className={styles.browseAll}>

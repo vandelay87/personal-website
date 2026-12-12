@@ -28,10 +28,13 @@ const CodeBlock = ({
   const handleCopy = useCallback(() => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       const text = preRef.current?.textContent ?? ''
-      navigator.clipboard.writeText(text).then(() => {
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
-      }).catch(() => {})
+      navigator.clipboard
+        .writeText(text)
+        .then(() => {
+          setCopied(true)
+          setTimeout(() => setCopied(false), 2000)
+        })
+        .catch(() => {})
     }
   }, [])
 
@@ -39,7 +42,10 @@ const CodeBlock = ({
     <div className={styles.wrapper}>
       <div className={styles.toolbar}>
         {title && (
-          <span className={styles.filenameHeader} data-testid="code-block-filename">
+          <span
+            className={styles.filenameHeader}
+            data-testid="code-block-filename"
+          >
             {title}
           </span>
         )}

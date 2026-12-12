@@ -17,7 +17,8 @@ const FRONTMATTER_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 // each function re-running the same regex against the same string. Both
 // still default to matching it themselves so they stay simple one-arg
 // pure functions for standalone/test use.
-const matchFrontmatterBlock = (raw: string): RegExpMatchArray | null => raw.match(FRONTMATTER_BLOCK)
+const matchFrontmatterBlock = (raw: string): RegExpMatchArray | null =>
+  raw.match(FRONTMATTER_BLOCK)
 
 export const parseFrontmatter = (
   raw: string,
@@ -77,11 +78,17 @@ export const blogPostsMeta = (postsDir: string): Plugin => ({
       const key = `./${file}`
       const frontmatterMatch = matchFrontmatterBlock(raw)
       try {
-        frontmatterMap[key] = validateFrontmatter(parseFrontmatter(raw, frontmatterMatch))
+        frontmatterMap[key] = validateFrontmatter(
+          parseFrontmatter(raw, frontmatterMatch)
+        )
       } catch (error) {
-        throw new Error(`${file}: ${(error as Error).message}`, { cause: error })
+        throw new Error(`${file}: ${(error as Error).message}`, {
+          cause: error,
+        })
       }
-      readingTimeMap[key] = calculateReadingTime(extractPlainText(raw, frontmatterMatch))
+      readingTimeMap[key] = calculateReadingTime(
+        extractPlainText(raw, frontmatterMatch)
+      )
     }
 
     return `export const frontmatterMap = ${JSON.stringify(frontmatterMap)}

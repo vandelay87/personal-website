@@ -93,8 +93,12 @@ describe('ImageUpload', () => {
   })
 
   it('shows local preview after file selection', async () => {
-    mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://s3.example.com/upload' })
-    vi.mocked(globalThis.fetch).mockResolvedValue(new Response(null, { status: 200 }))
+    mockGetUploadUrl.mockResolvedValue({
+      uploadUrl: 'https://s3.example.com/upload',
+    })
+    vi.mocked(globalThis.fetch).mockResolvedValue(
+      new Response(null, { status: 200 })
+    )
 
     render(
       <ImageUpload
@@ -109,13 +113,18 @@ describe('ImageUpload', () => {
 
     await waitFor(() => {
       const preview = screen.getByRole('img')
-      expect(preview).toHaveAttribute('src', 'blob:http://localhost/fake-preview')
+      expect(preview).toHaveAttribute(
+        'src',
+        'blob:http://localhost/fake-preview'
+      )
     })
   })
 
   // NEW (#198): callback contract — onUploadStarted before the PUT, onUploadCompleted after.
   it('fires onUploadStarted before the PUT and onUploadCompleted on success, with no key argument', async () => {
-    mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://s3.example.com/upload' })
+    mockGetUploadUrl.mockResolvedValue({
+      uploadUrl: 'https://s3.example.com/upload',
+    })
     const order: string[] = []
     const onUploadStarted = vi.fn(() => order.push('started'))
     const onUploadCompleted = vi.fn(() => order.push('completed'))
@@ -152,8 +161,12 @@ describe('ImageUpload', () => {
 
   // NEW (#198): derives the getUploadUrl params from the imageType prop.
   it('requests a cover upload-url with { recipeId, imageType: "cover" } and no stepId', async () => {
-    mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://s3.example.com/upload' })
-    vi.mocked(globalThis.fetch).mockResolvedValue(new Response(null, { status: 200 }))
+    mockGetUploadUrl.mockResolvedValue({
+      uploadUrl: 'https://s3.example.com/upload',
+    })
+    vi.mocked(globalThis.fetch).mockResolvedValue(
+      new Response(null, { status: 200 })
+    )
 
     render(
       <ImageUpload
@@ -176,8 +189,12 @@ describe('ImageUpload', () => {
 
   // NEW (#198): step image parses the stepId out of `step-<uuid>`.
   it('requests a step upload-url with the stepId parsed from the imageType prop', async () => {
-    mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://s3.example.com/upload' })
-    vi.mocked(globalThis.fetch).mockResolvedValue(new Response(null, { status: 200 }))
+    mockGetUploadUrl.mockResolvedValue({
+      uploadUrl: 'https://s3.example.com/upload',
+    })
+    vi.mocked(globalThis.fetch).mockResolvedValue(
+      new Response(null, { status: 200 })
+    )
 
     render(
       <ImageUpload
@@ -235,7 +252,9 @@ describe('ImageUpload', () => {
   })
 
   it('clicking the Upload button opens the file picker', async () => {
-    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+    const clickSpy = vi
+      .spyOn(HTMLInputElement.prototype, 'click')
+      .mockImplementation(() => {})
 
     render(
       <ImageUpload
@@ -274,7 +293,9 @@ describe('ImageUpload', () => {
         />
       )
 
-      expect(screen.getByRole('button', { name: /upload a cover image/i })).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: /upload a cover image/i })
+      ).toBeInTheDocument()
       expect(screen.queryByText(/processing image/i)).not.toBeInTheDocument()
       expect(screen.queryByRole('img')).not.toBeInTheDocument()
     })
@@ -295,7 +316,10 @@ describe('ImageUpload', () => {
       const image = screen.getByRole('img')
       expect(image).toBeInTheDocument()
       expect(image).toHaveAttribute('alt', 'A tasty dish')
-      expect(image).toHaveAttribute('src', recipeImageUrl('beans-on-toast', 'cover', 'medium'))
+      expect(image).toHaveAttribute(
+        'src',
+        recipeImageUrl('beans-on-toast', 'cover', 'medium')
+      )
       expect(screen.queryByText(/processing image/i)).not.toBeInTheDocument()
     })
 
@@ -318,8 +342,12 @@ describe('ImageUpload', () => {
     })
 
     it('shows the blob preview even when processedAt is set (blob preview wins)', async () => {
-      mockGetUploadUrl.mockResolvedValue({ uploadUrl: 'https://s3.example.com/upload' })
-      vi.mocked(globalThis.fetch).mockResolvedValue(new Response(null, { status: 200 }))
+      mockGetUploadUrl.mockResolvedValue({
+        uploadUrl: 'https://s3.example.com/upload',
+      })
+      vi.mocked(globalThis.fetch).mockResolvedValue(
+        new Response(null, { status: 200 })
+      )
 
       render(
         <ImageUpload
@@ -335,7 +363,10 @@ describe('ImageUpload', () => {
 
       await waitFor(() => {
         const preview = screen.getByRole('img')
-        expect(preview).toHaveAttribute('src', 'blob:http://localhost/fake-preview')
+        expect(preview).toHaveAttribute(
+          'src',
+          'blob:http://localhost/fake-preview'
+        )
       })
 
       expect(screen.queryByText(/processing image/i)).not.toBeInTheDocument()

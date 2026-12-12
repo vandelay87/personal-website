@@ -17,7 +17,9 @@ interface TreeNode {
 const parseTree = (text: string): TreeNode[] => {
   const lines = text.split('\n').filter((line) => line.trim() !== '')
   const root: TreeNode[] = []
-  const stack: { indent: number; children: TreeNode[] }[] = [{ indent: -1, children: root }]
+  const stack: { indent: number; children: TreeNode[] }[] = [
+    { indent: -1, children: root },
+  ]
 
   for (let line of lines) {
     line = line.replace(/\t/g, '  ')
@@ -47,7 +49,10 @@ const renderNodes = (nodes: TreeNode[], isRoot: boolean): ReactNode => {
     <List className={isRoot ? styles.rootList : styles.list}>
       {nodes.map((node, index) => (
         <ListItem key={`${node.name}-${index}`} className={styles.item}>
-          <span><span aria-hidden="true">{node.isFolder ? '📁 ' : '📄 '}</span>{node.name}</span>
+          <span>
+            <span aria-hidden="true">{node.isFolder ? '📁 ' : '📄 '}</span>
+            {node.name}
+          </span>
           {node.children.length > 0 && renderNodes(node.children, false)}
         </ListItem>
       ))}

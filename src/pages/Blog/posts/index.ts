@@ -5,7 +5,9 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { frontmatterMap, readingTimeMap } from 'virtual:blog-posts-meta'
 import type { MDXComponents } from '*.mdx'
 
-export type PostHeroImage = Required<Pick<ImageProps, 'src' | 'srcSet' | 'alt'>> &
+export type PostHeroImage = Required<
+  Pick<ImageProps, 'src' | 'srcSet' | 'alt'>
+> &
   Pick<ImageProps, 'caption'>
 
 export interface PostHero {
@@ -43,7 +45,10 @@ export const formatDate = (dateString: string): string => {
   })
 }
 
-const resolveHero = (slug: string, { stem, ...rest }: PostHeroFrontmatter): PostHero => ({
+const resolveHero = (
+  slug: string,
+  { stem, ...rest }: PostHeroFrontmatter
+): PostHero => ({
   image: { ...blogImageSources(slug, stem), ...rest },
   ogImage: blogImageUrl(slug, stem, 'full'),
 })
