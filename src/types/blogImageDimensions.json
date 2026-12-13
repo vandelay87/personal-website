@@ -1,0 +1,38 @@
+{
+  "akli-ui-storybook/storybook-button-docs": {
+    "width": 1200,
+    "height": 692
+  },
+  "akli-ui-storybook/storybook-header-public-variant": {
+    "width": 1200,
+    "height": 79
+  },
+  "building-a-pokedex/pokedex-desktop": {
+    "width": 1200,
+    "height": 682
+  },
+  "building-a-pokedex/pokedex-mobile": {
+    "width": 832,
+    "height": 1608
+  },
+  "from-draft-to-published-recipe/recipe-editor": {
+    "width": 1200,
+    "height": 1656
+  },
+  "from-draft-to-published-recipe/recipes": {
+    "width": 1200,
+    "height": 841
+  },
+  "paper-plane/paper-plane-fly": {
+    "width": 1200,
+    "height": 745
+  },
+  "paper-plane/paper-plane-hangar": {
+    "width": 1200,
+    "height": 1500
+  },
+  "paper-plane/paper-plane-leaderboard": {
+    "width": 1200,
+    "height": 942
+  }
+}

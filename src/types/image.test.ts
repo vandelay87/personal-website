@@ -60,6 +60,18 @@ describe('blogImageSources', () => {
     })
   })
 
+  it('gives a recorded image the aspect ratio of its intrinsic size, so its space is reserved while it loads', () => {
+    expect(blogImageSources('paper-plane', 'paper-plane-fly').aspectRatio).toBe(
+      '1200/745'
+    )
+  })
+
+  it('leaves the aspect ratio out for an image with no recorded size', () => {
+    expect(blogImageSources('a-post', 'screenshot')).not.toHaveProperty(
+      'aspectRatio'
+    )
+  })
+
   it('uses the first given variant as src', () => {
     expect(blogImageSources('a-post', 'mobile', ['thumb', 'medium'])).toEqual({
       src: 'https://images.akli.dev/blog/a-post/mobile-thumb.webp',

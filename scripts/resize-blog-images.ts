@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { globSync } from 'glob'
 import sharp from 'sharp'
 import { IMAGE_VARIANT_WIDTHS, type ImageVariant } from '../src/types/image.ts'
+import { readBlogImageDimensions } from './blog-image-dimensions.ts'
 
 // Mirrors the size/quality scheme akli-infrastructure's recipe ImageResizer
 // Lambda uses (lambda/image-resizer.ts VARIANT_SIZING), so blog and recipe
@@ -18,6 +19,10 @@ const VARIANTS = Object.keys(VARIANT_QUALITIES) as ImageVariant[]
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const BLOG_DIR = resolve(__dirname, '../public/blog')
+const DIMENSIONS_MANIFEST = resolve(
+  __dirname,
+  '../src/types/blogImageDimensions.json'
+)
 
 const isAlreadyVariant = (path: string): boolean =>
   VARIANTS.some((variant) => path.endsWith(`-${variant}.webp`))
@@ -44,6 +49,20 @@ const resizeOne = async (sourcePath: string): Promise<void> => {
   console.log(`resized ${sourcePath} -> ${stem}-{${VARIANTS.join(',')}}.webp`)
 }
 
+// Rebuilt from every post's full variant on each run, so the manifest can't
+// drift from public/blog. blogImageSources reads it to give each image an
+// aspect ratio, which reserves its space while it loads (#511).
+const writeDimensionsManifest = async (): Promise<void> => {
+  const dimensions = await readBlogImageDimensions(BLOG_DIR)
+  await writeFile(
+    DIMENSIONS_MANIFEST,
+    `${JSON.stringify(dimensions, null, 2)}\n`
+  )
+  console.log(
+    `wrote ${Object.keys(dimensions).length} entries to src/types/blogImageDimensions.json`
+  )
+}
+
 const main = async (): Promise<void> => {
   const sources = globSync('*/*.webp', { cwd: BLOG_DIR })
     .filter((path) => !isAlreadyVariant(path))
@@ -51,12 +70,13 @@ const main = async (): Promise<void> => {
 
   if (sources.length === 0) {
     console.log('No unprocessed .webp files found in public/blog/<post-slug>/.')
-    return
   }
 
   for (const sourcePath of sources) {
     await resizeOne(sourcePath)
   }
+
+  await writeDimensionsManifest()
 }
 
 main().catch((error) => {
