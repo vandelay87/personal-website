@@ -32,7 +32,7 @@ pnpm dev
 | `pnpm test:coverage`      | Run tests with coverage                                                     |
 | `pnpm lint`               | Lint with ESLint                                                            |
 | `pnpm format`             | Format with Prettier + ESLint fix                                           |
-| `pnpm resize:blog-images` | Replace source blog `.webp` images with `-thumb`/`-medium`/`-full` variants |
+| `pnpm resize:blog-images` | Resize source blog `.webp` images into variants and record their dimensions |
 
 ## Project structure
 
@@ -41,7 +41,7 @@ src/
   components/    # Reusable components (<Name>/<Name>.tsx + index.ts)
   pages/         # Route pages (Home, Apps, Blog, Recipes, RecipeDetail, NotFound, admin/*)
   api/           # API service layers (recipes, auth, users)
-  types/         # Shared TypeScript interfaces
+  types/         # Shared TypeScript interfaces and the blog image dimensions manifest
   contexts/      # React contexts (RecipeDataContext for SSR, AuthContext)
   hooks/         # Custom hooks
   styles/        # Shared CSS-module utilities (form fields, interactions, state boxes, text)

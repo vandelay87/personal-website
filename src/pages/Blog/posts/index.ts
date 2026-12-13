@@ -8,7 +8,7 @@ import type { MDXComponents } from '*.mdx'
 export type PostHeroImage = Required<
   Pick<ImageProps, 'src' | 'srcSet' | 'alt'>
 > &
-  Pick<ImageProps, 'caption'>
+  Pick<ImageProps, 'caption' | 'aspectRatio'>
 
 export interface PostHero {
   image: PostHeroImage
