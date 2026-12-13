@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { globSync } from 'glob'
 import sharp from 'sharp'
-import type { ImageDimensions } from '../src/types/image.ts'
+import { blogImageKey, type ImageDimensions } from '../src/types/image.ts'
 
 const FULL_SUFFIX = '-full.webp'
 
@@ -21,8 +21,12 @@ export const readBlogImageDimensions = async (
 
   const entries = await Promise.all(
     paths.map(async (path) => {
+      const [slug, file] = path.split('/')
       const { width, height } = await sharp(join(blogDir, path)).metadata()
-      return [path.slice(0, -FULL_SUFFIX.length), { width, height }] as const
+      return [
+        blogImageKey(slug, file.slice(0, -FULL_SUFFIX.length)),
+        { width, height },
+      ] as const
     })
   )
 
