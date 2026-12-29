@@ -48,6 +48,7 @@
     "jsdom": "^31.3.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "playwright": "^1.66.0",
     "rehype-mermaid": "^3.0.0",
     "remark-frontmatter": "^5.0.0",

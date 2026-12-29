@@ -31,8 +31,12 @@
     "src/mdx.d.ts",
     "vite.config.ts",
     "plugins/**/*.ts",
-    "tests/vitest-axe.d.ts",
-    "scripts/**/*.ts"
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "scripts/**/*.ts",
+    "sitemap-plugin.ts",
+    "sitemap-plugin.test.ts",
+    "oxlint.config.ts"
   ],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "coverage"]
 }
