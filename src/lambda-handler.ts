@@ -3,10 +3,11 @@ import type { Writable } from "node:stream";
 import type { RecipeData } from "./contexts/RecipeDataContext";
 import { render } from "./entry-server";
 import { getRecipeSlugForPath, isKnownRoute, normalisePath } from "./meta";
+import { recipeSchema } from "./types/recipeSchemas";
 
 export const handler = awslambda.streamifyResponse(
   async (event: Record<string, unknown>, responseStream: Writable, _context: unknown) => {
-    let rawPath = (event.rawPath as string) || "/";
+    let rawPath = typeof event.rawPath === "string" && event.rawPath ? event.rawPath : "/";
     // CloudFront defaultRootObject rewrites / to /index.html
     if (rawPath === "/index.html") rawPath = "/";
     const path = normalisePath(rawPath);
@@ -21,7 +22,9 @@ export const handler = awslambda.streamifyResponse(
           `https://api.akli.dev/recipes/${encodeURIComponent(recipeSlug)}`,
         );
         if (response.ok) {
-          recipeData = { recipe: await response.json() };
+          const parsed = recipeSchema.safeParse(await response.json());
+          if (parsed.success) recipeData = { recipe: parsed.data };
+          else console.error("Recipe response failed validation:", parsed.error);
         } else if (response.status === 404) {
           statusCode = 404;
         }

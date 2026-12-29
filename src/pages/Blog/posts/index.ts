@@ -25,7 +25,7 @@ interface MDXModule {
   default: ComponentType<{ components?: MDXComponents }>;
 }
 
-const contentModules = import.meta.glob("./*.mdx") as Record<string, () => Promise<MDXModule>>;
+const contentModules = import.meta.glob<MDXModule>("./*.mdx");
 
 const extractSlug = (path: string): string => {
   return path.replace("./", "").replace(".mdx", "");

@@ -23,6 +23,14 @@ const renderWithRouter = (initialPath: string) => {
   );
 };
 
+const makeAnchorElement = () => {
+  const element = document.createElement("section");
+  const scrollIntoView = vi.fn();
+  element.scrollIntoView = scrollIntoView;
+  const focus = vi.spyOn(element, "focus");
+  return { element, scrollIntoView, focus };
+};
+
 describe("ScrollToTop", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -63,32 +71,32 @@ describe("ScrollToTop", () => {
   });
 
   it("scrolls to anchor element when hash is present", () => {
-    const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() };
-    vi.spyOn(document, "querySelector").mockReturnValue(mockElement as unknown as Element);
+    const { element, scrollIntoView } = makeAnchorElement();
+    const querySelector = vi.spyOn(document, "querySelector").mockReturnValue(element);
 
     renderWithRouter("/apps#section");
 
-    expect(document.querySelector).toHaveBeenCalledWith("#section");
-    expect(mockElement.scrollIntoView).toHaveBeenCalled();
+    expect(querySelector).toHaveBeenCalledWith("#section");
+    expect(scrollIntoView).toHaveBeenCalled();
     expect(window.scrollTo).not.toHaveBeenCalled();
     expect(document.activeElement).not.toBe(document.getElementById("main"));
   });
 
   it("moves focus to the anchor element when hash is present", () => {
-    const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() };
-    vi.spyOn(document, "querySelector").mockReturnValue(mockElement as unknown as Element);
+    const { element, focus } = makeAnchorElement();
+    vi.spyOn(document, "querySelector").mockReturnValue(element);
 
     renderWithRouter("/apps#section");
 
-    expect(mockElement.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
   it("scrolls to top when hash element does not exist", () => {
-    vi.spyOn(document, "querySelector").mockReturnValue(null);
+    const querySelector = vi.spyOn(document, "querySelector").mockReturnValue(null);
 
     renderWithRouter("/apps#nonexistent");
 
-    expect(document.querySelector).toHaveBeenCalledWith("#nonexistent");
+    expect(querySelector).toHaveBeenCalledWith("#nonexistent");
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 

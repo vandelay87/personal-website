@@ -7,12 +7,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import styles from "./Login.module.css";
 
-const isChallenge = (result: unknown): result is AuthChallenge =>
-  typeof result === "object" &&
-  result !== null &&
-  "challengeName" in result &&
-  (result as AuthChallenge).challengeName === "NEW_PASSWORD_REQUIRED";
-
 const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -52,10 +46,10 @@ const Login = () => {
     try {
       const result = await login(email, password);
 
-      if (isChallenge(result)) {
+      if ("challengeName" in result) {
         setChallenge(result);
       } else {
-        navigate(redirectTo);
+        void navigate(redirectTo);
       }
     } catch (err) {
       if (err instanceof TypeError) {
@@ -86,7 +80,7 @@ const Login = () => {
 
     try {
       await completeNewPassword(email, challenge!.session, newPassword);
-      navigate(redirectTo);
+      void navigate(redirectTo);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -133,7 +127,7 @@ const Login = () => {
 
           <form
             className={styles.form}
-            onSubmit={isSetPassword ? handleNewPassword : handleLogin}
+            onSubmit={(e) => void (isSetPassword ? handleNewPassword(e) : handleLogin(e))}
             noValidate
           >
             {isSetPassword ? (

@@ -3,6 +3,7 @@ import * as authContext from "@contexts/AuthContext";
 import { act, configure, renderHook, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { actAsync } from "../../tests/actAsync";
 import { useAutosave } from "./useAutosave";
 
 vi.mock(import("@api/auth"), async (importOriginal) => {
@@ -93,7 +94,7 @@ describe("useAutosave — state machine", () => {
       expect(result.current.status).toBe("saving");
     });
 
-    await act(async () => {
+    await actAsync(() => {
       resolveSave();
     });
 
@@ -108,10 +109,10 @@ describe("useAutosave — state machine", () => {
 
     const { result, rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Hello" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello" } });
 
     await waitFor(() => {
       expect(result.current.status).toBe("error");
@@ -127,10 +128,10 @@ describe("useAutosave — state machine", () => {
 
     const { result, rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Hello" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello" } });
 
     await waitFor(() => {
       expect(result.current.status).toBe("error");
@@ -160,17 +161,17 @@ describe("useAutosave — state machine", () => {
 
     const { result, rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "First" } as Draft });
+    rerender({ state: { dirty: true, title: "First" } });
 
     await waitFor(() => {
       expect(calls.length).toBe(1);
     });
 
     // A newer dirty change while the first is still in flight.
-    rerender({ state: { dirty: true, title: "Second" } as Draft });
+    rerender({ state: { dirty: true, title: "Second" } });
 
     await waitFor(() => {
       expect(calls.length).toBe(2);
@@ -181,7 +182,7 @@ describe("useAutosave — state machine", () => {
     expect(calls[1].signal.aborted).toBe(false);
 
     // Resolve both in reverse order; only the latest result updates lastSavedAt.
-    await act(async () => {
+    await actAsync(() => {
       calls[0].resolve();
       calls[1].resolve();
     });
@@ -197,11 +198,11 @@ describe("useAutosave — state machine", () => {
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "A" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "A" } } },
     );
 
-    rerender({ state: { dirty: false, title: "B" } as Draft });
-    rerender({ state: { dirty: false, title: "C" } as Draft });
+    rerender({ state: { dirty: false, title: "B" } });
+    rerender({ state: { dirty: false, title: "C" } });
 
     expect(saveFn).not.toHaveBeenCalled();
   });
@@ -209,14 +210,11 @@ describe("useAutosave — state machine", () => {
   it("skips saveFn when state is dirty but matches the last-saved snapshot", async () => {
     const saveFn = vi.fn().mockResolvedValue(undefined);
 
+    const initial: Draft = { dirty: false, title: "Hello", body: "World" };
     const snapshot: Draft = { dirty: true, title: "Hello", body: "World" };
     const { result, rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      {
-        initialProps: {
-          state: { dirty: false, title: "Hello", body: "World" } as Draft,
-        },
-      },
+      { initialProps: { state: initial } },
     );
 
     // First dirty fire — saves.
@@ -228,7 +226,7 @@ describe("useAutosave — state machine", () => {
 
     // Dispatch the same values again as "dirty". Nothing changed against
     // the last-saved snapshot, so the hook should skip.
-    rerender({ state: { dirty: true, title: "Hello", body: "World" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello", body: "World" } });
 
     // Give the hook a turn to react without triggering a fresh save.
     await Promise.resolve();
@@ -252,10 +250,10 @@ describe("useAutosave — debounce timing + lifecycle", () => {
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Hello" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello" } });
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1999);
@@ -273,18 +271,18 @@ describe("useAutosave — debounce timing + lifecycle", () => {
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "One" } as Draft });
+    rerender({ state: { dirty: true, title: "One" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
-    rerender({ state: { dirty: true, title: "Two" } as Draft });
+    rerender({ state: { dirty: true, title: "Two" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
-    rerender({ state: { dirty: true, title: "Three" } as Draft });
+    rerender({ state: { dirty: true, title: "Three" } });
 
     // Advance to 2s after the last change.
     await act(async () => {
@@ -295,26 +293,25 @@ describe("useAutosave — debounce timing + lifecycle", () => {
   });
 
   it("fires with the latest state snapshot (stale-closure guard)", async () => {
-    const saveFn = vi.fn().mockResolvedValue(undefined);
+    const saveFn = vi.fn<(state: Draft) => Promise<void>>().mockResolvedValue(undefined);
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Early" } as Draft });
+    rerender({ state: { dirty: true, title: "Early" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(500);
     });
-    rerender({ state: { dirty: true, title: "Latest" } as Draft });
+    rerender({ state: { dirty: true, title: "Latest" } });
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
 
     expect(saveFn).toHaveBeenCalledTimes(1);
-    const [payload] = saveFn.mock.calls[0];
-    expect(payload.title).toBe("Latest");
+    expect(saveFn.mock.calls[0][0].title).toBe("Latest");
   });
 
   it("flushes the pending save immediately on visibilitychange → hidden", async () => {
@@ -322,10 +319,10 @@ describe("useAutosave — debounce timing + lifecycle", () => {
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Hello" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello" } });
 
     // Debounce has not elapsed yet.
     await act(async () => {
@@ -338,7 +335,7 @@ describe("useAutosave — debounce timing + lifecycle", () => {
         value: "hidden",
         configurable: true,
       });
-      await act(async () => {
+      await actAsync(() => {
         document.dispatchEvent(new Event("visibilitychange"));
       });
 
@@ -356,10 +353,10 @@ describe("useAutosave — debounce timing + lifecycle", () => {
 
     const { rerender, unmount } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Hello" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello" } });
 
     // Unmount before the debounce fires.
     await act(async () => {
@@ -380,10 +377,10 @@ describe("useAutosave — 401 handling", () => {
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
-      { initialProps: { state: { dirty: false, title: "" } as Draft } },
+      { initialProps: { state: { dirty: false, title: "" } } },
     );
 
-    rerender({ state: { dirty: true, title: "Hello" } as Draft });
+    rerender({ state: { dirty: true, title: "Hello" } });
 
     await waitFor(() => {
       expect(vi.mocked(authApi.handleSessionError)).toHaveBeenCalled();

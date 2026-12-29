@@ -1,4 +1,15 @@
+import type { z } from "zod/mini";
+
 import { IMAGE_BASE, type ImageVariant } from "./image";
+import type {
+  adminRecipeSummarySchema,
+  ingredientSchema,
+  recipeImageSchema,
+  recipeIndexSchema,
+  recipeSchema,
+  stepSchema,
+  tagSchema,
+} from "./recipeSchemas";
 
 export type ImageType = "cover" | `step-${string}`;
 
@@ -29,57 +40,13 @@ export const sluggify = (input: string): string =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 100);
 
-export interface RecipeImage {
-  alt: string;
-  processedAt?: number;
-  // Editor-only signal: true when the editor knows there is no image to poll
-  // for (e.g. a coverless recipe with no upload in flight). The recipe shape
-  // alone cannot distinguish "no cover" from "cover uploaded, still processing"
-  // (both lack processedAt), so the editor encodes absence explicitly. Never
-  // persisted — it exists only to gate image-processing polling.
-  absent?: boolean;
-}
-
-export interface Ingredient {
-  item: string;
-  quantity: string;
-  unit: string;
-}
-
-export interface Step {
-  stepId: string;
-  order: number;
-  text: string;
-  image?: RecipeImage;
-}
-
-export interface Tag {
-  tag: string;
-  count: number;
-}
-
-export interface RecipeIndex {
-  id: string;
-  title: string;
-  slug: string;
-  coverImage: RecipeImage;
-  tags: string[];
-  prepTime: number;
-  cookTime: number;
-  servings: number;
-  createdAt: string;
-}
-
-export interface Recipe extends RecipeIndex {
-  intro: string;
-  ingredients: Ingredient[];
-  steps: Step[];
-  authorId: string;
-  authorName: string;
-  updatedAt: string;
-  status: "draft" | "published";
-  ttl?: number;
-}
+export type RecipeImage = z.output<typeof recipeImageSchema>;
+export type Ingredient = z.output<typeof ingredientSchema>;
+export type Step = z.output<typeof stepSchema>;
+export type Tag = z.output<typeof tagSchema>;
+export type RecipeIndex = z.output<typeof recipeIndexSchema>;
+export type AdminRecipeSummary = z.output<typeof adminRecipeSummarySchema>;
+export type Recipe = z.output<typeof recipeSchema>;
 
 export const applyStepReadiness = (steps: Step[], updates: ImageReadyUpdate[]): Step[] => {
   const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]));

@@ -19,9 +19,8 @@ export interface UseAutosaveResult {
 const DEFAULT_INTERVAL_MS = 2000;
 
 const stripDirty = <T extends { dirty: boolean }>(state: T): Omit<T, "dirty"> => {
-  const rest = { ...state } as Partial<T>;
-  delete rest.dirty;
-  return rest as Omit<T, "dirty">;
+  const { dirty: _dirty, ...rest } = state;
+  return rest;
 };
 
 // Assumes state fields have stable key ordering — safe for the reducer's static shape

@@ -12,7 +12,7 @@ interface CapturedMetadata {
 const createMockWritable = () => {
   const chunks: string[] = [];
   const writable = new Writable({
-    write(chunk, _encoding, callback) {
+    write(chunk: Buffer, _encoding, callback) {
       chunks.push(chunk.toString());
       callback();
     },
@@ -201,6 +201,13 @@ describe("lambda-handler (streaming)", { timeout: 30_000 }, () => {
       expect(fetchMock).toHaveBeenCalledWith("https://api.akli.dev/recipes/spaghetti-bolognese");
       expect(metadata.statusCode).toBe(200);
       expect(metadata.headers?.["Cache-Control"]).toBe("public, max-age=60");
+    });
+
+    it("renders without inlined recipe data when the API returns a malformed recipe", async () => {
+      fetchMock.mockResolvedValue(Response.json({ ...recipe, steps: "Boil the pasta." }));
+      const { metadata, body } = await invokeHandler("/recipes/spaghetti-bolognese");
+      expect(metadata.statusCode).toBe(200);
+      expect(body).not.toContain("__RECIPE_DATA__");
     });
 
     it("returns 404 with no-cache for a recipe the API does not find", async () => {

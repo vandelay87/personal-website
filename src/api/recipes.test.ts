@@ -1,4 +1,5 @@
 import type { RecipeIndex, Recipe, Tag } from "@models/recipe";
+import { adminRecipeSummarySchema } from "@models/recipeSchemas";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import {
@@ -84,6 +85,18 @@ describe("fetchRecipes", () => {
 
     expect(result).toEqual([mockRecipeIndex]);
     expect(fetch).toHaveBeenCalledWith("https://api.akli.dev/recipes");
+  });
+
+  it("rejects a response that is not a list of recipes", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve([{ ...mockRecipeIndex, tags: "Italian" }]),
+      }),
+    );
+
+    await expect(fetchRecipes()).rejects.toThrow(/"tags"/);
   });
 
   it("throws on HTTP 404", async () => {
@@ -219,9 +232,9 @@ describe("authenticated recipe endpoints", () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/me/recipes"),
         expect.objectContaining({
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -245,10 +258,10 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/drafts"),
         expect.objectContaining({
           method: "POST",
-          headers: expect.objectContaining({
+          headers: {
             "Content-Type": "application/json",
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -270,25 +283,26 @@ describe("authenticated recipe endpoints", () => {
 
   describe("fetchAllRecipes", () => {
     it("GET /recipes/admin with token and returns the array verbatim", async () => {
-      // Deployed backend returns a plain Recipe[] (not { recipes: Recipe[] }).
+      // Deployed backend returns a plain array of summary rows (not { recipes: [...] }).
+      const mockSummary = adminRecipeSummarySchema.parse(mockRecipe);
       vi.stubGlobal(
         "fetch",
         vi.fn().mockResolvedValue({
           ok: true,
-          json: () => Promise.resolve([mockRecipe]),
+          json: () => Promise.resolve([mockSummary]),
         }),
       );
 
       const mod = await import("./recipes");
       const result = await mod.fetchAllRecipes("token-123");
 
-      expect(result).toEqual([mockRecipe]);
+      expect(result).toEqual([mockSummary]);
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/recipes/admin"),
         expect.objectContaining({
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -309,6 +323,30 @@ describe("authenticated recipe endpoints", () => {
   });
 
   describe("fetchRecipeByIdAdmin", () => {
+    it("accepts a draft with a removed cover and no times or servings", async () => {
+      const {
+        prepTime: _prepTime,
+        cookTime: _cookTime,
+        servings: _servings,
+        ...draft
+      } = {
+        ...mockRecipe,
+        status: "draft" as const,
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: () => Promise.resolve({ ...draft, coverImage: null }),
+        }),
+      );
+
+      const mod = await import("./recipes");
+      const result = await mod.fetchRecipeByIdAdmin("token-123", "r1");
+
+      expect(result).toEqual({ ...draft, coverImage: undefined });
+    });
+
     it("GET /recipes/admin/{id} with token and returns the Recipe", async () => {
       vi.stubGlobal(
         "fetch",
@@ -325,9 +363,9 @@ describe("authenticated recipe endpoints", () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/recipes/admin/r1"),
         expect.objectContaining({
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -379,9 +417,10 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1"),
         expect.objectContaining({
           method: "PATCH",
-          headers: expect.objectContaining({
+          headers: {
+            "Content-Type": "application/json",
             Authorization: "Bearer token-123",
-          }),
+          },
           body: JSON.stringify(data),
         }),
       );
@@ -406,9 +445,9 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1/publish"),
         expect.objectContaining({
           method: "PATCH",
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -442,9 +481,9 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1/unpublish"),
         expect.objectContaining({
           method: "PATCH",
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -479,9 +518,9 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1"),
         expect.objectContaining({
           method: "DELETE",
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -507,9 +546,10 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/images/upload-url"),
         expect.objectContaining({
           method: "POST",
-          headers: expect.objectContaining({
+          headers: {
+            "Content-Type": "application/json",
             Authorization: "Bearer token-123",
-          }),
+          },
           body: JSON.stringify(params),
         }),
       );
@@ -531,8 +571,8 @@ describe("authenticated recipe endpoints", () => {
       };
       await getUploadUrl("token-123", params);
 
-      const body = vi.mocked(fetch).mock.calls[0][1]?.body as string;
-      const parsed = JSON.parse(body);
+      const body = vi.mocked(fetch).mock.calls[0][1]?.body;
+      const parsed: unknown = typeof body === "string" ? JSON.parse(body) : undefined;
       expect(parsed).toEqual({
         recipeId: "r1",
         imageType: "step",

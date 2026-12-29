@@ -10,7 +10,7 @@ import {
 } from "@api/recipes";
 import { useAuth } from "@contexts/AuthContext";
 import { ToastProvider } from "@contexts/ToastContext";
-import { useAutosave, type AutosaveStatus, type UseAutosaveResult } from "@hooks/useAutosave";
+import type { UseAutosaveResult } from "@hooks/useAutosave";
 import type { ImageReadyUpdate, UseImageProcessingPollResult } from "@hooks/useImageProcessingPoll";
 import type { Recipe } from "@models/recipe";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
@@ -42,7 +42,7 @@ vi.mock("@contexts/AuthContext", () => ({
 interface AutosaveMockControls {
   lastArgs: {
     state: { dirty: boolean } | null;
-    saveFn: ((state: unknown, signal: AbortSignal) => Promise<void>) | null;
+    save: ((signal: AbortSignal) => Promise<void>) | null;
     options: { intervalMs?: number } | null;
   };
   setResult: (next: Partial<UseAutosaveResult>) => void;
@@ -55,7 +55,7 @@ interface AutosaveMockControls {
 }
 
 const autosaveControls: AutosaveMockControls = {
-  lastArgs: { state: null, saveFn: null, options: null },
+  lastArgs: { state: null, save: null, options: null },
   setResult: () => {},
   triggerSuccess: async () => {},
   reset: () => {},
@@ -82,7 +82,7 @@ vi.mock(import("@hooks/useAutosave"), async (importOriginal) => {
     autosaveControls.callCount += 1;
     autosaveControls.lastArgs = {
       state,
-      saveFn: saveFn as (state: unknown, signal: AbortSignal) => Promise<void>,
+      save: (signal) => saveFn(state, signal),
       options: options ?? null,
     };
     const [result, setResult] = useState<UseAutosaveResult>(autosaveControls.hookResult);
@@ -273,7 +273,7 @@ const renderEditor = (route = "/admin/recipes/new") => {
 describe("RecipeEditor page", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    autosaveControls.lastArgs = { state: null, saveFn: null, options: null };
+    autosaveControls.lastArgs = { state: null, save: null, options: null };
     autosaveControls.callCount = 0;
     autosaveControls.retryMock = vi.fn();
     autosaveControls.flushMock = vi.fn().mockResolvedValue(undefined);
@@ -448,7 +448,7 @@ describe("RecipeEditor page", () => {
       });
 
       expect(autosaveControls.lastArgs.options).toEqual({ intervalMs: 2000 });
-      expect(typeof autosaveControls.lastArgs.saveFn).toBe("function");
+      expect(typeof autosaveControls.lastArgs.save).toBe("function");
     });
 
     it("saveFn passed to useAutosave calls updateRecipe with the current recipe id", async () => {
@@ -458,13 +458,12 @@ describe("RecipeEditor page", () => {
         expect(createDraft).toHaveBeenCalled();
       });
       await waitFor(() => {
-        expect(autosaveControls.lastArgs.saveFn).not.toBeNull();
+        expect(autosaveControls.lastArgs.save).not.toBeNull();
       });
 
-      const saveFn = autosaveControls.lastArgs.saveFn!;
-      const state = autosaveControls.lastArgs.state as Record<string, unknown>;
+      const save = autosaveControls.lastArgs.save!;
       const controller = new AbortController();
-      await saveFn(state, controller.signal);
+      await save(controller.signal);
 
       expect(updateRecipe).toHaveBeenCalled();
       const callArgs = vi.mocked(updateRecipe).mock.calls[0];
@@ -475,7 +474,7 @@ describe("RecipeEditor page", () => {
   describe("AutosaveStatus rendering", () => {
     it('renders "Saving…" when the hook reports status === "saving"', async () => {
       autosaveControls.hookResult = {
-        status: "saving" as AutosaveStatus,
+        status: "saving",
         lastSavedAt: null,
         retry: vi.fn(),
         flush: vi.fn().mockResolvedValue(undefined),
@@ -490,7 +489,7 @@ describe("RecipeEditor page", () => {
 
     it('renders "Saved" when the hook reports status === "saved"', async () => {
       autosaveControls.hookResult = {
-        status: "saved" as AutosaveStatus,
+        status: "saved",
         lastSavedAt: new Date("2026-04-19T12:00:00Z"),
         retry: vi.fn(),
         flush: vi.fn().mockResolvedValue(undefined),
@@ -584,7 +583,7 @@ describe("RecipeEditor page", () => {
       const describedBy = publishButton.getAttribute("aria-describedby");
       expect(describedBy).toBeTruthy();
 
-      const describer = document.getElementById(describedBy as string);
+      const describer = document.getElementById(describedBy!);
       expect(describer).not.toBeNull();
       expect(describer).toBeVisible();
       expect(describer?.textContent ?? "").not.toBe("");
@@ -618,15 +617,11 @@ describe("RecipeEditor page", () => {
 
       const publishButton = screen.getByRole("button", { name: /publish/i });
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const checklist = document.getElementById(describedBy as string);
+      const checklist = document.getElementById(describedBy!);
 
       await waitFor(() => {
-        const titleItem = within(checklist as HTMLElement)
-          .getByText("Title")
-          .closest("li");
-        const introItem = within(checklist as HTMLElement)
-          .getByText("Intro")
-          .closest("li");
+        const titleItem = within(checklist!).getByText("Title").closest("li");
+        const introItem = within(checklist!).getByText("Intro").closest("li");
         expect(titleItem).toHaveAttribute("data-done", "true");
         expect(introItem).toHaveAttribute("data-done", "true");
         expect(titleItem?.textContent).toContain("✓");
@@ -634,9 +629,7 @@ describe("RecipeEditor page", () => {
       });
 
       // Still-missing items remain present and unchecked.
-      const coverItem = within(checklist as HTMLElement)
-        .getByText("Cover image")
-        .closest("li");
+      const coverItem = within(checklist!).getByText("Cover image").closest("li");
       expect(coverItem).toHaveAttribute("data-done", "false");
       expect(coverItem?.textContent).not.toContain("✓");
     });
@@ -1160,7 +1153,7 @@ describe("RecipeEditor page", () => {
 
       const describedBy = publishButton.getAttribute("aria-describedby");
       expect(describedBy).toBeTruthy();
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList).not.toBeNull();
       // Cover presence is now signalled by coverImageProcessedAt — absent → "Cover image".
       expect(missingList?.textContent ?? "").toMatch(/cover image/i);
@@ -1180,7 +1173,7 @@ describe("RecipeEditor page", () => {
       expect(publishButton).toBeDisabled();
 
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList?.textContent ?? "").toMatch(/step 1 image still processing/i);
     });
 
@@ -1216,7 +1209,7 @@ describe("RecipeEditor page", () => {
       expect(publishButton).toBeDisabled();
 
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList?.textContent ?? "").toMatch(/step 1 image alt text/i);
     });
 
@@ -1312,7 +1305,7 @@ describe("RecipeEditor page", () => {
       const publishButton = screen.getByRole("button", { name: /^publish$/i });
       expect(publishButton).toBeDisabled();
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList?.textContent ?? "").toMatch(/cover image/i);
     });
 
@@ -1357,10 +1350,10 @@ describe("RecipeEditor page", () => {
       });
 
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined();
+        expect(pollControls.lastArgs.recipe?.coverImage?.processedAt).toBeUndefined();
       });
       // The cover is encoded as absent → the real hook would skip it entirely.
-      expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true);
+      expect(pollControls.lastArgs.recipe?.coverImage?.absent).toBe(true);
       // And no false timeout banner is shown.
       expect(
         screen.queryByText(/processing is taking longer than expected/i),
@@ -1383,7 +1376,7 @@ describe("RecipeEditor page", () => {
 
       // Initially absent (no processed cover, no upload yet).
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true);
+        expect(pollControls.lastArgs.recipe?.coverImage?.absent).toBe(true);
       });
 
       // Fire the cover upload-started callback through the ImageUpload stub.
@@ -1392,9 +1385,9 @@ describe("RecipeEditor page", () => {
       // Now the cover is a live poll target — no longer marked absent, still no
       // processedAt (it is processing). The real hook polls it until ready.
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.absent).not.toBe(true);
+        expect(pollControls.lastArgs.recipe?.coverImage?.absent).not.toBe(true);
       });
-      expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined();
+      expect(pollControls.lastArgs.recipe?.coverImage?.processedAt).toBeUndefined();
     });
 
     it("renders the timeout banner when the poll hook reports timedOut: true (AC 8)", async () => {
@@ -1860,6 +1853,3 @@ describe("RecipeEditor page", () => {
     });
   });
 });
-
-// Suppress unused-import lint — useAutosave is referenced in types only.
-void useAutosave;

@@ -123,9 +123,9 @@ describe("ImageUpload", () => {
     const order: string[] = [];
     const onUploadStarted = vi.fn(() => order.push("started"));
     const onUploadCompleted = vi.fn(() => order.push("completed"));
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = vi.fn(() => {
       order.push("put");
-      return new Response(null, { status: 200 });
+      return Promise.resolve(new Response(null, { status: 200 }));
     });
     vi.stubGlobal("fetch", fetchMock);
 

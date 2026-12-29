@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom";
-import { expect, vi } from "vitest";
+import { expect, vi, type Mock } from "vitest";
 import * as matchers from "vitest-axe/matchers";
+
+import { makeResizeObserverEntry } from "./resizeObserverEntry";
 
 // Register vitest-axe's `toHaveNoViolations` matcher project-wide. Note: axe
 // cannot evaluate `color-contrast` under jsdom (no real layout/rendering), so
@@ -10,28 +12,24 @@ expect.extend(matchers);
 // Shim `jest` global so @testing-library's `waitFor` detects vitest's fake
 // timers (it checks `typeof jest !== 'undefined'` plus `setTimeout.clock`).
 // Without this, `waitFor` silently hangs under `vi.useFakeTimers()`.
-(
-  globalThis as unknown as {
-    jest: { advanceTimersByTime: (ms: number) => void };
-  }
-).jest = {
-  advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms),
-};
+Object.assign(globalThis, {
+  jest: { advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms) },
+});
 
-export class MockResizeObserver {
-  observe: ReturnType<typeof vi.fn>;
+export class MockResizeObserver implements ResizeObserver {
+  observe: Mock<(target: Element) => void>;
   unobserve = vi.fn();
   disconnect = vi.fn();
 
   constructor(callback: ResizeObserverCallback) {
     this.observe = vi.fn((element: Element) => {
-      callback([{ target: element } as ResizeObserverEntry], {} as ResizeObserver);
+      callback([makeResizeObserverEntry(element)], this);
     });
   }
 }
 
 if (typeof window !== "undefined") {
-  window.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver;
+  window.ResizeObserver = MockResizeObserver;
 }
 
 // jsdom does not implement the native <dialog> element's `showModal`/`close`

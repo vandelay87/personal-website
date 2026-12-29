@@ -36,7 +36,7 @@ const coverIsPresent = (cover: RecipeImage): boolean =>
 
 const collectImages = (recipe: Recipe): IdentifiedImage[] => {
   const images: IdentifiedImage[] = [];
-  if (coverIsPresent(recipe.coverImage)) {
+  if (recipe.coverImage && coverIsPresent(recipe.coverImage)) {
     images.push({ imageType: "cover", image: recipe.coverImage });
   }
   for (const step of recipe.steps) {
@@ -117,7 +117,7 @@ export const useImageProcessingPoll = (
 
   useEffect(() => {
     if (recipeId === null || unreadyImageTypesSignature.length === 0) {
-      return;
+      return undefined;
     }
 
     activeRecipeIdRef.current = recipeId;

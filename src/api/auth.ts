@@ -1,4 +1,13 @@
-import type { AuthResult, AuthTokens } from "@models/auth";
+import {
+  authResultSchema,
+  authTokensSchema,
+  refreshedTokensSchema,
+  type AuthResult,
+  type AuthTokens,
+  type RefreshedTokens,
+} from "@models/auth";
+
+import { readJson } from "./readJson";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
 
@@ -8,10 +17,7 @@ export const login = async (email: string, password: string): Promise<AuthResult
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return response.json();
+  return readJson(response, authResultSchema);
 };
 
 export const completeNewPassword = async (
@@ -24,24 +30,16 @@ export const completeNewPassword = async (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, session, newPassword }),
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return response.json();
+  return readJson(response, authTokensSchema);
 };
 
-export const refreshSession = async (
-  refreshToken: string,
-): Promise<{ accessToken: string; idToken: string }> => {
+export const refreshSession = async (refreshToken: string): Promise<RefreshedTokens> => {
   const response = await fetch(`${API_BASE}/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return response.json();
+  return readJson(response, refreshedTokensSchema);
 };
 
 export const getCurrentSession = (): {
@@ -67,6 +65,8 @@ export const logout = (): void => {
   localStorage.removeItem("idToken");
 };
 
+type Navigate = (path: string) => void | Promise<void>;
+
 export const isSessionError = (err: unknown): boolean => {
   const message = err instanceof Error ? err.message : "";
   return /session expired|no session|401/i.test(message);
@@ -75,11 +75,11 @@ export const isSessionError = (err: unknown): boolean => {
 export const handleSessionError = (
   err: unknown,
   onLogout: () => void,
-  navigate: (path: string) => void,
+  navigate: Navigate,
 ): boolean => {
   if (!isSessionError(err)) return false;
   onLogout();
-  navigate("/admin/login");
+  void navigate("/admin/login");
   return true;
 };
 
@@ -91,7 +91,7 @@ export const withSessionRecovery = async <T>(
   fetchFn: (token: string) => Promise<T>,
   getAccessToken: () => Promise<string>,
   onLogout: () => void,
-  navigate: (path: string) => void,
+  navigate: Navigate,
 ): Promise<T> => {
   try {
     const token = await getAccessToken();

@@ -1,8 +1,9 @@
 import * as authApi from "@api/auth";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { AuthProvider, useAuth } from ".";
+import { actAsync } from "../../../tests/actAsync";
 
 vi.mock("@api/auth", () => ({
   login: vi.fn(),
@@ -38,9 +39,9 @@ const TestConsumer = () => {
       <span data-testid="authenticated">{String(isAuthenticated)}</span>
       <span data-testid="admin">{String(isAdmin)}</span>
       <span data-testid="user">{user ? user.email : "none"}</span>
-      <button onClick={() => login("user@example.com", "pass123")}>Login</button>
+      <button onClick={() => void login("user@example.com", "pass123")}>Login</button>
       <button onClick={logout}>Logout</button>
-      <button onClick={() => getAccessToken().then((t) => console.log(t))}>GetToken</button>
+      <button onClick={() => void getAccessToken().then((t) => console.log(t))}>GetToken</button>
     </div>
   );
 };
@@ -78,7 +79,7 @@ describe("AuthProvider", () => {
       </AuthProvider>,
     );
 
-    await act(async () => {
+    await actAsync(() => {
       screen.getByText("Login").click();
     });
 
@@ -99,7 +100,7 @@ describe("AuthProvider", () => {
       </AuthProvider>,
     );
 
-    await act(async () => {
+    await actAsync(() => {
       screen.getByText("Logout").click();
     });
 
@@ -123,7 +124,7 @@ describe("AuthProvider", () => {
 
     // The idToken should contain admin group info — after login the provider
     // should decode it and set isAdmin accordingly
-    await act(async () => {
+    await actAsync(() => {
       screen.getByText("Login").click();
     });
 
@@ -156,15 +157,10 @@ describe("AuthProvider", () => {
     let token: string | undefined;
     const TokenConsumer = () => {
       const { getAccessToken } = useAuth();
-      return (
-        <button
-          onClick={async () => {
-            token = await getAccessToken();
-          }}
-        >
-          Get Token
-        </button>
-      );
+      const readToken = async () => {
+        token = await getAccessToken();
+      };
+      return <button onClick={() => void readToken()}>Get Token</button>;
     };
 
     render(
@@ -173,7 +169,7 @@ describe("AuthProvider", () => {
       </AuthProvider>,
     );
 
-    await act(async () => {
+    await actAsync(() => {
       screen.getByText("Get Token").click();
     });
 
@@ -199,15 +195,10 @@ describe("AuthProvider", () => {
     let token: string | undefined;
     const TokenConsumer = () => {
       const { getAccessToken } = useAuth();
-      return (
-        <button
-          onClick={async () => {
-            token = await getAccessToken();
-          }}
-        >
-          Get Token
-        </button>
-      );
+      const readToken = async () => {
+        token = await getAccessToken();
+      };
+      return <button onClick={() => void readToken()}>Get Token</button>;
     };
 
     render(
@@ -216,7 +207,7 @@ describe("AuthProvider", () => {
       </AuthProvider>,
     );
 
-    await act(async () => {
+    await actAsync(() => {
       screen.getByText("Get Token").click();
     });
 
@@ -235,19 +226,14 @@ describe("AuthProvider", () => {
     let caught: Error | undefined;
     const TokenConsumer = () => {
       const { getAccessToken } = useAuth();
-      return (
-        <button
-          onClick={async () => {
-            try {
-              await getAccessToken();
-            } catch (err) {
-              caught = err as Error;
-            }
-          }}
-        >
-          Get Token
-        </button>
-      );
+      const readToken = async () => {
+        try {
+          await getAccessToken();
+        } catch (err) {
+          if (err instanceof Error) caught = err;
+        }
+      };
+      return <button onClick={() => void readToken()}>Get Token</button>;
     };
 
     render(
@@ -256,7 +242,7 @@ describe("AuthProvider", () => {
       </AuthProvider>,
     );
 
-    await act(async () => {
+    await actAsync(() => {
       screen.getByText("Get Token").click();
     });
 

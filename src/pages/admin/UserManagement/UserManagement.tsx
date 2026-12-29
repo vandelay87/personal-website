@@ -217,7 +217,11 @@ const UserManagementContent = ({
             </button>
           </div>
 
-          <form className={styles.inviteForm} onSubmit={handleInviteSubmit} noValidate>
+          <form
+            className={styles.inviteForm}
+            onSubmit={(event) => void handleInviteSubmit(event)}
+            noValidate
+          >
             <div className={styles.field}>
               <label htmlFor={emailInputId} className={styles.label}>
                 Email address
@@ -352,7 +356,7 @@ const UserManagementContent = ({
         title="Remove user"
         danger
         open={removeTarget !== null}
-        onConfirm={handleRemoveConfirm}
+        onConfirm={() => void handleRemoveConfirm()}
         onCancel={() => setRemoveTarget(null)}
         confirmLabel="Confirm"
       >

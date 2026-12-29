@@ -26,7 +26,8 @@
     "@mdx-js/rollup": "^3.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@akli-dev/oxlint-config": "^1.0.1",
@@ -46,8 +47,10 @@
     "@vitest/coverage-v8": "^4.1.11",
     "glob": "^15.0.5",
     "jsdom": "^31.3.0",
+    "mdast-util-mdxjs-esm": "^2.0.1",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "playwright": "^1.66.0",
     "rehype-mermaid": "^3.0.0",
     "remark-frontmatter": "^5.0.0",
@@ -59,8 +62,7 @@
     "vite-imagetools": "^12.0.2",
     "vitest": "^4.1.11",
     "vitest-axe": "^0.1.0",
-    "yaml": "^2.8.3",
-    "zod": "^4.6.7"
+    "yaml": "^2.8.3"
   },
   "engines": {
     "node": ">=24"

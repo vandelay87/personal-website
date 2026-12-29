@@ -16,13 +16,9 @@ export const AuthContext = createContext<AuthContextValue>({
   isAuthenticated: false,
   isAdmin: false,
   loading: true,
-  login: async () => {
-    throw new Error("Not implemented");
-  },
+  login: () => Promise.reject(new Error("Not implemented")),
   logout: () => {},
-  getAccessToken: async () => {
-    throw new Error("Not implemented");
-  },
+  getAccessToken: () => Promise.reject(new Error("Not implemented")),
 });
 
 export const useAuth = () => useContext(AuthContext);

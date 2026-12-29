@@ -20,11 +20,12 @@ import StateBox from "@components/StateBox";
 import StatusBadge from "@components/StatusBadge";
 import { useAuth } from "@contexts/AuthContext";
 import { useToast } from "@contexts/ToastContext";
-import type { Recipe } from "@models/recipe";
+import type { AdminRecipeSummary } from "@models/recipe";
 import { Suspense, use, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useSuspenseResource } from "../../../hooks/useSuspenseResource";
+import { isRecord } from "../../../utils/guards";
 import { pluralize } from "../../../utils/pluralize";
 import { relativeUpdatedLabel } from "../../../utils/relativeTime";
 
@@ -75,7 +76,7 @@ const RecipeListContent = ({
   resource,
   onRefresh,
 }: {
-  resource: Promise<Recipe[]>;
+  resource: Promise<AdminRecipeSummary[]>;
   onRefresh: () => void;
 }) => {
   const recipes = use(resource);
@@ -83,7 +84,7 @@ const RecipeListContent = ({
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [deleteTarget, setDeleteTarget] = useState<Recipe | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminRecipeSummary | null>(null);
   const [mutationError, setMutationError] = useState<Error | null>(null);
 
   // Surfaces a mutation failure (publish/delete, run outside render) to the
@@ -100,15 +101,15 @@ const RecipeListContent = ({
   );
 
   useEffect(() => {
-    const state = location.state as { accessDenied?: boolean } | null;
-    if (state?.accessDenied) {
+    const state: unknown = location.state;
+    if (isRecord(state) && state.accessDenied === true) {
       showToast("Access denied", "error");
-      navigate(location.pathname, { replace: true, state: null });
+      void navigate(location.pathname, { replace: true, state: null });
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
-  const handlePublish = async (recipe: Recipe) => {
+  const handlePublish = async (recipe: AdminRecipeSummary) => {
     try {
       const token = await getAccessToken();
       if (recipe.status === "published") {
@@ -205,7 +206,7 @@ const RecipeListContent = ({
                 <button
                   type="button"
                   className={`${interactions.focusRing} ${styles.actionButton} ${styles.publishAction}`}
-                  onClick={() => handlePublish(recipe)}
+                  onClick={() => void handlePublish(recipe)}
                 >
                   {isPublished ? iconUnpublish : iconPublish}
                   {isPublished ? "Unpublish" : "Publish"}
@@ -236,7 +237,7 @@ const RecipeListContent = ({
         title="Delete recipe"
         danger
         open={deleteTarget !== null}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() => void handleDeleteConfirm()}
         onCancel={() => setDeleteTarget(null)}
       >
         Are you sure you want to delete &quot;{deleteTarget?.title ?? ""}

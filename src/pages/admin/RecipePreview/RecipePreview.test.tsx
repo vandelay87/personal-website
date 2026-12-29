@@ -309,8 +309,8 @@ describe("RecipePreview page", () => {
         expect(pollControls.lastArgs.recipe).not.toBeNull();
       });
 
-      expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined();
-      expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true);
+      expect(pollControls.lastArgs.recipe?.coverImage?.processedAt).toBeUndefined();
+      expect(pollControls.lastArgs.recipe?.coverImage?.absent).toBe(true);
     });
 
     it("invokes useImageProcessingPoll with the loaded recipe once fetch resolves", async () => {
@@ -321,7 +321,7 @@ describe("RecipePreview page", () => {
       });
 
       expect(pollControls.lastArgs.recipe?.id).toBe("rec-draft");
-      expect(pollControls.lastArgs.recipe?.coverImage.alt).toBe("Lemon tart cover");
+      expect(pollControls.lastArgs.recipe?.coverImage?.alt).toBe("Lemon tart cover");
       expect(typeof pollControls.lastArgs.onReady).toBe("function");
     });
 

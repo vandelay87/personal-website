@@ -136,7 +136,7 @@ export const render = async (
           pipe(reactStream);
         },
         onShellError(error) {
-          reject(error);
+          reject(error instanceof Error ? error : new Error(String(error)));
         },
         onError(error) {
           console.error("SSR stream error:", error);

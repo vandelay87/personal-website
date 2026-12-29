@@ -1,10 +1,11 @@
 import { fetchRecipes, fetchTags } from "@api/recipes";
 import type { RecipeIndex, Tag } from "@models/recipe";
-import { act, render, screen, fireEvent, waitFor, type RenderResult } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, type RenderResult } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { axe } from "vitest-axe";
 
+import { actAsync } from "../../../tests/actAsync";
 import Recipes from "./Recipes";
 
 const LocationDisplay = () => {
@@ -73,7 +74,7 @@ const renderRecipes = async (
   { withLocation = false } = {},
 ): Promise<RenderResult> => {
   let result!: RenderResult;
-  await act(async () => {
+  await actAsync(() => {
     result = render(
       <MemoryRouter initialEntries={[initialRoute]}>
         <Recipes />
@@ -250,7 +251,7 @@ describe("Recipes page", () => {
 
     expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
 
-    await act(async () => {
+    await actAsync(() => {
       fireEvent.click(screen.getByRole("button", { name: /retry/i }));
     });
 

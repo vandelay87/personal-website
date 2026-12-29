@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
+import { isRecord } from "../../utils/guards";
 import ProtectedRoute from "./ProtectedRoute";
 
 vi.mock("@contexts/AuthContext", () => ({
@@ -13,9 +14,10 @@ const mockedUseAuth = vi.mocked(useAuth);
 
 const LocationDisplay = () => {
   const location = useLocation();
-  const state = location.state as { accessDenied?: boolean } | null;
+  const state: unknown = location.state;
+  const accessDenied = isRecord(state) && state.accessDenied === true;
   return (
-    <div data-testid="location" data-access-denied={state?.accessDenied ? "true" : "false"}>
+    <div data-testid="location" data-access-denied={accessDenied ? "true" : "false"}>
       {location.pathname}
       {location.search}
     </div>

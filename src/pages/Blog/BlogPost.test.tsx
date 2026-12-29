@@ -1,3 +1,4 @@
+import type { MDXComponents } from "*.mdx";
 import { render, screen, within } from "@testing-library/react";
 import React, { lazy } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -50,13 +51,8 @@ const mockPosts = await vi.hoisted(async () => {
 const createLazyPost = (content: string, hasExternalLink = false) =>
   lazy(() =>
     Promise.resolve({
-      default: ({ components }: { components?: Record<string, unknown> }) => {
-        const LinkComponent = components?.a as
-          | React.ComponentType<{
-              href: string;
-              children: React.ReactNode;
-            }>
-          | undefined;
+      default: ({ components }: { components?: MDXComponents }) => {
+        const LinkComponent = components?.a;
         return (
           <div>
             {content}
@@ -87,11 +83,9 @@ for (const post of mockPosts) {
 
 mockLazyPosts["third-post"] = lazy(() =>
   Promise.resolve({
-    default: ({ components }: { components?: Record<string, unknown> }) => {
-      const PostImageComponent = components?.PostImage as React.ComponentType<{
-        stem: string;
-        alt: string;
-      }>;
+    default: ({ components }: { components?: MDXComponents }) => {
+      const PostImageComponent = components?.PostImage;
+      if (!PostImageComponent) throw new Error("PostImage is not passed to the post");
       return <PostImageComponent stem="diagram" alt="A diagram" />;
     },
   }),
@@ -112,7 +106,7 @@ const renderWithRoute = (slug: string) => {
 };
 
 describe("BlogPost", () => {
-  it("renders post title for valid slug", async () => {
+  it("renders post title for valid slug", () => {
     renderWithRoute("test-post");
     expect(screen.getByRole("heading", { level: 1, name: "Test Post" })).toBeInTheDocument();
   });

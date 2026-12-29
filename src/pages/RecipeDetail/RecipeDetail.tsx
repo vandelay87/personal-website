@@ -33,7 +33,7 @@ const RecipeDetailContent: FC<RecipeDetailContentProps> = ({ slug, ssrRecipe }) 
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    if (ssrRecipe || !slug) return;
+    if (ssrRecipe || !slug) return undefined;
 
     let cancelled = false;
 
@@ -62,7 +62,7 @@ const RecipeDetailContent: FC<RecipeDetailContentProps> = ({ slug, ssrRecipe }) 
       }
     };
 
-    load();
+    void load();
 
     return () => {
       cancelled = true;

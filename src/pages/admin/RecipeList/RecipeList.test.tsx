@@ -2,11 +2,12 @@ import { deleteRecipe, fetchAllRecipes, publishRecipe, unpublishRecipe } from "@
 import { useAuth } from "@contexts/AuthContext";
 import { ToastProvider } from "@contexts/ToastContext";
 import type { Recipe } from "@models/recipe";
-import { act, fireEvent, render, screen, within, type RenderResult } from "@testing-library/react";
+import { fireEvent, render, screen, within, type RenderResult } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { actAsync } from "../../../../tests/actAsync";
 import RecipeList from "./RecipeList";
 
 vi.mock("@api/recipes", () => ({
@@ -65,7 +66,7 @@ const mockPublishedRecipe: Recipe = {
 // triggers a refetch.
 const renderRecipeList = async (): Promise<RenderResult> => {
   let result!: RenderResult;
-  await act(async () => {
+  await actAsync(() => {
     result = render(
       <MemoryRouter initialEntries={["/admin/recipes"]}>
         <ToastProvider>
@@ -79,7 +80,7 @@ const renderRecipeList = async (): Promise<RenderResult> => {
 
 const renderRecipeListWithAccessDenied = async (): Promise<RenderResult> => {
   let result!: RenderResult;
-  await act(async () => {
+  await actAsync(() => {
     result = render(
       <MemoryRouter
         initialEntries={[{ pathname: "/admin/recipes", state: { accessDenied: true } }]}
@@ -157,7 +158,7 @@ describe("Admin RecipeList page", () => {
     const confirmButton = screen.getByRole("button", { name: /confirm/i });
     // Deleting triggers a refresh, which remounts and refetches (suspends
     // again), so this click must be awaited inside act().
-    await act(async () => {
+    await actAsync(() => {
       fireEvent.click(confirmButton);
     });
 
@@ -175,7 +176,7 @@ describe("Admin RecipeList page", () => {
 
     // Publishing triggers a refresh, which remounts and refetches (suspends
     // again), so this click must be awaited inside act().
-    await act(async () => {
+    await actAsync(() => {
       fireEvent.click(publishButton);
     });
 
@@ -186,7 +187,7 @@ describe("Admin RecipeList page", () => {
     await renderRecipeList();
 
     const unpublishButton = screen.getByRole("button", { name: /unpublish/i });
-    await act(async () => {
+    await actAsync(() => {
       fireEvent.click(unpublishButton);
     });
 
@@ -228,7 +229,7 @@ describe("Admin RecipeList page", () => {
 
     expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
 
-    await act(async () => {
+    await actAsync(() => {
       fireEvent.click(screen.getByRole("button", { name: /retry/i }));
     });
 
@@ -294,8 +295,8 @@ describe("Admin RecipeList page", () => {
     expect(draftRow).not.toBeNull();
     expect(publishedRow).not.toBeNull();
 
-    expect(within(draftRow as HTMLElement).getByText(/draft/i)).toBeInTheDocument();
-    expect(within(publishedRow as HTMLElement).getByText(/^published$/i)).toBeInTheDocument();
+    expect(within(draftRow!).getByText(/draft/i)).toBeInTheDocument();
+    expect(within(publishedRow!).getByText(/^published$/i)).toBeInTheDocument();
   });
 
   describe("accessibility", () => {

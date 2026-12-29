@@ -2,6 +2,7 @@ import * as authApi from "@api/auth";
 import type { AuthResult, AuthTokens, User } from "@models/auth";
 import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from "react";
 
+import { isRecord, isStringArray } from "../../utils/guards";
 import { AuthContext } from "./context";
 
 const decodeJwtPayload = (token: string): Record<string, unknown> | null => {
@@ -10,7 +11,8 @@ const decodeJwtPayload = (token: string): Record<string, unknown> | null => {
     if (parts.length !== 3) return null;
     const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    return JSON.parse(atob(padded));
+    const payload: unknown = JSON.parse(atob(padded));
+    return isRecord(payload) ? payload : null;
   } catch {
     return null;
   }
@@ -20,8 +22,8 @@ const decodeIdToken = (idToken: string): User | null => {
   const payload = decodeJwtPayload(idToken);
   if (!payload) return null;
   return {
-    email: (payload.email as string) ?? "",
-    groups: (payload["cognito:groups"] as string[]) ?? [],
+    email: typeof payload.email === "string" ? payload.email : "",
+    groups: isStringArray(payload["cognito:groups"]) ? payload["cognito:groups"] : [],
   };
 };
 
@@ -29,7 +31,7 @@ const isTokenResult = (result: AuthResult): result is AuthTokens => "accessToken
 
 const isTokenExpired = (token: string): boolean => {
   const payload = decodeJwtPayload(token);
-  const exp = payload?.exp as number | undefined;
+  const exp = typeof payload?.exp === "number" ? payload.exp : undefined;
   return !exp || exp * 1000 < Date.now();
 };
 

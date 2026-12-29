@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "fs";
+import type { ServerResponse } from "http";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -10,13 +11,21 @@ import react from "@vitejs/plugin-react";
 import rehypeMermaid from "rehype-mermaid";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkMdxFrontmatter from "remark-mdx-frontmatter";
-import { isCSSRequest, loadEnv, type ModuleNode, type Plugin, type ViteDevServer } from "vite";
+import {
+  isCSSRequest,
+  loadEnv,
+  type Connect,
+  type ModuleNode,
+  type Plugin,
+  type ViteDevServer,
+} from "vite";
 import { imagetools } from "vite-imagetools";
 import { defineConfig } from "vitest/config";
 
 import { blogPostsMeta } from "./plugins/blog-posts-meta";
 import remarkReadingTime from "./plugins/remark-reading-time";
 import { sitemapPlugin } from "./sitemap-plugin";
+import type { render as renderEntryServer } from "./src/entry-server";
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
 
@@ -121,50 +130,63 @@ const collectInlineStyles = async (server: ViteDevServer, entryUrl: string): Pro
 // first real DOM node. This renders the app for real, the same way the Lambda
 // handler does in production, using Vite's own transformed HTML template so
 // HMR/client scripts keep working.
+const isEntryServer = (
+  module: Record<string, unknown>,
+): module is { render: typeof renderEntryServer } => typeof module.render === "function";
+
 const ssrDevServerPlugin = (): Plugin => ({
   name: "ssr-dev-server",
   configureServer(server) {
+    const renderPage = async (
+      req: Connect.IncomingMessage,
+      res: ServerResponse,
+      next: Connect.NextFunction,
+    ) => {
+      const url = req.originalUrl;
+      const acceptsHtml = req.headers.accept?.includes("text/html");
+
+      if (
+        !url ||
+        req.method !== "GET" ||
+        !acceptsHtml ||
+        url.startsWith("/@") ||
+        url.startsWith("/src/") ||
+        url.startsWith("/node_modules/")
+      ) {
+        next();
+        return;
+      }
+
+      try {
+        const rawHtml = readFileSync(join(rootDir, "index.html"), "utf-8");
+        const [transformedHtml, entryServer] = await Promise.all([
+          server.transformIndexHtml(url, rawHtml),
+          server.ssrLoadModule("/src/entry-server.tsx"),
+        ]);
+        if (!isEntryServer(entryServer)) {
+          throw new Error("src/entry-server.tsx does not export render()");
+        }
+        // Sequenced, not parallelized: admin routes are React.lazy(), so
+        // their module (and its CSS) only lands in the module graph once
+        // render() actually reaches and awaits that Suspense boundary.
+        // Collecting styles concurrently with render() would race that.
+        const html = await entryServer.render(url, undefined, transformedHtml);
+        const inlineStyles = await collectInlineStyles(server, "/src/entry-server.tsx");
+        const htmlWithStyles = inlineStyles
+          ? html.replace("</head>", `${inlineStyles}</head>`)
+          : html;
+
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "text/html");
+        res.end(htmlWithStyles);
+      } catch (error) {
+        if (error instanceof Error) server.ssrFixStacktrace(error);
+        next(error);
+      }
+    };
+
     return () => {
-      server.middlewares.use(async (req, res, next) => {
-        const url = req.originalUrl;
-        const acceptsHtml = req.headers.accept?.includes("text/html");
-
-        if (
-          !url ||
-          req.method !== "GET" ||
-          !acceptsHtml ||
-          url.startsWith("/@") ||
-          url.startsWith("/src/") ||
-          url.startsWith("/node_modules/")
-        ) {
-          next();
-          return;
-        }
-
-        try {
-          const rawHtml = readFileSync(join(rootDir, "index.html"), "utf-8");
-          const [transformedHtml, { render }] = await Promise.all([
-            server.transformIndexHtml(url, rawHtml),
-            server.ssrLoadModule("/src/entry-server.tsx"),
-          ]);
-          // Sequenced, not parallelized: admin routes are React.lazy(), so
-          // their module (and its CSS) only lands in the module graph once
-          // render() actually reaches and awaits that Suspense boundary.
-          // Collecting styles concurrently with render() would race that.
-          const html = await render(url, undefined, transformedHtml);
-          const inlineStyles = await collectInlineStyles(server, "/src/entry-server.tsx");
-          const htmlWithStyles = inlineStyles
-            ? html.replace("</head>", `${inlineStyles}</head>`)
-            : html;
-
-          res.statusCode = 200;
-          res.setHeader("Content-Type", "text/html");
-          res.end(htmlWithStyles);
-        } catch (error) {
-          server.ssrFixStacktrace(error as Error);
-          next(error);
-        }
-      });
+      server.middlewares.use((req, res, next) => void renderPage(req, res, next));
     };
   },
 });

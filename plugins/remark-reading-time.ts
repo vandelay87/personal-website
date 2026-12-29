@@ -1,4 +1,5 @@
 import type { Root, Text } from "mdast";
+import type { MdxjsEsm } from "mdast-util-mdxjs-esm";
 import { visit } from "unist-util-visit";
 
 const WORDS_PER_MINUTE = 200;
@@ -18,7 +19,7 @@ const remarkReadingTime = () => {
 
     const readingTime = calculateReadingTime(textContent);
 
-    tree.children.push({
+    const readingTimeExport: MdxjsEsm = {
       type: "mdxjsEsm",
       value: `export const readingTime = ${readingTime}`,
       data: {
@@ -30,6 +31,7 @@ const remarkReadingTime = () => {
               type: "ExportNamedDeclaration",
               specifiers: [],
               source: null,
+              attributes: [],
               declaration: {
                 type: "VariableDeclaration",
                 kind: "const",
@@ -49,7 +51,8 @@ const remarkReadingTime = () => {
           ],
         },
       },
-    } as unknown as Root["children"][number]);
+    };
+    tree.children.push(readingTimeExport);
   };
 };
 

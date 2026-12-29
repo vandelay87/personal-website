@@ -1,4 +1,6 @@
-import type { AdminUser } from "@models/auth";
+import { adminUserListSchema, type AdminUser } from "@models/auth";
+
+import { readJson } from "./readJson";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
 
@@ -13,10 +15,7 @@ export const fetchUsers = async (token: string): Promise<AdminUser[]> => {
   const response = await fetch(`${API_BASE}/auth/users`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return response.json();
+  return readJson(response, adminUserListSchema);
 };
 
 export const inviteUser = async (token: string, email: string, role: string): Promise<void> => {

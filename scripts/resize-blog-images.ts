@@ -17,7 +17,7 @@ const VARIANT_QUALITIES: Record<ImageVariant, number> = {
   full: 90,
 };
 
-const VARIANTS = Object.keys(VARIANT_QUALITIES) as ImageVariant[];
+const VARIANTS: ImageVariant[] = ["thumb", "medium", "full"];
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BLOG_DIR = resolve(__dirname, "../public/blog");

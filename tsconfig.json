@@ -29,10 +29,11 @@
     "src/**/*.tsx",
     "src/**/*.mdx",
     "src/mdx.d.ts",
-    "vite.config.ts",
+    "*.ts",
     "plugins/**/*.ts",
-    "tests/vitest-axe.d.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
     "scripts/**/*.ts"
   ],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "coverage"]
 }

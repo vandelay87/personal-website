@@ -8,6 +8,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { actAsync } from "../../../../tests/actAsync";
 import UserManagement from "./UserManagement";
 
 vi.mock("@api/users", () => ({
@@ -53,7 +54,7 @@ const pendingUser: AdminUser = {
 // settles.
 const renderUserManagement = async (): Promise<RenderResult> => {
   let result!: RenderResult;
-  await act(async () => {
+  await actAsync(() => {
     result = render(
       <MemoryRouter initialEntries={["/admin/users"]}>
         <ToastProvider>
@@ -139,7 +140,7 @@ describe("Admin UserManagement page", () => {
       vi.mocked(fetchUsers).mockResolvedValueOnce([adminUser]);
       // Retrying remounts and refetches (suspends again), so this click
       // must be awaited inside act().
-      await act(async () => {
+      await actAsync(() => {
         fireEvent.click(retryButton);
       });
 
@@ -240,7 +241,7 @@ describe("Admin UserManagement page", () => {
       const adminRow = screen.getByText("admin@akli.dev").closest("li");
       expect(adminRow).not.toBeNull();
 
-      const removeButton = within(adminRow as HTMLElement).queryByRole("button", {
+      const removeButton = within(adminRow!).queryByRole("button", {
         name: /remove/i,
       });
       expect(removeButton).toBeNull();
@@ -251,7 +252,7 @@ describe("Admin UserManagement page", () => {
       await renderUserManagement();
 
       const contribRow = screen.getByText("contrib@akli.dev").closest("li");
-      const removeButton = within(contribRow as HTMLElement).getByRole("button", {
+      const removeButton = within(contribRow!).getByRole("button", {
         name: /remove/i,
       });
 
@@ -265,7 +266,7 @@ describe("Admin UserManagement page", () => {
       await renderUserManagement();
 
       const contribRow = screen.getByText("contrib@akli.dev").closest("li");
-      const removeButton = within(contribRow as HTMLElement).getByRole("button", {
+      const removeButton = within(contribRow!).getByRole("button", {
         name: /remove/i,
       });
       await user.click(removeButton);
@@ -315,7 +316,7 @@ describe("Admin UserManagement page", () => {
       const { container } = await renderUserManagement();
 
       const contribRow = screen.getByText("contrib@akli.dev").closest("li");
-      const removeButton = within(contribRow as HTMLElement).getByRole("button", {
+      const removeButton = within(contribRow!).getByRole("button", {
         name: /remove/i,
       });
       await user.click(removeButton);

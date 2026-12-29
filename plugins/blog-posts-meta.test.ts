@@ -3,10 +3,21 @@ import { join } from "path";
 
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
 
+import { isRecord } from "../src/utils/guards";
 import { createTempTestDir } from "../tests/tempTestDir";
-import { blogPostsMeta, extractPlainText, parseFrontmatter } from "./blog-posts-meta";
+import {
+  extractPlainText,
+  loadBlogPostsMeta,
+  parseFrontmatter,
+  resolveBlogPostsMetaId,
+} from "./blog-posts-meta";
 
-type LoadFn = (this: { addWatchFile: (file: string) => void }, id: string) => string | undefined;
+const emittedMap = (source: string | undefined, name: string): Record<string, unknown> => {
+  const json = source?.match(new RegExp(`export const ${name} = (.+)`))?.[1];
+  const parsed: unknown = json === undefined ? undefined : JSON.parse(json);
+  if (!isRecord(parsed)) throw new Error(`no ${name} in the emitted module`);
+  return parsed;
+};
 
 describe("parseFrontmatter", () => {
   it("parses the frontmatter block into an object", () => {
@@ -142,42 +153,32 @@ ${Array(250).fill("word").join(" ")}`,
   });
 
   it("resolves the virtual module id to its internal id", () => {
-    const plugin = blogPostsMeta(postsDir);
-    const resolveId = plugin.resolveId as (id: string) => string | undefined;
-
-    expect(resolveId.call({}, "virtual:blog-posts-meta")).toBe("\0virtual:blog-posts-meta");
+    expect(resolveBlogPostsMetaId("virtual:blog-posts-meta")).toBe("\0virtual:blog-posts-meta");
   });
 
   it("does not resolve unrelated ids", () => {
-    const plugin = blogPostsMeta(postsDir);
-    const resolveId = plugin.resolveId as (id: string) => string | undefined;
-
-    expect(resolveId.call({}, "./some-other-module")).toBeUndefined();
+    expect(resolveBlogPostsMetaId("./some-other-module")).toBeUndefined();
   });
 
   it("ignores load calls for ids other than the resolved virtual module id", () => {
-    const plugin = blogPostsMeta(postsDir);
     const addWatchFile = vi.fn();
-    const load = plugin.load as unknown as LoadFn;
 
-    expect(load.call({ addWatchFile }, "./something-else.ts")).toBeUndefined();
+    expect(loadBlogPostsMeta(postsDir, "./something-else.ts", addWatchFile)).toBeUndefined();
     expect(addWatchFile).not.toHaveBeenCalled();
   });
 
   it("reads only .mdx files, watches each one, and emits frontmatter/reading-time maps", () => {
-    const plugin = blogPostsMeta(postsDir);
     const addWatchFile = vi.fn();
-    const load = plugin.load as unknown as LoadFn;
 
-    const source = load.call({ addWatchFile }, "\0virtual:blog-posts-meta");
+    const source = loadBlogPostsMeta(postsDir, "\0virtual:blog-posts-meta", addWatchFile);
 
     expect(addWatchFile).toHaveBeenCalledTimes(2);
     expect(addWatchFile).toHaveBeenCalledWith(join(postsDir, "post-a.mdx"));
     expect(addWatchFile).toHaveBeenCalledWith(join(postsDir, "post-b.mdx"));
 
     expect(source).toBeDefined();
-    const frontmatterMap = JSON.parse(source!.match(/export const frontmatterMap = (.+)/)![1]);
-    const readingTimeMap = JSON.parse(source!.match(/export const readingTimeMap = (.+)/)![1]);
+    const frontmatterMap = emittedMap(source, "frontmatterMap");
+    const readingTimeMap = emittedMap(source, "readingTimeMap");
 
     expect(frontmatterMap["./post-a.mdx"]).toEqual({
       title: "Post A",
@@ -211,8 +212,7 @@ describe("blogPostsMeta frontmatter validation", () => {
         join(temp.dir, "broken-post.mdx"),
         `---\n${frontmatterLines.join("\n")}\n---\n\nBody.`,
       );
-      const load = blogPostsMeta(temp.dir).load as unknown as LoadFn;
-      return load.call({ addWatchFile: () => {} }, "\0virtual:blog-posts-meta");
+      return loadBlogPostsMeta(temp.dir, "\0virtual:blog-posts-meta", () => {});
     } finally {
       temp.cleanup();
     }
@@ -221,13 +221,13 @@ describe("blogPostsMeta frontmatter validation", () => {
   const loadWithHero = (heroLines: string[]): string | undefined =>
     loadPost([...Object.values(validFieldLines), "hero:", ...heroLines]);
 
-  const emittedFrontmatter = (source: string | undefined): Record<string, unknown> =>
-    JSON.parse(source!.match(/export const frontmatterMap = (.+)/)![1])["./broken-post.mdx"];
+  const emittedFrontmatter = (source: string | undefined): Record<string, unknown> => {
+    const frontmatter = emittedMap(source, "frontmatterMap")["./broken-post.mdx"];
+    if (!isRecord(frontmatter)) throw new Error("no frontmatter for broken-post.mdx");
+    return frontmatter;
+  };
 
-  const linesWithout = <T extends Record<string, string>>(
-    lines: T,
-    missingKey: keyof T,
-  ): string[] =>
+  const linesWithout = (lines: Record<string, string>, missingKey: string): string[] =>
     Object.entries(lines)
       .filter(([key]) => key !== missingKey)
       .map(([, line]) => line);
@@ -238,7 +238,7 @@ describe("blogPostsMeta frontmatter validation", () => {
   const missingFieldError = (field: string): RegExp =>
     fieldError(field, "Invalid input: expected \\w+, received undefined");
 
-  it.each(Object.keys(validFieldLines) as (keyof typeof validFieldLines)[])(
+  it.each(Object.keys(validFieldLines))(
     "refuses to build when the required %s field is missing, naming the file and the field",
     (missingKey) => {
       expect(() => loadPost(linesWithout(validFieldLines, missingKey))).toThrow(
@@ -330,7 +330,7 @@ describe("blogPostsMeta frontmatter validation", () => {
   });
 
   it.each([
-    ...(Object.keys(validHeroLines) as (keyof typeof validHeroLines)[]).map((missingKey) => ({
+    ...Object.keys(validHeroLines).map((missingKey) => ({
       scenario: `is missing the required ${missingKey} key`,
       heroLines: linesWithout(validHeroLines, missingKey),
       missingKey,

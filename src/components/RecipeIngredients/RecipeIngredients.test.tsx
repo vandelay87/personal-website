@@ -2,6 +2,7 @@ import type { Ingredient } from "@models/recipe";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+import { isRecord } from "../../utils/guards";
 import RecipeIngredients from "./RecipeIngredients";
 
 const mockIngredients: Ingredient[] = [
@@ -88,9 +89,9 @@ describe("RecipeIngredients checkboxes", () => {
 
     const stored = localStorage.getItem("recipe-ingredients:spaghetti-bolognese");
     expect(stored).not.toBeNull();
-    const parsed = JSON.parse(stored as string);
-    expect(parsed.checked).toContain("flour-0");
-    expect(parsed.expiresAt).toBeGreaterThan(Date.now());
+    const parsed: unknown = JSON.parse(stored ?? "null");
+    expect(parsed).toHaveProperty("checked", expect.arrayContaining(["flour-0"]));
+    expect(isRecord(parsed) ? parsed.expiresAt : undefined).toBeGreaterThan(Date.now());
   });
 
   it("restores checked state from localStorage when remounted with the same slug", () => {
@@ -145,9 +146,9 @@ describe("RecipeIngredients checkboxes", () => {
 
     render(<RecipeIngredients ingredients={mockIngredients} slug="spaghetti-bolognese" />);
 
-    const checkbox = screen.getByRole("checkbox", {
+    const checkbox = screen.getByRole<HTMLInputElement>("checkbox", {
       name: "flour 200 g",
-    }) as HTMLInputElement;
+    });
     expect(checkbox.checked).toBe(expectStillChecked);
 
     vi.useRealTimers();
