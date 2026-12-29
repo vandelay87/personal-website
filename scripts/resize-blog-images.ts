@@ -68,7 +68,10 @@ const main = async (): Promise<void> => {
     console.log("No unprocessed .webp files found in public/blog/<post-slug>/.");
   }
 
-  await Promise.all(sources.map(resizeOne));
+  for (const sourcePath of sources) {
+    // oxlint-disable-next-line no-await-in-loop
+    await resizeOne(sourcePath);
+  }
 
   await writeDimensionsManifest();
 };
