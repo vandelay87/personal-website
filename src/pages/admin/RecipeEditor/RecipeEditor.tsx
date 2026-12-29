@@ -40,9 +40,9 @@ interface FormState {
   slugManuallyEdited: boolean;
   title: string;
   intro: string;
-  prepTime: number;
-  cookTime: number;
-  servings: number;
+  prepTime: number | undefined;
+  cookTime: number | undefined;
+  servings: number | undefined;
   tags: string[];
   ingredients: Ingredient[];
   steps: Step[];
@@ -103,9 +103,9 @@ const recipeToFormState = (recipe: Recipe, freshDraft = false): FormState => {
     slugManuallyEdited: !freshDraft,
     title: recipe.title ?? "",
     intro: recipe.intro ?? "",
-    prepTime: recipe.prepTime ?? 0,
-    cookTime: recipe.cookTime ?? 0,
-    servings: recipe.servings ?? 0,
+    prepTime: recipe.prepTime,
+    cookTime: recipe.cookTime,
+    servings: recipe.servings,
     tags: recipe.tags,
     ingredients: ingredients.length > 0 ? ingredients : [{ item: "", quantity: "", unit: "" }],
     steps: steps.length > 0 ? steps : [{ stepId: crypto.randomUUID(), order: 1, text: "" }],

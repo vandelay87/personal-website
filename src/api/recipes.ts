@@ -1,8 +1,10 @@
 import {
   adminRecipeSummarySchema,
+  createdDraftSchema,
   recipeIndexSchema,
   recipeSchema,
   tagSchema,
+  uploadUrlSchema,
   type AdminRecipeSummary,
   type Recipe,
   type RecipeIndex,
@@ -13,8 +15,6 @@ import { z } from "zod/mini";
 import { readJson } from "./readJson";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
-
-const createdDraftSchema = z.object({ id: z.string(), slug: z.string() });
 
 export const fetchRecipes = async (): Promise<RecipeIndex[]> => {
   const response = await fetch(`${API_BASE}/recipes`);
@@ -165,6 +165,6 @@ export const getUploadUrl = async (
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  const { uploadUrl } = await readJson(response, z.object({ uploadUrl: z.string() }));
+  const { uploadUrl } = await readJson(response, uploadUrlSchema);
   return { uploadUrl: applyDevS3Proxy(uploadUrl) };
 };

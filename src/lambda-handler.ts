@@ -24,6 +24,7 @@ export const handler = awslambda.streamifyResponse(
         if (response.ok) {
           const parsed = recipeSchema.safeParse(await response.json());
           if (parsed.success) recipeData = { recipe: parsed.data };
+          else console.error("Recipe response failed validation:", parsed.error);
         } else if (response.status === 404) {
           statusCode = 404;
         }

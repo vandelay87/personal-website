@@ -31,9 +31,6 @@ export const sluggify = (input: string): string =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 100);
 
-// Schemas describe what the recipes API actually returns, which is looser than
-// a published recipe: drafts can lack times, servings and a cover image (the
-// API stores a removed cover as null).
 const recipeImageSchema = z.object({
   alt: z.string(),
   processedAt: z.optional(z.number()),
@@ -67,6 +64,10 @@ export const tagSchema = z.object({
   tag: z.string(),
   count: z.number(),
 });
+
+export const createdDraftSchema = z.object({ id: z.string(), slug: z.string() });
+
+export const uploadUrlSchema = z.object({ uploadUrl: z.string() });
 
 export const recipeIndexSchema = z.object({
   id: z.string(),

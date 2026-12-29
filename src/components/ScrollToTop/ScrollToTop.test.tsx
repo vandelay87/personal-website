@@ -23,7 +23,6 @@ const renderWithRouter = (initialPath: string) => {
   );
 };
 
-// jsdom has no scrollIntoView, so the anchor gets a stub alongside a focus spy.
 const makeAnchorElement = () => {
   const element = document.createElement("section");
   const scrollIntoView = vi.fn();

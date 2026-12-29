@@ -98,7 +98,7 @@ export const readingTimeMap = ${JSON.stringify(readingTimeMap)}
 
 export const blogPostsMeta = (postsDir: string): Plugin => ({
   name: "blog-posts-meta",
-  resolveId: (id) => resolveBlogPostsMetaId(id),
+  resolveId: resolveBlogPostsMetaId,
   load(id) {
     return loadBlogPostsMeta(postsDir, id, (file) => this.addWatchFile(file));
   },
