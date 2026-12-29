@@ -1,150 +1,143 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter, useSearchParams } from 'react-router-dom'
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import ScrollToTop from './ScrollToTop'
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, useSearchParams } from "react-router-dom";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const mockNavigationType = vi.fn(() => 'PUSH')
+import ScrollToTop from "./ScrollToTop";
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom')
+const mockNavigationType = vi.fn(() => "PUSH");
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
   return {
     ...actual,
     useNavigationType: () => mockNavigationType(),
-  }
-})
+  };
+});
 
 const renderWithRouter = (initialPath: string) => {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <main id="main" tabIndex={-1} />
       <ScrollToTop />
-    </MemoryRouter>
-  )
-}
+    </MemoryRouter>,
+  );
+};
 
-describe('ScrollToTop', () => {
+describe("ScrollToTop", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-    mockNavigationType.mockReturnValue('PUSH')
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-  })
+    vi.clearAllMocks();
+    mockNavigationType.mockReturnValue("PUSH");
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  });
 
   afterEach(() => {
-    vi.restoreAllMocks()
-  })
+    vi.restoreAllMocks();
+  });
 
-  it('scrolls to top on PUSH navigation', () => {
-    renderWithRouter('/apps')
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
-  })
+  it("scrolls to top on PUSH navigation", () => {
+    renderWithRouter("/apps");
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
 
-  it('moves focus to #main on PUSH navigation', () => {
-    renderWithRouter('/apps')
-    expect(document.activeElement).toBe(document.getElementById('main'))
-  })
+  it("moves focus to #main on PUSH navigation", () => {
+    renderWithRouter("/apps");
+    expect(document.activeElement).toBe(document.getElementById("main"));
+  });
 
-  it('does not scroll on POP navigation (back/forward)', () => {
-    mockNavigationType.mockReturnValue('POP')
-    renderWithRouter('/apps')
-    expect(window.scrollTo).not.toHaveBeenCalled()
-  })
+  it("does not scroll on POP navigation (back/forward)", () => {
+    mockNavigationType.mockReturnValue("POP");
+    renderWithRouter("/apps");
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
 
-  it('does not move focus to #main on POP navigation (back/forward)', () => {
-    mockNavigationType.mockReturnValue('POP')
-    renderWithRouter('/apps')
-    expect(document.activeElement).not.toBe(document.getElementById('main'))
-  })
+  it("does not move focus to #main on POP navigation (back/forward)", () => {
+    mockNavigationType.mockReturnValue("POP");
+    renderWithRouter("/apps");
+    expect(document.activeElement).not.toBe(document.getElementById("main"));
+  });
 
-  it('scrolls to top on REPLACE navigation', () => {
-    mockNavigationType.mockReturnValue('REPLACE')
-    renderWithRouter('/apps')
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
-  })
+  it("scrolls to top on REPLACE navigation", () => {
+    mockNavigationType.mockReturnValue("REPLACE");
+    renderWithRouter("/apps");
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
 
-  it('scrolls to anchor element when hash is present', () => {
-    const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() }
-    vi.spyOn(document, 'querySelector').mockReturnValue(
-      mockElement as unknown as Element
-    )
+  it("scrolls to anchor element when hash is present", () => {
+    const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() };
+    vi.spyOn(document, "querySelector").mockReturnValue(mockElement as unknown as Element);
 
-    renderWithRouter('/apps#section')
+    renderWithRouter("/apps#section");
 
-    expect(document.querySelector).toHaveBeenCalledWith('#section')
-    expect(mockElement.scrollIntoView).toHaveBeenCalled()
-    expect(window.scrollTo).not.toHaveBeenCalled()
-    expect(document.activeElement).not.toBe(document.getElementById('main'))
-  })
+    expect(document.querySelector).toHaveBeenCalledWith("#section");
+    expect(mockElement.scrollIntoView).toHaveBeenCalled();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(document.getElementById("main"));
+  });
 
-  it('moves focus to the anchor element when hash is present', () => {
-    const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() }
-    vi.spyOn(document, 'querySelector').mockReturnValue(
-      mockElement as unknown as Element
-    )
+  it("moves focus to the anchor element when hash is present", () => {
+    const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() };
+    vi.spyOn(document, "querySelector").mockReturnValue(mockElement as unknown as Element);
 
-    renderWithRouter('/apps#section')
+    renderWithRouter("/apps#section");
 
-    expect(mockElement.focus).toHaveBeenCalledWith({ preventScroll: true })
-  })
+    expect(mockElement.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
 
-  it('scrolls to top when hash element does not exist', () => {
-    vi.spyOn(document, 'querySelector').mockReturnValue(null)
+  it("scrolls to top when hash element does not exist", () => {
+    vi.spyOn(document, "querySelector").mockReturnValue(null);
 
-    renderWithRouter('/apps#nonexistent')
+    renderWithRouter("/apps#nonexistent");
 
-    expect(document.querySelector).toHaveBeenCalledWith('#nonexistent')
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
-  })
+    expect(document.querySelector).toHaveBeenCalledWith("#nonexistent");
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
 
-  it('does not scroll to top when only the search string changes on the same route (e.g. a filter chip)', () => {
+  it("does not scroll to top when only the search string changes on the same route (e.g. a filter chip)", () => {
     // Mirrors real router behavior: a fresh load starts as POP, and the
     // first PUSH (e.g. a tag filter click) flips it to PUSH, where it then
     // stays for subsequent PUSH navigations too.
-    let navType: 'POP' | 'PUSH' = 'POP'
-    mockNavigationType.mockImplementation(() => navType)
+    let navType: "POP" | "PUSH" = "POP";
+    mockNavigationType.mockImplementation(() => navType);
 
     const SetTagButton = () => {
-      const [, setSearchParams] = useSearchParams()
-      return (
-        <button onClick={() => setSearchParams({ tag: 'Italian' })}>
-          set tag
-        </button>
-      )
-    }
+      const [, setSearchParams] = useSearchParams();
+      return <button onClick={() => setSearchParams({ tag: "Italian" })}>set tag</button>;
+    };
 
     render(
-      <MemoryRouter initialEntries={['/recipes']}>
+      <MemoryRouter initialEntries={["/recipes"]}>
         <main id="main" tabIndex={-1} />
         <SetTagButton />
         <ScrollToTop />
-      </MemoryRouter>
-    )
+      </MemoryRouter>,
+    );
 
-    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(window.scrollTo).not.toHaveBeenCalled();
 
-    navType = 'PUSH'
-    fireEvent.click(screen.getByRole('button', { name: 'set tag' }))
+    navType = "PUSH";
+    fireEvent.click(screen.getByRole("button", { name: "set tag" }));
 
-    expect(window.scrollTo).not.toHaveBeenCalled()
-    expect(document.activeElement).not.toBe(document.getElementById('main'))
-  })
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(document.getElementById("main"));
+  });
 
-  it('does not scroll to anchor on POP navigation with hash', () => {
-    mockNavigationType.mockReturnValue('POP')
-    const querySpy = vi.spyOn(document, 'querySelector')
+  it("does not scroll to anchor on POP navigation with hash", () => {
+    mockNavigationType.mockReturnValue("POP");
+    const querySpy = vi.spyOn(document, "querySelector");
 
-    renderWithRouter('/apps#section')
+    renderWithRouter("/apps#section");
 
-    expect(querySpy).not.toHaveBeenCalled()
-    expect(window.scrollTo).not.toHaveBeenCalled()
-  })
+    expect(querySpy).not.toHaveBeenCalled();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+  });
 
-  it('scrolls to top when hash is an invalid CSS selector', () => {
-    vi.spyOn(document, 'querySelector').mockImplementation(() => {
-      throw new DOMException('Invalid selector')
-    })
+  it("scrolls to top when hash is an invalid CSS selector", () => {
+    vi.spyOn(document, "querySelector").mockImplementation(() => {
+      throw new DOMException("Invalid selector");
+    });
 
-    renderWithRouter('/apps#123invalid')
+    renderWithRouter("/apps#123invalid");
 
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
-  })
-})
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+});

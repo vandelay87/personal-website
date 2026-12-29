@@ -1,46 +1,40 @@
-import { Image, Link, Typography } from '@akli-dev/ui'
-import ProcessingPlaceholder from '@components/ProcessingPlaceholder'
-import RecipeIngredients from '@components/RecipeIngredients'
-import RecipeSteps from '@components/RecipeSteps'
-import { imageSrcSet } from '@models/image'
-import { recipeImageUrl, type Recipe } from '@models/recipe'
-import type { FC } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Image, Link, Typography } from "@akli-dev/ui";
+import ProcessingPlaceholder from "@components/ProcessingPlaceholder";
+import RecipeIngredients from "@components/RecipeIngredients";
+import RecipeSteps from "@components/RecipeSteps";
+import { imageSrcSet } from "@models/image";
+import { recipeImageUrl, type Recipe } from "@models/recipe";
+import type { FC } from "react";
+import { Link as RouterLink } from "react-router-dom";
 
-import styles from './RecipeDetailView.module.css'
+import styles from "./RecipeDetailView.module.css";
 
 export interface RecipeDetailViewProps {
-  recipe: Recipe
+  recipe: Recipe;
 }
 
 const formatDate = (dateString: string): string => {
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
 
 const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
   <article className={styles.article}>
-    <Link
-      to="/recipes"
-      icon="←"
-      iconSide="left"
-      nudge="left"
-      className={styles.backLink}
-    >
+    <Link to="/recipes" icon="←" iconSide="left" nudge="left" className={styles.backLink}>
       All recipes
     </Link>
 
     <figure className={styles.hero}>
       {recipe.coverImage.processedAt ? (
         <Image
-          src={recipeImageUrl(recipe.slug, 'cover', 'medium')}
+          src={recipeImageUrl(recipe.slug, "cover", "medium")}
           srcSet={imageSrcSet(
-            (variant) => recipeImageUrl(recipe.slug, 'cover', variant),
-            ['medium', 'full']
+            (variant) => recipeImageUrl(recipe.slug, "cover", variant),
+            ["medium", "full"],
           )}
           alt={recipe.coverImage.alt}
           priority
@@ -48,10 +42,7 @@ const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
           containerClassName={styles.heroImage}
         />
       ) : (
-        <ProcessingPlaceholder
-          aspectRatio="16/10"
-          className={styles.heroImage}
-        />
+        <ProcessingPlaceholder aspectRatio="16/10" className={styles.heroImage} />
       )}
     </figure>
 
@@ -93,10 +84,7 @@ const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
           <span className={styles.servesLabel}>Serves {recipe.servings}</span>
         </div>
         <p className={styles.ingredientsHint}>Tap to check off as you go.</p>
-        <RecipeIngredients
-          ingredients={recipe.ingredients}
-          slug={recipe.slug}
-        />
+        <RecipeIngredients ingredients={recipe.ingredients} slug={recipe.slug} />
       </aside>
 
       <section>
@@ -108,6 +96,6 @@ const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
       </section>
     </div>
   </article>
-)
+);
 
-export default RecipeDetailView
+export default RecipeDetailView;

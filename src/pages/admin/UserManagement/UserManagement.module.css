@@ -163,7 +163,7 @@
     color var(--duration-fast) var(--easing-default);
 }
 
-.roleOption[aria-pressed='true'] {
+.roleOption[aria-pressed="true"] {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
@@ -343,11 +343,11 @@
   background: var(--color-text-muted);
 }
 
-.statusCell[data-status='confirmed'] .statusDot {
+.statusCell[data-status="confirmed"] .statusDot {
   background: var(--color-success);
 }
 
-.statusCell[data-status='pending'] .statusDot {
+.statusCell[data-status="pending"] .statusDot {
   background: var(--color-warning);
 }
 

@@ -1,10 +1,10 @@
-import { mkdtempSync, rmSync } from 'fs'
-import { tmpdir } from 'os'
-import { join } from 'path'
+import { mkdtempSync, rmSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
 
 export interface TempTestDir {
-  dir: string
-  cleanup: () => void
+  dir: string;
+  cleanup: () => void;
 }
 
 // Creates a real temp directory for tests that need real fs behavior rather
@@ -15,6 +15,6 @@ export interface TempTestDir {
 // writes whatever fixture files it needs into the returned directory, and
 // must call the returned `cleanup` in `afterAll`.
 export const createTempTestDir = (prefix: string): TempTestDir => {
-  const dir = mkdtempSync(join(tmpdir(), prefix))
-  return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) }
-}
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+};

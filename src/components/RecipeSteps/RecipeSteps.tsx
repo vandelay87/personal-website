@@ -1,12 +1,13 @@
-import { Image, Typography } from '@akli-dev/ui'
-import ProcessingPlaceholder from '@components/ProcessingPlaceholder'
-import { recipeImageUrl, stepImageType, type Step } from '@models/recipe'
-import type { FC } from 'react'
-import styles from './RecipeSteps.module.css'
+import { Image, Typography } from "@akli-dev/ui";
+import ProcessingPlaceholder from "@components/ProcessingPlaceholder";
+import { recipeImageUrl, stepImageType, type Step } from "@models/recipe";
+import type { FC } from "react";
+
+import styles from "./RecipeSteps.module.css";
 
 export interface RecipeStepsProps {
-  steps: Step[]
-  slug: string
+  steps: Step[];
+  slug: string;
 }
 
 const RecipeSteps: FC<RecipeStepsProps> = ({ steps, slug }) => (
@@ -18,7 +19,7 @@ const RecipeSteps: FC<RecipeStepsProps> = ({ steps, slug }) => (
         </span>
         <div className={styles.content}>
           {step.text
-            .split('\n')
+            .split("\n")
             .filter((line) => line.trim())
             .map((line, lineIdx) => (
               // oxlint-disable-next-line react/no-array-index-key
@@ -29,20 +30,17 @@ const RecipeSteps: FC<RecipeStepsProps> = ({ steps, slug }) => (
           {step.image &&
             (step.image.processedAt ? (
               <Image
-                src={recipeImageUrl(slug, stepImageType(step.stepId), 'medium')}
+                src={recipeImageUrl(slug, stepImageType(step.stepId), "medium")}
                 alt={step.image.alt}
                 className={styles.image}
               />
             ) : (
-              <ProcessingPlaceholder
-                aspectRatio="4/3"
-                className={styles.image}
-              />
+              <ProcessingPlaceholder aspectRatio="4/3" className={styles.image} />
             ))}
         </div>
       </li>
     ))}
   </ol>
-)
+);
 
-export default RecipeSteps
+export default RecipeSteps;

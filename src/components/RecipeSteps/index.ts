@@ -1,2 +1,2 @@
-export { default } from './RecipeSteps'
-export type { RecipeStepsProps } from './RecipeSteps'
+export { default } from "./RecipeSteps";
+export type { RecipeStepsProps } from "./RecipeSteps";

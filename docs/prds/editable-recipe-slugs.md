@@ -249,7 +249,7 @@ The frontend computes `slugLocked` from the editor state:
 const slugLocked =
   form.coverImageProcessedAt !== undefined ||
   form.steps.some((s) => s.image?.processedAt !== undefined) ||
-  isAnyImageUploading // pessimistic — lock as soon as user clicks "Choose file"
+  isAnyImageUploading; // pessimistic — lock as soon as user clicks "Choose file"
 ```
 
 `isAnyImageUploading` is **new local component state** in `RecipeEditor` — it does not exist today. The current `ImageUpload` component manages upload-in-flight state internally (`ImageUpload.tsx` line ~50) and exposes only an `onUpload(key)` callback. This PRD changes the contract:
@@ -266,13 +266,13 @@ This catches the race window between "user clicks upload" and "server's `imageSt
 ```ts
 export const sluggify = (input: string): string =>
   input
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '') // strip combining diacritic marks (U+0300–U+036F)
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "") // strip combining diacritic marks (U+0300–U+036F)
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-') // non-alphanumeric → '-'
-    .replace(/-+/g, '-') // collapse runs of '-'
-    .replace(/^-+|-+$/g, '') // trim leading/trailing '-'
-    .slice(0, 100) // length cap
+    .replace(/[^a-z0-9]+/g, "-") // non-alphanumeric → '-'
+    .replace(/-+/g, "-") // collapse runs of '-'
+    .replace(/^-+|-+$/g, "") // trim leading/trailing '-'
+    .slice(0, 100); // length cap
 ```
 
 The diacritic regex uses an **explicit Unicode escape (`̀-ͯ`)** rather than embedded literal combining marks. Embedded combining marks render as invisible characters in the source file and are fragile under copy/paste, prettier reformatting, or editor encoding mismatches. Implementers must use the escaped form.

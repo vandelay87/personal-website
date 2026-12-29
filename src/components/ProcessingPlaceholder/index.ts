@@ -1,1 +1,1 @@
-export { default } from './ProcessingPlaceholder'
+export { default } from "./ProcessingPlaceholder";

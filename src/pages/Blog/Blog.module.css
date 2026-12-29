@@ -1,24 +1,24 @@
 .hero {
-  composes: pageHero from '../../styles/text.module.css';
+  composes: pageHero from "../../styles/text.module.css";
   /* Matches the design's Blog hero exactly (Apps' own hero wants a
      different value here, see Apps.module.css). */
   --page-hero-pad-end: clamp(36px, 5vw, 52px);
 }
 
 .eyebrow {
-  composes: eyebrow from '../../styles/text.module.css';
+  composes: eyebrow from "../../styles/text.module.css";
 }
 
 .heading {
-  composes: pageHeading from '../../styles/text.module.css';
+  composes: pageHeading from "../../styles/text.module.css";
 }
 
 .intro {
-  composes: pageLead from '../../styles/text.module.css';
+  composes: pageLead from "../../styles/text.module.css";
 }
 
 .countRow {
-  composes: metaText dividerFill from '../../styles/text.module.css';
+  composes: metaText dividerFill from "../../styles/text.module.css";
   max-width: var(--max-w-reading);
   margin-inline: auto;
   padding-inline: var(--space-4);
@@ -41,7 +41,7 @@
 }
 
 .clearLink {
-  composes: focusRing chipHover from '../../styles/interactions.module.css';
+  composes: focusRing chipHover from "../../styles/interactions.module.css";
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   letter-spacing: var(--tracking-meta);
@@ -93,7 +93,7 @@
    design's `.post:hover .arrowx`. `surfaceHover` (from
    interactions.module.css) supplies the hover background tint. */
 .postCard {
-  composes: nudgeUpRight surfaceHover from '../../styles/interactions.module.css';
+  composes: nudgeUpRight surfaceHover from "../../styles/interactions.module.css";
   --post-card-radius: 14px;
   padding: clamp(30px, 4vw, 40px) clamp(14px, 2vw, 20px);
   margin-inline: calc(-1 * clamp(14px, 2vw, 20px));
@@ -113,7 +113,7 @@
 }
 
 .postLink {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   display: block;
   color: inherit;
   text-decoration: none;
@@ -125,7 +125,7 @@
 }
 
 .meta {
-  composes: metaText from '../../styles/text.module.css';
+  composes: metaText from "../../styles/text.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -151,7 +151,7 @@
 }
 
 .arrowIcon {
-  composes: linkIcon from '../../styles/interactions.module.css';
+  composes: linkIcon from "../../styles/interactions.module.css";
   flex-shrink: 0;
   font-size: var(--font-size-lg);
   color: var(--color-primary);
@@ -199,8 +199,8 @@
    .clearLink, matching the design's `.lnk`-styled empty-state button
    exactly (no border/background, semibold accent text). */
 .showAllLink {
-  composes: focusRing from '../../styles/interactions.module.css';
-  composes: ctaText from '../../styles/text.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
+  composes: ctaText from "../../styles/text.module.css";
   margin-block-start: var(--space-4);
   color: var(--color-primary);
   background: transparent;

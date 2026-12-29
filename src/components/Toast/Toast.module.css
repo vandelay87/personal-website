@@ -3,7 +3,7 @@
 }
 
 .toast {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -24,11 +24,7 @@
 
 /* Ported from _helpers.css .ds-toast:hover. */
 .toast:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--color-text-strong) 18%,
-    var(--color-border)
-  );
+  border-color: color-mix(in srgb, var(--color-text-strong) 18%, var(--color-border));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,7 +65,7 @@
    of truth for screen readers), but a future react pass could promote it
    to a real `aria-hidden` element if that's ever preferred. */
 .toast::before {
-  content: '';
+  content: "";
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -93,13 +89,13 @@
    text on its own tint" everywhere in the app — the token already
    resolves correctly per theme. */
 .success::before {
-  content: '✓';
+  content: "✓";
   background: var(--color-success-bg);
   color: var(--color-success-on-tint);
 }
 
 .error::before {
-  content: '✕';
+  content: "✕";
   background: var(--color-error-bg);
   color: var(--color-error);
 }
@@ -107,7 +103,7 @@
 /* No dedicated --color-info-bg token exists; --color-hover (the generic
    subtle wash) stands in for it. */
 .info::before {
-  content: 'ℹ';
+  content: "ℹ";
   background: var(--color-hover);
   color: var(--color-primary);
 }

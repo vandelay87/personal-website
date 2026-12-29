@@ -11,7 +11,7 @@
 }
 
 .toolbar {
-  composes: codeHeaderPanel from '../../styles/interactions.module.css';
+  composes: codeHeaderPanel from "../../styles/interactions.module.css";
   display: flex;
   align-items: center;
   /* Pushes the copy button to the right whether or not a filename is
@@ -24,7 +24,7 @@
 }
 
 .filenameHeader {
-  composes: codeHeaderLabel from '../../styles/text.module.css';
+  composes: codeHeaderLabel from "../../styles/text.module.css";
   font-family: var(--font-mono);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
@@ -67,7 +67,7 @@
 /* Matches the design's `.code-copy` exactly — a bordered text pill
    ("Copy"/"Copied", set in CodeBlock.tsx) rather than an icon toggle. */
 .copyButton {
-  composes: chipHover from '../../styles/interactions.module.css';
+  composes: chipHover from "../../styles/interactions.module.css";
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);

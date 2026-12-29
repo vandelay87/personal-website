@@ -77,9 +77,9 @@ On the admin recipe preview page, a just-uploaded cover image 404s: `GET https:/
 
 ```ts
 interface RecipeImage {
-  key: string
-  alt: string
-  processedAt?: number // unix ms; absent = still processing
+  key: string;
+  alt: string;
+  processedAt?: number; // unix ms; absent = still processing
 }
 ```
 

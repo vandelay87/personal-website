@@ -1,36 +1,38 @@
-import type { CSSProperties, FC, MouseEvent, ReactNode } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
-import { isExternalHref } from '../../utils/url'
-import styles from './Tag.module.css'
+import type { CSSProperties, FC, MouseEvent, ReactNode } from "react";
+import { Link as RouterLink } from "react-router-dom";
+
+import { isExternalHref } from "../../utils/url";
+
+import styles from "./Tag.module.css";
 
 interface TagBaseProps {
   /** Selected filter state (accent fill). @default false */
-  active?: boolean
+  active?: boolean;
   /** Adds a remove control (editor tag input). @default false */
-  removable?: boolean
-  onRemove?: (e: MouseEvent) => void
+  removable?: boolean;
+  onRemove?: (e: MouseEvent) => void;
   /** Extra className merged onto the remove button — only meaningful with `removable`. */
-  removeClassName?: string
-  onClick?: (e: MouseEvent) => void
-  children?: ReactNode
-  className?: string
-  style?: CSSProperties
+  removeClassName?: string;
+  onClick?: (e: MouseEvent) => void;
+  children?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
 }
 
 export type TagProps = TagBaseProps &
   (
     | {
         /** `a` for a navigable link. */
-        as: 'a'
+        as: "a";
         /** Destination for `as="a"`; required. */
-        to: string
+        to: string;
       }
     | {
         /** `span` for display, `button` for an interactive filter chip. @default 'span' */
-        as?: 'span' | 'button'
-        to?: never
+        as?: "span" | "button";
+        to?: never;
       }
-  )
+  );
 
 const Tag: FC<TagProps> = (props) => {
   const {
@@ -42,13 +44,11 @@ const Tag: FC<TagProps> = (props) => {
     className: extraClassName,
     removeClassName,
     style,
-  } = props
+  } = props;
 
-  const className = [styles.tag, active && styles.active, extraClassName]
-    .filter(Boolean)
-    .join(' ')
+  const className = [styles.tag, active && styles.active, extraClassName].filter(Boolean).join(" ");
 
-  if (props.as === 'button') {
+  if (props.as === "button") {
     return (
       <button
         type="button"
@@ -59,11 +59,11 @@ const Tag: FC<TagProps> = (props) => {
       >
         {children}
       </button>
-    )
+    );
   }
 
-  if (props.as === 'a') {
-    const href = props.to
+  if (props.as === "a") {
+    const href = props.to;
 
     if (isExternalHref(href)) {
       return (
@@ -77,26 +77,18 @@ const Tag: FC<TagProps> = (props) => {
         >
           {children}
         </a>
-      )
+      );
     }
 
     return (
-      <RouterLink
-        to={href}
-        className={className}
-        style={style}
-        onClick={onClick}
-      >
+      <RouterLink to={href} className={className} style={style} onClick={onClick}>
         {children}
       </RouterLink>
-    )
+    );
   }
 
-  const removeButtonClassName = [styles.remove, removeClassName]
-    .filter(Boolean)
-    .join(' ')
-  const removeLabel =
-    typeof children === 'string' ? `Remove ${children}` : 'Remove tag'
+  const removeButtonClassName = [styles.remove, removeClassName].filter(Boolean).join(" ");
+  const removeLabel = typeof children === "string" ? `Remove ${children}` : "Remove tag";
 
   return (
     <span className={className} style={style}>
@@ -112,7 +104,7 @@ const Tag: FC<TagProps> = (props) => {
         </button>
       )}
     </span>
-  )
-}
+  );
+};
 
-export default Tag
+export default Tag;

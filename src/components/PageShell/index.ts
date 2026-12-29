@@ -1,2 +1,2 @@
-export { default } from './PageShell'
-export type { PageShellProps } from './PageShell'
+export { default } from "./PageShell";
+export type { PageShellProps } from "./PageShell";

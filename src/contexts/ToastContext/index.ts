@@ -1,2 +1,2 @@
-export { ToastContext, useToast, type ToastContextValue } from './context'
-export { ToastProvider } from './ToastProvider'
+export { ToastContext, useToast, type ToastContextValue } from "./context";
+export { ToastProvider } from "./ToastProvider";

@@ -1,26 +1,27 @@
-import { Skeleton } from '@akli-dev/ui'
-import type { FC } from 'react'
-import styles from './ProcessingPlaceholder.module.css'
+import { Skeleton } from "@akli-dev/ui";
+import type { FC } from "react";
+
+import styles from "./ProcessingPlaceholder.module.css";
 
 export interface ProcessingPlaceholderProps {
-  aspectRatio?: string
-  height?: string
-  caption?: string
+  aspectRatio?: string;
+  height?: string;
+  caption?: string;
   /** Compact variant (step thumbnails). @default false */
-  small?: boolean
-  className?: string
+  small?: boolean;
+  className?: string;
 }
 
 const ProcessingPlaceholder: FC<ProcessingPlaceholderProps> = ({
   aspectRatio,
   height,
-  caption = 'Processing image…',
+  caption = "Processing image…",
   small = false,
-  className = '',
+  className = "",
 }) => {
-  const rootClassName = [styles.root, small ? styles.small : '', className]
+  const rootClassName = [styles.root, small ? styles.small : "", className]
     .filter(Boolean)
-    .join(' ')
+    .join(" ");
 
   // The frame keeps the size (border included, as before) and clips the
   // Skeleton filling it to its own radius, so the Skeleton stays
@@ -30,11 +31,9 @@ const ProcessingPlaceholder: FC<ProcessingPlaceholderProps> = ({
       <div className={styles.inner} style={{ aspectRatio, height }}>
         <Skeleton height="100%" radius="0" />
       </div>
-      <figcaption className={small ? 'sr-only' : styles.caption}>
-        {caption}
-      </figcaption>
+      <figcaption className={small ? "sr-only" : styles.caption}>{caption}</figcaption>
     </figure>
-  )
-}
+  );
+};
 
-export default ProcessingPlaceholder
+export default ProcessingPlaceholder;

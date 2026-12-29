@@ -73,8 +73,8 @@ The portfolio currently showcases projects (Apps page) but doesn't demonstrate c
   ````mdx
   ```typescript title="lambda/handler.ts"
   export const handler = async (event) => {
-    return { statusCode: 200 }
-  }
+    return { statusCode: 200 };
+  };
   ```
   ````
 
@@ -112,9 +112,8 @@ The portfolio currently showcases projects (Apps page) but doesn't demonstrate c
 - Usage in MDX:
   ```mdx
   <FileTree>
-    src/ components/ PokemonCard/ PokemonCard.tsx PokemonCard.module.css
-    index.ts PokemonList/ PokemonList.tsx index.ts hooks/ usePokemonList.ts
-    types/ pokemon.ts
+    src/ components/ PokemonCard/ PokemonCard.tsx PokemonCard.module.css index.ts PokemonList/
+    PokemonList.tsx index.ts hooks/ usePokemonList.ts types/ pokemon.ts
   </FileTree>
   ```
 
@@ -178,11 +177,8 @@ MDX does not parse frontmatter by default. Add `remark-frontmatter` and `remark-
 
 ```typescript
 mdx({
-  remarkPlugins: [
-    remarkFrontmatter,
-    [remarkMdxFrontmatter, { name: 'frontmatter' }],
-  ],
-})
+  remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }]],
+});
 ```
 
 Each MDX file then exports `export const frontmatter = { title, date, ... }`.
@@ -192,13 +188,13 @@ Each MDX file then exports `export const frontmatter = { title, date, ... }`.
 Create a `src/pages/Blog/posts/index.ts` that imports all posts and exports a typed array with metadata. Use Vite's `import.meta.glob` with lazy loading to prevent bundle bloat as posts grow:
 
 ```typescript
-const modules = import.meta.glob('./*.mdx')
+const modules = import.meta.glob("./*.mdx");
 
 // Build post metadata list from eagerly loaded frontmatter
-const metaModules = import.meta.glob('./*.mdx', {
+const metaModules = import.meta.glob("./*.mdx", {
   eager: true,
-  import: 'frontmatter',
-})
+  import: "frontmatter",
+});
 ```
 
 Use `eager: true` only for frontmatter metadata (small). Post content is lazy-loaded when the user navigates to a post. This prevents bundle size growing linearly with post count.
@@ -224,19 +220,16 @@ Add `@shikijs/rehype` as a rehype plugin to the MDX pipeline in `vite.config.ts`
 
 ```typescript
 mdx({
-  remarkPlugins: [
-    remarkFrontmatter,
-    [remarkMdxFrontmatter, { name: 'frontmatter' }],
-  ],
+  remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: "frontmatter" }]],
   rehypePlugins: [
     [
       rehypeShiki,
       {
-        themes: { light: 'github-light', dark: 'github-dark' },
+        themes: { light: "github-light", dark: "github-dark" },
       },
     ],
   ],
-})
+});
 ```
 
 This transforms fenced code blocks at build time into pre-highlighted HTML with dual theme CSS classes. The CSS toggles themes via `[data-theme="dark"]` selectors.
@@ -272,7 +265,7 @@ const mdxComponents = {
   pre: CodeBlock,
   a: BlogLink, // external links open in new tab
   // h1-h6, p, ul, ol, blockquote, table, code, img — styled via CSS class overrides
-}
+};
 ```
 
 Note: `img` is NOT mapped to `ImageCaption`. Standard markdown images get basic responsive styling via CSS. `ImageCaption` is used explicitly in MDX when a caption is needed.

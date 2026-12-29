@@ -1,11 +1,12 @@
-import type { AppCardProps } from '@components/AppCard'
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
-import { describe, it, expect, vi } from 'vitest'
-import { axe } from 'vitest-axe'
-import Apps from './Apps'
+import type { AppCardProps } from "@components/AppCard";
+import { render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, it, expect, vi } from "vitest";
+import { axe } from "vitest-axe";
 
-vi.mock('@components/AppCard', () => ({
+import Apps from "./Apps";
+
+vi.mock("@components/AppCard", () => ({
   default: ({ title, description, href, image }: AppCardProps) => (
     <article data-testid="card-mock">
       <h2>{title}</h2>
@@ -14,124 +15,110 @@ vi.mock('@components/AppCard', () => ({
       <img src={image.src} srcSet={image.srcSet} alt={image.alt} />
     </article>
   ),
-}))
+}));
 
 const renderApps = () =>
   render(
     <MemoryRouter>
       <Apps />
-    </MemoryRouter>
-  )
+    </MemoryRouter>,
+  );
 
-describe('Apps', () => {
-  it('renders a single page heading', () => {
-    renderApps()
+describe("Apps", () => {
+  it("renders a single page heading", () => {
+    renderApps();
     expect(
-      screen.getByRole('heading', {
+      screen.getByRole("heading", {
         level: 1,
-        name: 'A few things I built for fun.',
-      })
-    ).toBeInTheDocument()
-  })
+        name: "A few things I built for fun.",
+      }),
+    ).toBeInTheDocument();
+  });
 
-  it('renders the app cards inside a list', () => {
-    renderApps()
-    const list = screen.getByRole('list')
-    expect(list).toBeInTheDocument()
-    expect(screen.getAllByTestId('card-mock')).toHaveLength(4)
-  })
+  it("renders the app cards inside a list", () => {
+    renderApps();
+    const list = screen.getByRole("list");
+    expect(list).toBeInTheDocument();
+    expect(screen.getAllByTestId("card-mock")).toHaveLength(4);
+  });
 
-  it('renders a pluralized count label for multiple apps', () => {
-    renderApps()
-    expect(screen.getByText('4 apps')).toBeInTheDocument()
-  })
+  it("renders a pluralized count label for multiple apps", () => {
+    renderApps();
+    expect(screen.getByText("4 apps")).toBeInTheDocument();
+  });
 
-  it('renders the correct card description', () => {
-    renderApps()
+  it("renders the correct card description", () => {
+    renderApps();
     expect(
       screen.getByText(
-        'Real-time particle physics simulation of falling sand grains on a black canvas.'
-      )
-    ).toBeInTheDocument()
-  })
+        "Real-time particle physics simulation of falling sand grains on a black canvas.",
+      ),
+    ).toBeInTheDocument();
+  });
 
-  it('renders the correct card href', () => {
-    renderApps()
-    expect(
-      screen.getByRole('link', { name: 'https://sandbox.akli.dev' })
-    ).toBeInTheDocument()
-  })
+  it("renders the correct card href", () => {
+    renderApps();
+    expect(screen.getByRole("link", { name: "https://sandbox.akli.dev" })).toBeInTheDocument();
+  });
 
-  it('renders the Pokedex card with correct title, description, and link', () => {
-    renderApps()
-    expect(screen.getByText('Pokedex')).toBeInTheDocument()
+  it("renders the Pokedex card with correct title, description, and link", () => {
+    renderApps();
+    expect(screen.getByText("Pokedex")).toBeInTheDocument();
     expect(
       screen.getByText(
-        'A searchable encyclopedia of Gen 1 Pokemon, styled after the classic Game Boy Color Pokedex.'
-      )
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'https://pokedex.akli.dev' })
-    ).toBeInTheDocument()
-  })
+        "A searchable encyclopedia of Gen 1 Pokemon, styled after the classic Game Boy Color Pokedex.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "https://pokedex.akli.dev" })).toBeInTheDocument();
+  });
 
-  it('renders the Storybook card with correct title, description, and link', () => {
-    renderApps()
-    expect(screen.getByText('Storybook')).toBeInTheDocument()
+  it("renders the Storybook card with correct title, description, and link", () => {
+    renderApps();
+    expect(screen.getByText("Storybook")).toBeInTheDocument();
+    expect(
+      screen.getByText("The interactive design system and component catalog for akli.dev."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "https://storybook.akli.dev" })).toBeInTheDocument();
+  });
+
+  it("renders the Paper Plane card with correct title, description, and link", () => {
+    renderApps();
+    expect(screen.getByRole("heading", { level: 2, name: "Paper Plane" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'The interactive design system and component catalog for akli.dev.'
-      )
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'https://storybook.akli.dev' })
-    ).toBeInTheDocument()
-  })
+        "Shape a paper plane from one A4 sheet, throw it off a hill and chase the all-time leaderboard.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "https://plane.akli.dev" })).toBeInTheDocument();
+  });
 
-  it('renders the Paper Plane card with correct title, description, and link', () => {
-    renderApps()
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Paper Plane' })
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Shape a paper plane from one A4 sheet, throw it off a hill and chase the all-time leaderboard.'
-      )
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'https://plane.akli.dev' })
-    ).toBeInTheDocument()
-  })
-
-  it('orders the cards most-recent-first: Paper Plane, Storybook, Pokedex, Sand box', () => {
-    renderApps()
-    const headings = screen.getAllByRole('heading', { level: 2 })
+  it("orders the cards most-recent-first: Paper Plane, Storybook, Pokedex, Sand box", () => {
+    renderApps();
+    const headings = screen.getAllByRole("heading", { level: 2 });
     expect(headings.map((heading) => heading.textContent)).toEqual([
-      'Paper Plane',
-      'Storybook',
-      'Pokedex',
-      'Sand box',
-    ])
-  })
+      "Paper Plane",
+      "Storybook",
+      "Pokedex",
+      "Sand box",
+    ]);
+  });
 
-  it('passes a responsive srcSet through to every card image, generated via vite-imagetools', () => {
-    renderApps()
-    for (const card of screen.getAllByTestId('card-mock')) {
-      const srcSet = within(card).getByRole('img').getAttribute('srcset')
-      expect(srcSet?.split(',').length).toBeGreaterThan(1)
+  it("passes a responsive srcSet through to every card image, generated via vite-imagetools", () => {
+    renderApps();
+    for (const card of screen.getAllByTestId("card-mock")) {
+      const srcSet = within(card).getByRole("img").getAttribute("srcset");
+      expect(srcSet?.split(",").length).toBeGreaterThan(1);
     }
-  })
+  });
 
   it('renders an "In progress" aside with a link to the blog', () => {
-    renderApps()
-    expect(screen.getByText(/in progress/i)).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: /read the blog/i })
-    ).toHaveAttribute('href', '/blog')
-  })
+    renderApps();
+    expect(screen.getByText(/in progress/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /read the blog/i })).toHaveAttribute("href", "/blog");
+  });
 
-  it('renders content with no detectable axe violations', async () => {
-    const { container } = renderApps()
-    expect(await axe(container)).toHaveNoViolations()
-  })
-})
+  it("renders content with no detectable axe violations", async () => {
+    const { container } = renderApps();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

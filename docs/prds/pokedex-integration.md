@@ -43,8 +43,8 @@ The card is added to the `CARDS` array in `src/pages/Apps/Apps.tsx` **before** t
 - The screenshot must be provided by the user as a `.webp` file and placed in `src/assets/` (e.g., `src/assets/pokedex.webp`)
 - Use `vite-imagetools` for responsive srcSet generation, matching the sand-box pattern:
   ```typescript
-  import imgSrc from '../../assets/pokedex.webp'
-  import imgSrcSet from '../../assets/pokedex.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset'
+  import imgSrc from "../../assets/pokedex.webp";
+  import imgSrcSet from "../../assets/pokedex.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset";
   ```
 
 ### Sitemap

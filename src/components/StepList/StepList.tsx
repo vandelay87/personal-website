@@ -1,30 +1,29 @@
-import { Button, IconPlus, Input, List, ListItem } from '@akli-dev/ui'
-import ImageUpload from '@components/ImageUpload'
-import ReorderControls from '@components/ReorderControls'
-import Textarea from '@components/Textarea'
-import { useReorderableList } from '@hooks/useReorderableList'
-import { stepImageType, type RecipeImage, type Step } from '@models/recipe'
-import { useCallback, type FC } from 'react'
+import { Button, IconPlus, Input, List, ListItem } from "@akli-dev/ui";
+import ImageUpload from "@components/ImageUpload";
+import ReorderControls from "@components/ReorderControls";
+import Textarea from "@components/Textarea";
+import { useReorderableList } from "@hooks/useReorderableList";
+import { stepImageType, type RecipeImage, type Step } from "@models/recipe";
+import { useCallback, type FC } from "react";
 
-import interactions from '../../styles/interactions.module.css'
-import styles from './StepList.module.css'
+import interactions from "../../styles/interactions.module.css";
+import styles from "./StepList.module.css";
 
-const moveActionClassName = `${interactions.iconButtonHover} ${styles.actionButton}`
-const removeActionClassName = `${interactions.dangerIconButtonHover} ${styles.actionButton}`
+const moveActionClassName = `${interactions.iconButtonHover} ${styles.actionButton}`;
+const removeActionClassName = `${interactions.dangerIconButtonHover} ${styles.actionButton}`;
 
 export interface StepListProps {
-  steps: Step[]
-  onChange: (steps: Step[]) => void
-  recipeId: string
-  slug: string
-  getToken?: () => Promise<string>
-  onAnnounce?: (message: string) => void
-  onStepUploadStarted?: (stepId: string) => void
-  onStepUploadCompleted?: (stepId: string) => void
+  steps: Step[];
+  onChange: (steps: Step[]) => void;
+  recipeId: string;
+  slug: string;
+  getToken?: () => Promise<string>;
+  onAnnounce?: (message: string) => void;
+  onStepUploadStarted?: (stepId: string) => void;
+  onStepUploadCompleted?: (stepId: string) => void;
 }
 
-const renumber = (steps: Step[]): Step[] =>
-  steps.map((step, i) => ({ ...step, order: i + 1 }))
+const renumber = (steps: Step[]): Step[] => steps.map((step, i) => ({ ...step, order: i + 1 }));
 
 const StepList: FC<StepListProps> = ({
   steps,
@@ -36,55 +35,49 @@ const StepList: FC<StepListProps> = ({
   onStepUploadStarted,
   onStepUploadCompleted,
 }) => {
-  const onChangeRenumbered = useCallback(
-    (next: Step[]) => onChange(renumber(next)),
-    [onChange]
-  )
-  const { add, remove, update, moveUp, moveDown } = useReorderableList(
-    steps,
-    onChangeRenumbered
-  )
+  const onChangeRenumbered = useCallback((next: Step[]) => onChange(renumber(next)), [onChange]);
+  const { add, remove, update, moveUp, moveDown } = useReorderableList(steps, onChangeRenumbered);
 
   const handleTextChange = (index: number, text: string) => {
-    update(index, { ...steps[index], text })
-  }
+    update(index, { ...steps[index], text });
+  };
 
   const updateImage = (index: number, patch: Partial<RecipeImage>) => {
-    const existing = steps[index].image
+    const existing = steps[index].image;
     update(index, {
       ...steps[index],
-      image: { ...existing, alt: existing?.alt ?? '', ...patch },
-    })
-  }
+      image: { ...existing, alt: existing?.alt ?? "", ...patch },
+    });
+  };
 
   const handleStepImageUploaded = (index: number) => {
-    const step = steps[index]
-    onStepUploadCompleted?.(step.stepId)
+    const step = steps[index];
+    onStepUploadCompleted?.(step.stepId);
     // Record that this step now has an image so it is persisted by buildPatchPayload
     // and polled for processing, even if the user never types alt text. Mirrors the
     // always-present coverImage; any alt the user already typed is preserved.
-    update(index, { ...step, image: { alt: step.image?.alt ?? '' } })
-  }
+    update(index, { ...step, image: { alt: step.image?.alt ?? "" } });
+  };
 
   const handleAdd = () => {
-    add({ stepId: crypto.randomUUID(), order: steps.length + 1, text: '' })
-    onAnnounce?.('Step added')
-  }
+    add({ stepId: crypto.randomUUID(), order: steps.length + 1, text: "" });
+    onAnnounce?.("Step added");
+  };
 
   const handleRemove = (index: number) => {
-    remove(index)
-    onAnnounce?.('Step removed')
-  }
+    remove(index);
+    onAnnounce?.("Step removed");
+  };
 
   const handleMoveUp = (index: number) => {
-    moveUp(index)
-    onAnnounce?.(`Step ${index + 1} moved up`)
-  }
+    moveUp(index);
+    onAnnounce?.(`Step ${index + 1} moved up`);
+  };
 
   const handleMoveDown = (index: number) => {
-    moveDown(index)
-    onAnnounce?.(`Step ${index + 1} moved down`)
-  }
+    moveDown(index);
+    onAnnounce?.(`Step ${index + 1} moved down`);
+  };
 
   return (
     <>
@@ -129,10 +122,8 @@ const StepList: FC<StepListProps> = ({
                   <Input
                     ariaLabel={`Step ${index + 1} image alt text`}
                     placeholder="Alt text for this image"
-                    value={step.image?.alt ?? ''}
-                    onChange={(e) =>
-                      updateImage(index, { alt: e.target.value })
-                    }
+                    value={step.image?.alt ?? ""}
+                    onChange={(e) => updateImage(index, { alt: e.target.value })}
                   />
                 )}
               </div>
@@ -149,7 +140,7 @@ const StepList: FC<StepListProps> = ({
         Add step
       </Button>
     </>
-  )
-}
+  );
+};
 
-export default StepList
+export default StepList;

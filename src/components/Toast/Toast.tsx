@@ -1,24 +1,24 @@
-import { ListItem } from '@akli-dev/ui'
-import type { FC, ReactNode } from 'react'
+import { ListItem } from "@akli-dev/ui";
+import type { FC, ReactNode } from "react";
 
-import styles from './Toast.module.css'
+import styles from "./Toast.module.css";
 
-export type ToastTone = 'success' | 'error' | 'info'
+export type ToastTone = "success" | "error" | "info";
 
 export interface ToastProps {
   /** @default 'info' */
-  tone?: ToastTone
-  children?: ReactNode
+  tone?: ToastTone;
+  children?: ReactNode;
   /** Click-anywhere dismiss handler. */
-  onDismiss?: () => void
+  onDismiss?: () => void;
 }
 
-const Toast: FC<ToastProps> = ({ tone = 'info', children, onDismiss }) => {
+const Toast: FC<ToastProps> = ({ tone = "info", children, onDismiss }) => {
   return (
     <ListItem className={styles.item}>
       <button
         type="button"
-        className={[styles.toast, styles[tone]].filter(Boolean).join(' ')}
+        className={[styles.toast, styles[tone]].filter(Boolean).join(" ")}
         onClick={onDismiss}
       >
         <span className={styles.message}>{children}</span>
@@ -27,7 +27,7 @@ const Toast: FC<ToastProps> = ({ tone = 'info', children, onDismiss }) => {
         </span>
       </button>
     </ListItem>
-  )
-}
+  );
+};
 
-export default Toast
+export default Toast;

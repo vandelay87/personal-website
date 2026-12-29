@@ -1,28 +1,24 @@
-import { readFileSync, readdirSync } from 'fs'
-import { dirname, join } from 'path'
-import { fileURLToPath } from 'url'
-import { bootstrapTheme, preloadFonts } from '@akli-dev/ui/vite-plugin'
-import mdx from '@mdx-js/rollup'
-import rehypeShiki from '@shikijs/rehype'
-import type { ShikiTransformer } from '@shikijs/types'
-import react from '@vitejs/plugin-react'
-import rehypeMermaid from 'rehype-mermaid'
-import remarkFrontmatter from 'remark-frontmatter'
-import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
-import {
-  isCSSRequest,
-  loadEnv,
-  type ModuleNode,
-  type Plugin,
-  type ViteDevServer,
-} from 'vite'
-import { imagetools } from 'vite-imagetools'
-import { defineConfig } from 'vitest/config'
-import { blogPostsMeta } from './plugins/blog-posts-meta'
-import remarkReadingTime from './plugins/remark-reading-time'
-import { sitemapPlugin } from './sitemap-plugin'
+import { readFileSync, readdirSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 
-const rootDir = dirname(fileURLToPath(import.meta.url))
+import { bootstrapTheme, preloadFonts } from "@akli-dev/ui/vite-plugin";
+import mdx from "@mdx-js/rollup";
+import rehypeShiki from "@shikijs/rehype";
+import type { ShikiTransformer } from "@shikijs/types";
+import react from "@vitejs/plugin-react";
+import rehypeMermaid from "rehype-mermaid";
+import remarkFrontmatter from "remark-frontmatter";
+import remarkMdxFrontmatter from "remark-mdx-frontmatter";
+import { isCSSRequest, loadEnv, type ModuleNode, type Plugin, type ViteDevServer } from "vite";
+import { imagetools } from "vite-imagetools";
+import { defineConfig } from "vitest/config";
+
+import { blogPostsMeta } from "./plugins/blog-posts-meta";
+import remarkReadingTime from "./plugins/remark-reading-time";
+import { sitemapPlugin } from "./sitemap-plugin";
+
+const rootDir = dirname(fileURLToPath(import.meta.url));
 
 // Recursively walks the dev module graph from `mod`, collecting every
 // CSS(-Modules) module transitively imported (statically or dynamically).
@@ -32,21 +28,21 @@ const rootDir = dirname(fileURLToPath(import.meta.url))
 const collectCssModules = (
   mod: ModuleNode | undefined,
   visited: Set<string> = new Set(),
-  cssModules: Set<string> = new Set()
+  cssModules: Set<string> = new Set(),
 ): Set<string> => {
-  if (!mod || visited.has(mod.url)) return cssModules
-  visited.add(mod.url)
+  if (!mod || visited.has(mod.url)) return cssModules;
+  visited.add(mod.url);
 
   if (isCSSRequest(mod.url)) {
-    cssModules.add(mod.url)
+    cssModules.add(mod.url);
   }
 
   for (const imported of mod.importedModules) {
-    collectCssModules(imported, visited, cssModules)
+    collectCssModules(imported, visited, cssModules);
   }
 
-  return cssModules
-}
+  return cssModules;
+};
 
 // Vite dev mode never emits a blocking <link rel="stylesheet"> for CSS
 // Modules — it transforms them into JS that injects a <style> tag as a side
@@ -71,18 +67,15 @@ const collectCssModules = (
 // the dev server itself appends for CSS requested via <link> instead of a
 // JS import — it makes the css-post plugin skip the JS-injection wrapper and
 // return the real processed CSS text.
-const collectInlineStyles = async (
-  server: ViteDevServer,
-  entryUrl: string
-): Promise<string> => {
+const collectInlineStyles = async (server: ViteDevServer, entryUrl: string): Promise<string> => {
   // Purely cosmetic anti-FOUC enhancement — render() has already produced
   // valid markup by the time this runs, so any failure here (e.g. a single
   // CSS module failing to transform) must degrade to the unstyled HTML
   // rather than propagate to the middleware's outer catch, which would send
   // an otherwise-successful render to Vite's error overlay.
   try {
-    const entryMod = await server.moduleGraph.getModuleByUrl(entryUrl)
-    const cssModules = collectCssModules(entryMod)
+    const entryMod = await server.moduleGraph.getModuleByUrl(entryUrl);
+    const cssModules = collectCssModules(entryMod);
 
     // index.css is entry-client.tsx's global stylesheet (tokens, fonts,
     // resets, @layer ordering) — entry-server.tsx never imports it, since
@@ -97,31 +90,31 @@ const collectInlineStyles = async (
     // requests it, which happens after this response is sent — on a cold
     // dev-server start that walk would find nothing, reintroducing this
     // exact bug intermittently instead of fixing it deterministically.
-    const cssUrls = new Set([...cssModules, '/src/index.css'])
+    const cssUrls = new Set([...cssModules, "/src/index.css"]);
 
     const cssTexts = await Promise.all(
       [...cssUrls].map(async (url) => {
-        const directUrl = url.includes('?') ? `${url}&direct` : `${url}?direct`
+        const directUrl = url.includes("?") ? `${url}&direct` : `${url}?direct`;
         // No { ssr: true } here despite this module being found via the SSR
         // module graph — passing it makes Vite route ?direct CSS requests
         // through ssrTransformScript (a JS parser) instead of the CSS
         // pipeline, throwing on every module. Confirmed by isolation test;
         // the default client-environment transform is what actually works.
-        const result = await server.transformRequest(directUrl)
-        return result?.code ?? ''
-      })
-    )
+        const result = await server.transformRequest(directUrl);
+        return result?.code ?? "";
+      }),
+    );
 
-    const css = cssTexts.filter(Boolean).join('\n')
-    return css ? `<style data-vite-dev-ssr-inline>${css}</style>` : ''
+    const css = cssTexts.filter(Boolean).join("\n");
+    return css ? `<style data-vite-dev-ssr-inline>${css}</style>` : "";
   } catch (error) {
     console.warn(
-      '[ssr-dev-server] Failed to collect inline styles, falling back to unstyled HTML:',
-      error
-    )
-    return ''
+      "[ssr-dev-server] Failed to collect inline styles, falling back to unstyled HTML:",
+      error,
+    );
+    return "";
   }
-}
+};
 
 // Vite's dev server never runs SSR on its own — it serves the static index.html
 // with <!--ssr-outlet--> unrendered, which produces a hydration mismatch on the
@@ -129,116 +122,111 @@ const collectInlineStyles = async (
 // handler does in production, using Vite's own transformed HTML template so
 // HMR/client scripts keep working.
 const ssrDevServerPlugin = (): Plugin => ({
-  name: 'ssr-dev-server',
+  name: "ssr-dev-server",
   configureServer(server) {
     return () => {
       server.middlewares.use(async (req, res, next) => {
-        const url = req.originalUrl
-        const acceptsHtml = req.headers.accept?.includes('text/html')
+        const url = req.originalUrl;
+        const acceptsHtml = req.headers.accept?.includes("text/html");
 
         if (
           !url ||
-          req.method !== 'GET' ||
+          req.method !== "GET" ||
           !acceptsHtml ||
-          url.startsWith('/@') ||
-          url.startsWith('/src/') ||
-          url.startsWith('/node_modules/')
+          url.startsWith("/@") ||
+          url.startsWith("/src/") ||
+          url.startsWith("/node_modules/")
         ) {
-          next()
-          return
+          next();
+          return;
         }
 
         try {
-          const rawHtml = readFileSync(join(rootDir, 'index.html'), 'utf-8')
+          const rawHtml = readFileSync(join(rootDir, "index.html"), "utf-8");
           const [transformedHtml, { render }] = await Promise.all([
             server.transformIndexHtml(url, rawHtml),
-            server.ssrLoadModule('/src/entry-server.tsx'),
-          ])
+            server.ssrLoadModule("/src/entry-server.tsx"),
+          ]);
           // Sequenced, not parallelized: admin routes are React.lazy(), so
           // their module (and its CSS) only lands in the module graph once
           // render() actually reaches and awaits that Suspense boundary.
           // Collecting styles concurrently with render() would race that.
-          const html = await render(url, undefined, transformedHtml)
-          const inlineStyles = await collectInlineStyles(
-            server,
-            '/src/entry-server.tsx'
-          )
+          const html = await render(url, undefined, transformedHtml);
+          const inlineStyles = await collectInlineStyles(server, "/src/entry-server.tsx");
           const htmlWithStyles = inlineStyles
-            ? html.replace('</head>', `${inlineStyles}</head>`)
-            : html
+            ? html.replace("</head>", `${inlineStyles}</head>`)
+            : html;
 
-          res.statusCode = 200
-          res.setHeader('Content-Type', 'text/html')
-          res.end(htmlWithStyles)
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "text/html");
+          res.end(htmlWithStyles);
         } catch (error) {
-          server.ssrFixStacktrace(error as Error)
-          next(error)
+          server.ssrFixStacktrace(error as Error);
+          next(error);
         }
-      })
-    }
+      });
+    };
   },
-})
+});
 
 const getBlogRoutes = (): Array<{
-  route: string
-  priority: number
-  changefreq: 'monthly'
+  route: string;
+  priority: number;
+  changefreq: "monthly";
 }> => {
-  const postsDir = join(rootDir, 'src/pages/Blog/posts')
+  const postsDir = join(rootDir, "src/pages/Blog/posts");
   try {
-    const files = readdirSync(postsDir)
+    const files = readdirSync(postsDir);
     return files
-      .filter((file) => file.endsWith('.mdx'))
+      .filter((file) => file.endsWith(".mdx"))
       .map((file) => ({
-        route: `/blog/${file.replace('.mdx', '')}`,
+        route: `/blog/${file.replace(".mdx", "")}`,
         priority: 0.6,
-        changefreq: 'monthly' as const,
-      }))
+        changefreq: "monthly" as const,
+      }));
   } catch {
-    return []
+    return [];
   }
-}
+};
 
-const clientOnlyPlugins = (
-  isSsrBuild: boolean | undefined,
-  plugins: Plugin[]
-): Plugin[] => (isSsrBuild ? [] : plugins)
+const clientOnlyPlugins = (isSsrBuild: boolean | undefined, plugins: Plugin[]): Plugin[] =>
+  isSsrBuild ? [] : plugins;
 
 export default defineConfig(({ command, isSsrBuild, mode }) => {
-  const env = loadEnv(mode, rootDir, '')
+  const env = loadEnv(mode, rootDir, "");
   return {
     plugins: [
       react(),
       ssrDevServerPlugin(),
-      blogPostsMeta(join(rootDir, 'src/pages/Blog/posts')),
+      blogPostsMeta(join(rootDir, "src/pages/Blog/posts")),
       mdx({
         remarkPlugins: [
           remarkFrontmatter,
-          [remarkMdxFrontmatter, { name: 'frontmatter' }],
+          [remarkMdxFrontmatter, { name: "frontmatter" }],
           remarkReadingTime,
         ],
         rehypePlugins: [
           [
             rehypeMermaid,
             {
-              strategy: 'inline-svg',
+              strategy: "inline-svg",
               mermaidConfig: {
-                theme: 'neutral',
+                theme: "neutral",
               },
             },
           ],
           [
             rehypeShiki,
             {
-              themes: { light: 'github-light', dark: 'github-dark' },
+              themes: { light: "github-light", dark: "github-dark" },
               defaultColor: false,
-              cssVariablePrefix: '--shiki-',
+              cssVariablePrefix: "--shiki-",
               transformers: [
                 {
-                  name: 'preserve-meta',
+                  name: "preserve-meta",
                   pre(node) {
                     if (this.options.meta?.__raw) {
-                      node.properties['data-meta'] = this.options.meta.__raw
+                      node.properties["data-meta"] = this.options.meta.__raw;
                     }
                   },
                 } satisfies ShikiTransformer,
@@ -252,57 +240,51 @@ export default defineConfig(({ command, isSsrBuild, mode }) => {
         preloadFonts(),
         bootstrapTheme(),
         sitemapPlugin({
-          hostname: 'https://akli.dev',
-          pagesDir: 'src/pages',
-          include: ['**/*.tsx'],
-          exclude: [
-            '**/*.test.*',
-            '**/*.spec.*',
-            '**/NotFound.*',
-            '**/*test*',
-            '**/BlogPost.*',
-          ],
+          hostname: "https://akli.dev",
+          pagesDir: "src/pages",
+          include: ["**/*.tsx"],
+          exclude: ["**/*.test.*", "**/*.spec.*", "**/NotFound.*", "**/*test*", "**/BlogPost.*"],
           routeMapping: {
-            '/home': '/',
+            "/home": "/",
           },
           routeConfig: {
-            '/': {
+            "/": {
               priority: 1.0,
-              changefreq: 'monthly',
+              changefreq: "monthly",
             },
-            '/apps': {
+            "/apps": {
               priority: 0.8,
-              changefreq: 'monthly',
+              changefreq: "monthly",
             },
           },
           defaultPriority: 0.5,
-          defaultChangefreq: 'monthly',
+          defaultChangefreq: "monthly",
           additionalRoutes: [...getBlogRoutes()],
         }),
       ]),
     ],
     resolve: {
       alias: {
-        '@api': '/src/api',
-        '@components': '/src/components',
-        '@contexts': '/src/contexts',
-        '@hooks': '/src/hooks',
-        '@pages': '/src/pages',
-        '@models': '/src/types',
+        "@api": "/src/api",
+        "@components": "/src/components",
+        "@contexts": "/src/contexts",
+        "@hooks": "/src/hooks",
+        "@pages": "/src/pages",
+        "@models": "/src/types",
       },
     },
     server: {
       proxy: {
-        '/api': {
-          target: 'https://api.akli.dev',
+        "/api": {
+          target: "https://api.akli.dev",
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
+          rewrite: (path) => path.replace(/^\/api/, ""),
         },
         ...(env.VITE_S3_BUCKET_HOST && {
-          '/s3-upload': {
+          "/s3-upload": {
             target: `https://${env.VITE_S3_BUCKET_HOST}`,
             changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/s3-upload/, ''),
+            rewrite: (path) => path.replace(/^\/s3-upload/, ""),
           },
         }),
       },
@@ -328,33 +310,32 @@ export default defineConfig(({ command, isSsrBuild, mode }) => {
       // "./dist/index.js"]`), and Node's own ESM loader — which is what
       // actually resolves an externalized SSR dep in dev — can't parse a
       // `.css` specifier the way Vite's transform pipeline can.
-      noExternal:
-        command === 'build' || process.env.VITEST ? true : ['@akli-dev/ui'],
-      external: ['node:fs', 'node:path'],
+      noExternal: command === "build" || process.env.VITEST ? true : ["@akli-dev/ui"],
+      external: ["node:fs", "node:path"],
     },
     build: {
       rollupOptions: {
         output: {
           ...(isSsrBuild && {
-            entryFileNames: 'index.js',
-            format: 'cjs',
+            entryFileNames: "index.js",
+            format: "cjs",
           }),
         },
       },
     },
     test: {
       globals: true,
-      environment: 'jsdom',
-      setupFiles: ['./tests/setup.ts'],
+      environment: "jsdom",
+      setupFiles: ["./tests/setup.ts"],
       // Default 5000ms is tight for the SSR/Suspense-resolving tests under
       // full-suite parallel load on CI's constrained runners (in isolation
       // they run in well under a second) — 10000ms gives headroom without
       // masking a genuine hang.
       testTimeout: 10000,
       coverage: {
-        provider: 'v8',
-        reporter: ['text', 'json', 'html'],
+        provider: "v8",
+        reporter: ["text", "json", "html"],
       },
     },
-  }
-})
+  };
+});

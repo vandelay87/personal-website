@@ -1,2 +1,2 @@
-export { default } from './StepList'
-export type { StepListProps } from './StepList'
+export { default } from "./StepList";
+export type { StepListProps } from "./StepList";

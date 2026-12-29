@@ -9,32 +9,21 @@ import {
   iconNotFound,
   iconPublish,
   iconViewPublic,
-} from '@akli-dev/ui'
-import { isSessionError } from '@api/auth'
-import { fetchRecipeByIdAdmin, publishRecipe } from '@api/recipes'
-import RecipeDetailView, {
-  RecipeDetailViewSkeleton,
-} from '@components/RecipeDetailView'
-import { useAuth } from '@contexts/AuthContext'
-import {
-  useImageProcessingPoll,
-  type ImageReadyUpdate,
-} from '@hooks/useImageProcessingPoll'
-import { useMeasuredHeightVar } from '@hooks/useMeasuredHeightVar'
-import { applyStepReadiness, type Recipe } from '@models/recipe'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type FC,
-  type ReactNode,
-} from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+} from "@akli-dev/ui";
+import { isSessionError } from "@api/auth";
+import { fetchRecipeByIdAdmin, publishRecipe } from "@api/recipes";
+import RecipeDetailView, { RecipeDetailViewSkeleton } from "@components/RecipeDetailView";
+import { useAuth } from "@contexts/AuthContext";
+import { useImageProcessingPoll, type ImageReadyUpdate } from "@hooks/useImageProcessingPoll";
+import { useMeasuredHeightVar } from "@hooks/useMeasuredHeightVar";
+import { applyStepReadiness, type Recipe } from "@models/recipe";
+import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
-import { MAIN_LANDMARK_ID } from '../../../constants/mainLandmark'
-import stateBox from '../../../styles/stateBox.module.css'
-import styles from './RecipePreview.module.css'
+import { MAIN_LANDMARK_ID } from "../../../constants/mainLandmark";
+
+import stateBox from "../../../styles/stateBox.module.css";
+import styles from "./RecipePreview.module.css";
 
 // Hoisted element, not a component — it never takes props, so there's no
 // need to re-invoke a function (and rebuild the tree) on every render. Path
@@ -53,73 +42,70 @@ const iconStatusPublished = (
   >
     <path d="M20 6 9 17l-5-5" />
   </svg>
-)
+);
 
-const mergeReadiness = (
-  recipe: Recipe,
-  updates: ImageReadyUpdate[]
-): Recipe => {
-  const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]))
-  if (byImageType.size === 0) return recipe
+const mergeReadiness = (recipe: Recipe, updates: ImageReadyUpdate[]): Recipe => {
+  const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]));
+  if (byImageType.size === 0) return recipe;
 
-  const coverUpdate = byImageType.get('cover')
+  const coverUpdate = byImageType.get("cover");
   const nextCover =
     coverUpdate !== undefined
       ? { ...recipe.coverImage, processedAt: coverUpdate }
-      : recipe.coverImage
+      : recipe.coverImage;
 
-  const nextSteps = applyStepReadiness(recipe.steps, updates)
-  const stepsChanged = nextSteps !== recipe.steps
+  const nextSteps = applyStepReadiness(recipe.steps, updates);
+  const stepsChanged = nextSteps !== recipe.steps;
 
-  if (nextCover === recipe.coverImage && !stepsChanged) return recipe
+  if (nextCover === recipe.coverImage && !stepsChanged) return recipe;
   return {
     ...recipe,
     coverImage: nextCover,
     steps: nextSteps,
-  }
-}
+  };
+};
 
 const RecipePreview: FC = () => {
-  const { id } = useParams<{ id: string }>()
-  const { getAccessToken, logout } = useAuth()
-  const navigate = useNavigate()
-  const bannerRef = useMeasuredHeightVar('--banner-height')
+  const { id } = useParams<{ id: string }>();
+  const { getAccessToken, logout } = useAuth();
+  const navigate = useNavigate();
+  const bannerRef = useMeasuredHeightVar("--banner-height");
 
-  const [recipe, setRecipe] = useState<Recipe | undefined>()
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
-  const [publishing, setPublishing] = useState(false)
+  const [recipe, setRecipe] = useState<Recipe | undefined>();
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [publishing, setPublishing] = useState(false);
 
   useEffect(() => {
-    if (!id) return
-    const controller = new AbortController()
+    if (!id) return;
+    const controller = new AbortController();
 
     const load = async () => {
-      setLoading(true)
-      setNotFound(false)
+      setLoading(true);
+      setNotFound(false);
       try {
-        const token = await getAccessToken()
-        const found = await fetchRecipeByIdAdmin(token, id, controller.signal)
-        setRecipe(found)
+        const token = await getAccessToken();
+        const found = await fetchRecipeByIdAdmin(token, id, controller.signal);
+        setRecipe(found);
       } catch (err) {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted) return;
         if (isSessionError(err)) {
-          logout()
-          navigate('/admin/login')
-          return
+          logout();
+          navigate("/admin/login");
+          return;
         }
-        setNotFound(true)
+        setNotFound(true);
       } finally {
-        if (!controller.signal.aborted) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false);
       }
-    }
+    };
 
-    load()
+    load();
 
     return () => {
-      controller.abort()
-    }
-  }, [id, getAccessToken, logout, navigate])
+      controller.abort();
+    };
+  }, [id, getAccessToken, logout, navigate]);
 
   // The preview only has fetched recipe data — it cannot tell a coverless
   // recipe from one whose cover is still processing (both lack processedAt).
@@ -127,47 +113,42 @@ const RecipePreview: FC = () => {
   // does not phantom-poll/time out a recipe that has no cover at all. A cover
   // that is already processed stays a (settled) image and never polls anyway.
   const pollRecipe = useMemo<Recipe | null>(() => {
-    if (!recipe) return null
-    if (recipe.coverImage.processedAt !== undefined) return recipe
-    return { ...recipe, coverImage: { ...recipe.coverImage, absent: true } }
-  }, [recipe])
+    if (!recipe) return null;
+    if (recipe.coverImage.processedAt !== undefined) return recipe;
+    return { ...recipe, coverImage: { ...recipe.coverImage, absent: true } };
+  }, [recipe]);
 
   useImageProcessingPoll(pollRecipe, (updates) => {
-    setRecipe((prev) => (prev ? mergeReadiness(prev, updates) : prev))
-  })
+    setRecipe((prev) => (prev ? mergeReadiness(prev, updates) : prev));
+  });
 
   const handlePublish = useCallback(async () => {
-    if (!recipe) return
-    setPublishing(true)
+    if (!recipe) return;
+    setPublishing(true);
     try {
-      const token = await getAccessToken()
-      await publishRecipe(token, recipe.id)
-      setRecipe({ ...recipe, status: 'published' })
+      const token = await getAccessToken();
+      await publishRecipe(token, recipe.id);
+      setRecipe({ ...recipe, status: "published" });
     } finally {
-      setPublishing(false)
+      setPublishing(false);
     }
-  }, [recipe, getAccessToken])
+  }, [recipe, getAccessToken]);
 
   // A refetch (route id change) shows the skeleton, not the old recipe.
-  const shownRecipe = loading ? undefined : recipe
+  const shownRecipe = loading ? undefined : recipe;
 
   if (!loading && (notFound || !shownRecipe)) {
     return (
       <main id={MAIN_LANDMARK_ID} tabIndex={-1} className={styles.main}>
         <div className={`${stateBox.box} ${styles.notFoundBox}`}>
-          <div className={`${stateBox.icon} ${styles.notFoundIcon}`}>
-            {iconNotFound}
-          </div>
+          <div className={`${stateBox.icon} ${styles.notFoundIcon}`}>{iconNotFound}</div>
           <Typography
             variant="heading1"
             className={`${stateBox.heading} ${styles.notFoundHeading}`}
           >
             Recipe not found
           </Typography>
-          <Typography
-            variant="body"
-            className={`${stateBox.body} ${styles.notFoundBody}`}
-          >
+          <Typography variant="body" className={`${stateBox.body} ${styles.notFoundBody}`}>
             This recipe may have been deleted, or the link is incorrect.
           </Typography>
           <Link
@@ -182,33 +163,33 @@ const RecipePreview: FC = () => {
           </Link>
         </div>
       </main>
-    )
+    );
   }
 
   // While loading, the recipe's status isn't known: the banner keeps its
   // place untinted (so the article doesn't jump) with skeleton actions, and
   // stays the page's status region.
-  const isDraft = shownRecipe?.status !== 'published'
-  let bannerToneClassName = styles.pending
-  let bannerStatus: ReactNode = null
-  let bannerMessage = 'Loading recipe…'
+  const isDraft = shownRecipe?.status !== "published";
+  let bannerToneClassName = styles.pending;
+  let bannerStatus: ReactNode = null;
+  let bannerMessage = "Loading recipe…";
   let bannerActions: ReactNode = (
     <>
       <Skeleton width="77px" height="38px" radius="var(--radius)" />
       <Skeleton width="112px" height="36px" radius="var(--radius)" />
     </>
-  )
+  );
 
   if (shownRecipe) {
-    bannerToneClassName = isDraft ? styles.draft : styles.published
+    bannerToneClassName = isDraft ? styles.draft : styles.published;
     bannerStatus = (
       <span aria-hidden="true" className={styles.statusIcon}>
         {isDraft ? <IconPreview size={17} /> : iconStatusPublished}
       </span>
-    )
+    );
     bannerMessage = isDraft
-      ? 'Preview — this recipe is not yet published.'
-      : 'This recipe is published.'
+      ? "Preview — this recipe is not yet published."
+      : "This recipe is published.";
     bannerActions = (
       <>
         <Link
@@ -244,7 +225,7 @@ const RecipePreview: FC = () => {
           </Link>
         )}
       </>
-    )
+    );
   }
 
   return (
@@ -284,14 +265,10 @@ const RecipePreview: FC = () => {
         tabIndex={-1}
         className={`${styles.main} ${styles.mainWithBanner}`}
       >
-        {shownRecipe ? (
-          <RecipeDetailView recipe={shownRecipe} />
-        ) : (
-          <RecipeDetailViewSkeleton />
-        )}
+        {shownRecipe ? <RecipeDetailView recipe={shownRecipe} /> : <RecipeDetailViewSkeleton />}
       </main>
     </div>
-  )
-}
+  );
+};
 
-export default RecipePreview
+export default RecipePreview;

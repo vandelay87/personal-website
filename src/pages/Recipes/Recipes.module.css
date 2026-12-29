@@ -3,7 +3,7 @@
 }
 
 .hero {
-  composes: pageHero from '../../styles/text.module.css';
+  composes: pageHero from "../../styles/text.module.css";
   --page-hero-pad-end: clamp(36px, 5vw, 52px);
 }
 
@@ -15,24 +15,24 @@
    applied elsewhere in this epic (Input's `.field`, RecipeDetailView's
    headings). */
 .eyebrow {
-  composes: eyebrow from '../../styles/text.module.css';
+  composes: eyebrow from "../../styles/text.module.css";
   font-size: 12px;
   color: var(--color-text-faint);
 }
 
 .heading {
-  composes: pageHeading from '../../styles/text.module.css';
+  composes: pageHeading from "../../styles/text.module.css";
   font-size: var(--font-display-hero);
 }
 
 .intro {
-  composes: pageLead from '../../styles/text.module.css';
+  composes: pageLead from "../../styles/text.module.css";
   font-size: clamp(17px, 2.6vw, 19px);
   color: var(--color-text-muted);
 }
 
 .countRow {
-  composes: metaText dividerFill from '../../styles/text.module.css';
+  composes: metaText dividerFill from "../../styles/text.module.css";
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
@@ -50,6 +50,6 @@
 }
 
 .emptyMessage {
-  composes: emptyStateMessage from '../../styles/text.module.css';
+  composes: emptyStateMessage from "../../styles/text.module.css";
   margin-block-end: var(--space-3);
 }

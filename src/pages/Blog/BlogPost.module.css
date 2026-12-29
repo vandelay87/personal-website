@@ -17,12 +17,12 @@
    other mono-meta contexts, not this page's back-link/meta/label
    lines, all of which the design sets to this exact size. */
 .metaLabel {
-  composes: metaText from '../../styles/text.module.css';
+  composes: metaText from "../../styles/text.module.css";
   font-size: 12px;
 }
 
 .backLink {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   composes: metaLabel;
   color: var(--color-text-muted);
   margin-block-end: 36px;
@@ -141,7 +141,7 @@
    circle (SVG logos), same pattern already corrected on CodeBlock's
    copy button. */
 .shareLink {
-  composes: focusRing chipHover from '../../styles/interactions.module.css';
+  composes: focusRing chipHover from "../../styles/interactions.module.css";
   display: inline-flex;
   align-items: center;
   font-size: 13.5px;
@@ -191,7 +191,7 @@
    on hover — not the card treatment (surface fill, shadow-on-hover)
    this previously borrowed from RecipeCard/AppCard's own pattern. */
 .relatedCard {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   display: block;
   padding: 22px 24px;
   border: var(--border-width) solid var(--color-border);

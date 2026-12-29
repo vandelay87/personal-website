@@ -1,21 +1,21 @@
-import type { ChangeEvent, FC } from 'react'
+import type { ChangeEvent, FC } from "react";
 
-import interactions from '../../styles/interactions.module.css'
-import styles from './Textarea.module.css'
+import interactions from "../../styles/interactions.module.css";
+import styles from "./Textarea.module.css";
 
 export interface TextareaProps {
-  value?: string
-  placeholder?: string
+  value?: string;
+  placeholder?: string;
   /** @default 3 */
-  rows?: number
-  disabled?: boolean
-  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void
-  id?: string
-  name?: string
-  required?: boolean
-  ariaLabel?: string
-  ariaDescribedBy?: string
-  className?: string
+  rows?: number;
+  disabled?: boolean;
+  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void;
+  id?: string;
+  name?: string;
+  required?: boolean;
+  ariaLabel?: string;
+  ariaDescribedBy?: string;
+  className?: string;
 }
 
 const Textarea: FC<TextareaProps> = ({
@@ -33,7 +33,7 @@ const Textarea: FC<TextareaProps> = ({
 }) => {
   const className = [interactions.fieldFocusRing, styles.field, extraClassName]
     .filter(Boolean)
-    .join(' ')
+    .join(" ");
 
   return (
     <textarea
@@ -49,7 +49,7 @@ const Textarea: FC<TextareaProps> = ({
       aria-describedby={ariaDescribedBy}
       className={className}
     />
-  )
-}
+  );
+};
 
-export default Textarea
+export default Textarea;

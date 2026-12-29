@@ -1,2 +1,2 @@
-export { default } from './SkipLink'
-export type { SkipLinkProps } from './SkipLink'
+export { default } from "./SkipLink";
+export type { SkipLinkProps } from "./SkipLink";

@@ -73,7 +73,7 @@ The single `RECIPE_IMAGE_BASE` constant in `src/types/recipe.ts` flips:
 `src/meta.ts:143` currently bypasses the helper and builds a relative URL:
 
 ```ts
-const coverMediumPath = `/images/${recipe.coverImage.key}-medium.webp`
+const coverMediumPath = `/images/${recipe.coverImage.key}-medium.webp`;
 ```
 
 The downstream `buildMetaTags` (line 90) prepends `BASE_URL` (`'https://akli.dev'`) to whatever `image` it receives. That works today because the inline URL is host-relative. **Naively refactoring to `recipeImageUrl(...)` (which returns an absolute `https://images.akli.dev/...` URL) would produce a malformed `https://akli.devhttps://images.akli.dev/...`** because of the unconditional `${BASE_URL}${image}` concat.
@@ -83,18 +83,14 @@ Two coupled changes are needed:
 1. **`src/meta.ts` `buildMetaTags`** — make the BASE_URL prefix conditional on the image being relative:
 
    ```ts
-   const fullImage = image
-     ? image.startsWith('http')
-       ? image
-       : `${BASE_URL}${image}`
-     : undefined
+   const fullImage = image ? (image.startsWith("http") ? image : `${BASE_URL}${image}`) : undefined;
    ```
 
    This preserves existing behaviour for blog images (which still pass relative `/images/blog/...` paths) while correctly handling absolute URLs from `recipeImageUrl`.
 
 2. **`src/meta.ts:143`** — switch the recipe branch to use the shared helper:
    ```ts
-   const coverMediumPath = recipeImageUrl(recipe.coverImage.key, 'medium')
+   const coverMediumPath = recipeImageUrl(recipe.coverImage.key, "medium");
    ```
    Imports `recipeImageUrl` from `@models/recipe` (existing path alias to `src/types/recipe`, no circular import — `src/types/recipe.ts` has zero imports).
 

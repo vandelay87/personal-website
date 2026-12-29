@@ -37,7 +37,7 @@
     var(--shadow-lg);
 }
 
-[data-theme='dark'] .photoImage {
+[data-theme="dark"] .photoImage {
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 8%),
     var(--shadow-lg);
@@ -94,7 +94,7 @@
 }
 
 .cta {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   display: inline-flex;
   align-items: center;
   /* 8px: matches the design's icon gap on "Browse all recipes" (the
@@ -119,7 +119,7 @@
 }
 
 .ctaOutline {
-  composes: chipHover surfaceHover from '../../styles/interactions.module.css';
+  composes: chipHover surfaceHover from "../../styles/interactions.module.css";
   /* Design uses medium here vs. the solid button's semibold. */
   font-weight: var(--font-weight-medium);
   color: var(--color-text-strong);
@@ -170,7 +170,7 @@
 }
 
 .sectionAll {
-  composes: ctaText from '../../styles/text.module.css';
+  composes: ctaText from "../../styles/text.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -195,7 +195,7 @@
    divider line, matching .row's own 14px padding-inline (same pattern
    as the section .divider being inset within its own padded wrapper). */
 .rowList > li + li::before {
-  content: '';
+  content: "";
   display: block;
   height: var(--border-width);
   margin-inline: 14px;
@@ -310,7 +310,7 @@ a.row {
    so the section is the same height loading and loaded: nothing shifts
    when the cards arrive. */
 .kitchenStatus {
-  composes: metaText from '../../styles/text.module.css';
+  composes: metaText from "../../styles/text.module.css";
   position: absolute;
   inset-inline: 0;
   top: calc(100% + var(--space-3));

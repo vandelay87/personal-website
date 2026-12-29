@@ -1,76 +1,68 @@
-import { Button, Typography } from '@akli-dev/ui'
-import {
-  useEffect,
-  useRef,
-  type FC,
-  type MouseEvent,
-  type ReactNode,
-} from 'react'
+import { Button, Typography } from "@akli-dev/ui";
+import { useEffect, useRef, type FC, type MouseEvent, type ReactNode } from "react";
 
-import styles from './ConfirmDialog.module.css'
+import styles from "./ConfirmDialog.module.css";
 
 export interface ConfirmDialogProps {
-  open: boolean
-  title: string
-  children?: ReactNode
-  confirmLabel?: string
-  cancelLabel?: string
+  open: boolean;
+  title: string;
+  children?: ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
   /** Danger icon + red confirm button (destructive actions). @default false */
-  danger?: boolean
-  onConfirm: () => void
-  onCancel: () => void
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
 }
 
-const TITLE_ID = 'confirm-dialog-title'
+const TITLE_ID = "confirm-dialog-title";
 
 const FOCUSABLE_SELECTOR =
-  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 const ConfirmDialog: FC<ConfirmDialogProps> = ({
   open,
   title,
   children,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   danger = false,
   onConfirm,
   onCancel,
 }) => {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const triggerRef = useRef<HTMLElement | null>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
     if (open) {
       triggerRef.current =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null
-      if (!dialog.open) dialog.showModal()
-      dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus()
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (!dialog.open) dialog.showModal();
+      dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
     } else if (dialog.open) {
-      dialog.close()
+      dialog.close();
     }
-  }, [open])
+  }, [open]);
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
     const handleClose = () => {
-      triggerRef.current?.focus()
-      triggerRef.current = null
-    }
+      triggerRef.current?.focus();
+      triggerRef.current = null;
+    };
 
-    dialog.addEventListener('close', handleClose)
-    return () => dialog.removeEventListener('close', handleClose)
-  }, [])
+    dialog.addEventListener("close", handleClose);
+    return () => dialog.removeEventListener("close", handleClose);
+  }, []);
 
   const handleScrimClick = (event: MouseEvent<HTMLDialogElement>) => {
-    const dialog = dialogRef.current
-    if (!dialog || event.target !== dialog) return
+    const dialog = dialogRef.current;
+    if (!dialog || event.target !== dialog) return;
 
     // `.dialog`'s background/border/padding live on the <dialog> element
     // itself (no separate inner wrapper), so `target === dialog` alone
@@ -79,17 +71,17 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
     // area has no other element painted over it). Compare against the
     // rendered box instead: outside it is the ::backdrop (scrim), inside it
     // is dialog content/whitespace.
-    const rect = dialog.getBoundingClientRect()
+    const rect = dialog.getBoundingClientRect();
     const clickedInsideDialogBox =
       event.clientX >= rect.left &&
       event.clientX <= rect.right &&
       event.clientY >= rect.top &&
-      event.clientY <= rect.bottom
+      event.clientY <= rect.bottom;
 
     if (!clickedInsideDialogBox) {
-      onCancel()
+      onCancel();
     }
-  }
+  };
 
   return (
     // The click listener only distinguishes a scrim click (event.target ===
@@ -124,14 +116,14 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
             <Button onClick={onCancel} variant="outline">
               {cancelLabel}
             </Button>
-            <Button onClick={onConfirm} variant={danger ? 'danger' : 'solid'}>
+            <Button onClick={onConfirm} variant={danger ? "danger" : "solid"}>
               {confirmLabel}
             </Button>
           </div>
         </>
       )}
     </dialog>
-  )
-}
+  );
+};
 
-export default ConfirmDialog
+export default ConfirmDialog;

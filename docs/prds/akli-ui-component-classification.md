@@ -57,8 +57,8 @@ Follows the exact same pattern as the existing Pokedex/Sand-box cards (see `docs
 
 - Screenshot must be provided by the user as a `.webp` file in `src/assets/` (e.g. `src/assets/storybook.webp`), using `vite-imagetools` for responsive srcSet generation, matching the `pokedex`/`sand-box` pattern:
   ```typescript
-  import storybookImgSrc from '../../assets/storybook.webp'
-  import storybookImgSrcSet from '../../assets/storybook.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset'
+  import storybookImgSrc from "../../assets/storybook.webp";
+  import storybookImgSrcSet from "../../assets/storybook.webp?w=320;640;768;1024;1280;1536;1920&format=webp&as=srcset";
   ```
 - `AppCardProps` shape already supports this (`title`, `description`, `image: { src, srcSet, alt }`, `href`, `tag`) — no component changes needed, only a new `APP_LINKS`/`APPS` entry
 - No sitemap change: `storybook.akli.dev` is a separate origin, not a `personal-website` route — nothing to add via the sitemap plugin's `additionalRoutes` (see Non-Goals). This differs from how Pokedex/Sand-box were originally integrated (`docs/prds/pokedex-integration.md` predates their subdomain move) — follow the _current_ Apps-page pattern (`APP_LINKS`, no sitemap entry), not that PRD's now-superseded sitemap step

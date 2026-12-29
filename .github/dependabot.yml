@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: '/'
+    directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -10,14 +10,14 @@ updates:
         patterns:
           - oxlint
           - oxfmt
-          - '@akli-dev/oxlint-config'
+          - "@akli-dev/oxlint-config"
       npm-minor-and-patch:
         update-types:
           - minor
           - patch
 
   - package-ecosystem: github-actions
-    directory: '/'
+    directory: "/"
     schedule:
       interval: weekly
     groups:

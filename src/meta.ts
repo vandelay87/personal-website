@@ -1,109 +1,100 @@
 export interface MetaTags {
-  title: string
-  description: string
-  canonical: string
-  robots?: string
+  title: string;
+  description: string;
+  canonical: string;
+  robots?: string;
   og: {
-    type: string
-    url: string
-    title: string
-    description: string
-    image?: string
-  }
+    type: string;
+    url: string;
+    title: string;
+    description: string;
+    image?: string;
+  };
   twitter: {
-    card: string
-    title: string
-    description: string
-    image?: string
-  }
-  preloadImage?: Pick<PostHeroImage, 'src' | 'srcSet'> & { sizes: string }
+    card: string;
+    title: string;
+    description: string;
+    image?: string;
+  };
+  preloadImage?: Pick<PostHeroImage, "src" | "srcSet"> & { sizes: string };
 }
 
-import { matchRoutes, type RouteMatch } from 'react-router-dom'
-import type { RecipeData } from './contexts/RecipeDataContext'
-import * as postsModule from './pages/Blog/posts/index'
-import {
-  HERO_IMAGE_SIZES,
-  type PostHeroImage,
-  type PostMeta,
-} from './pages/Blog/posts/index'
-import { routes, type RouteMeta } from './routes'
-import { recipeImageUrl } from './types/recipe'
+import { matchRoutes, type RouteMatch } from "react-router-dom";
 
-const BASE_URL = 'https://akli.dev'
+import type { RecipeData } from "./contexts/RecipeDataContext";
+import * as postsModule from "./pages/Blog/posts/index";
+import { HERO_IMAGE_SIZES, type PostHeroImage, type PostMeta } from "./pages/Blog/posts/index";
+import { routes, type RouteMeta } from "./routes";
+import { recipeImageUrl } from "./types/recipe";
+
+const BASE_URL = "https://akli.dev";
 
 const notFoundMeta = {
-  title: 'Page Not Found | Akli Aissat',
-  description: 'The page you are looking for does not exist.',
-}
+  title: "Page Not Found | Akli Aissat",
+  description: "The page you are looking for does not exist.",
+};
 
 export const normalisePath = (path: string): string => {
-  if (path === '/') return '/'
-  return path.endsWith('/') ? path.slice(0, -1) : path
-}
+  if (path === "/") return "/";
+  return path.endsWith("/") ? path.slice(0, -1) : path;
+};
 
-const BLOG_POST_ROUTE = '/blog/:slug'
-const RECIPE_ROUTE = '/recipes/:slug'
+const BLOG_POST_ROUTE = "/blog/:slug";
+const RECIPE_ROUTE = "/recipes/:slug";
 
 const matchLeafRoute = (path: string): RouteMatch | undefined => {
-  const leaf = matchRoutes(routes, path)?.at(-1)
-  return leaf?.route.path === '*' ? undefined : leaf
-}
+  const leaf = matchRoutes(routes, path)?.at(-1);
+  return leaf?.route.path === "*" ? undefined : leaf;
+};
 
 const isRouteMeta = (handle: unknown): handle is RouteMeta =>
-  typeof handle === 'object' &&
+  typeof handle === "object" &&
   handle !== null &&
-  'title' in handle &&
-  typeof handle.title === 'string' &&
-  'description' in handle &&
-  typeof handle.description === 'string'
+  "title" in handle &&
+  typeof handle.title === "string" &&
+  "description" in handle &&
+  typeof handle.description === "string";
 
 const getStaticMetaForPath = (path: string): RouteMeta | undefined => {
-  const handle: unknown = matchLeafRoute(path)?.route.handle
-  return isRouteMeta(handle) ? handle : undefined
-}
+  const handle: unknown = matchLeafRoute(path)?.route.handle;
+  return isRouteMeta(handle) ? handle : undefined;
+};
 
-const getSlugForRoute = (
-  path: string,
-  routePath: string
-): string | undefined => {
-  const leaf = matchLeafRoute(path)
-  return leaf?.route.path === routePath ? leaf.params.slug : undefined
-}
+const getSlugForRoute = (path: string, routePath: string): string | undefined => {
+  const leaf = matchLeafRoute(path);
+  return leaf?.route.path === routePath ? leaf.params.slug : undefined;
+};
 
 const getBlogPostForPath = (path: string): PostMeta | undefined => {
-  const slug = getSlugForRoute(path, BLOG_POST_ROUTE)
-  return slug ? postsModule.getPost(slug) : undefined
-}
+  const slug = getSlugForRoute(path, BLOG_POST_ROUTE);
+  return slug ? postsModule.getPost(slug) : undefined;
+};
 
 export const getRecipeSlugForPath = (path: string): string | undefined =>
-  getSlugForRoute(path, RECIPE_ROUTE)
+  getSlugForRoute(path, RECIPE_ROUTE);
 
 export const escapeHtml = (str: string): string => {
   return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+};
 
 export const isKnownRoute = (path: string): boolean => {
-  const leaf = matchLeafRoute(path)
-  if (!leaf) return false
-  return (
-    leaf.route.path !== BLOG_POST_ROUTE ||
-    getBlogPostForPath(path) !== undefined
-  )
-}
+  const leaf = matchLeafRoute(path);
+  if (!leaf) return false;
+  return leaf.route.path !== BLOG_POST_ROUTE || getBlogPostForPath(path) !== undefined;
+};
 
 const buildMetaTags = (
   title: string,
   description: string,
   canonical: string,
   robots?: string,
-  ogType: string = 'website',
-  image?: string
+  ogType: string = "website",
+  image?: string,
 ): MetaTags => {
   return {
     title,
@@ -118,24 +109,24 @@ const buildMetaTags = (
       ...(image && { image }),
     },
     twitter: {
-      card: image ? 'summary_large_image' : 'summary',
+      card: image ? "summary_large_image" : "summary",
       title,
       description,
       ...(image && { image }),
     },
-  }
-}
+  };
+};
 
 export const getMetaTags = (path: string, data?: RecipeData): MetaTags => {
-  const normalised = normalisePath(path)
-  const staticMeta = getStaticMetaForPath(normalised)
-  const canonical = `${BASE_URL}${normalised}`
+  const normalised = normalisePath(path);
+  const staticMeta = getStaticMetaForPath(normalised);
+  const canonical = `${BASE_URL}${normalised}`;
 
   if (staticMeta) {
-    return buildMetaTags(staticMeta.title, staticMeta.description, canonical)
+    return buildMetaTags(staticMeta.title, staticMeta.description, canonical);
   }
 
-  const post = getBlogPostForPath(normalised)
+  const post = getBlogPostForPath(normalised);
   if (post) {
     return {
       ...buildMetaTags(
@@ -143,8 +134,8 @@ export const getMetaTags = (path: string, data?: RecipeData): MetaTags => {
         post.description,
         canonical,
         undefined,
-        'article',
-        post.hero?.ogImage
+        "article",
+        post.hero?.ogImage,
       ),
       ...(post.hero && {
         preloadImage: {
@@ -153,29 +144,22 @@ export const getMetaTags = (path: string, data?: RecipeData): MetaTags => {
           sizes: HERO_IMAGE_SIZES,
         },
       }),
-    }
+    };
   }
 
   if (getRecipeSlugForPath(normalised) && data?.recipe) {
-    const recipe = data.recipe
+    const recipe = data.recipe;
     const description =
-      recipe.intro.length > 160
-        ? recipe.intro.slice(0, 157) + '...'
-        : recipe.intro
+      recipe.intro.length > 160 ? recipe.intro.slice(0, 157) + "..." : recipe.intro;
     return buildMetaTags(
       `${recipe.title} | Akli Aissat`,
       description,
       canonical,
       undefined,
-      'article',
-      recipeImageUrl(recipe.slug, 'cover', 'medium')
-    )
+      "article",
+      recipeImageUrl(recipe.slug, "cover", "medium"),
+    );
   }
 
-  return buildMetaTags(
-    notFoundMeta.title,
-    notFoundMeta.description,
-    canonical,
-    'noindex'
-  )
-}
+  return buildMetaTags(notFoundMeta.title, notFoundMeta.description, canonical, "noindex");
+};

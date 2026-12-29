@@ -66,7 +66,7 @@
    (interactions.module.css) is composed in JS instead (see TagInput.tsx)
    — see interactions.module.css's own header comment for why. */
 .input {
-  composes: field from '../../styles/formField.module.css';
+  composes: field from "../../styles/formField.module.css";
   transition: border-color var(--duration-fast) var(--easing-default);
 }
 
@@ -108,7 +108,7 @@
    — generated content rather than a JSX text change, since suggestion
    labels aren't meaningfully different without it (purely visual). */
 .option::before {
-  content: '+ ';
+  content: "+ ";
 }
 
 /* Arrow-key highlight — the ARIA state set via `aria-selected` on the
@@ -122,7 +122,7 @@
    project's established "accent" fill (see StatusBadge.module.css's
    `.accent` tone, same color-mix(...transparent) shape as the --ring
    token — the design's --accent-bg is rgba(31,102,224,0.10)). */
-.option[aria-selected='true'] {
+.option[aria-selected="true"] {
   border-color: var(--color-primary);
   color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 10%, transparent);

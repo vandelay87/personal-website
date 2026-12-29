@@ -1,19 +1,19 @@
-import { Footer, Header, Loading, type HeaderLink } from '@akli-dev/ui'
-import AdminLayout from '@components/AdminLayout'
-import PageShell from '@components/PageShell'
-import ScrollToTop from '@components/ScrollToTop'
-import SkipLink from '@components/SkipLink'
-import { Suspense, type ReactNode } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Footer, Header, Loading, type HeaderLink } from "@akli-dev/ui";
+import AdminLayout from "@components/AdminLayout";
+import PageShell from "@components/PageShell";
+import ScrollToTop from "@components/ScrollToTop";
+import SkipLink from "@components/SkipLink";
+import { Suspense, type ReactNode } from "react";
+import { Outlet } from "react-router-dom";
 
 export const AdminSuspense = ({ children }: { children: ReactNode }) => (
   <Suspense
     fallback={
       <div
         style={{
-          display: 'flex',
-          justifyContent: 'center',
-          padding: 'var(--space-12) 0',
+          display: "flex",
+          justifyContent: "center",
+          padding: "var(--space-12) 0",
         }}
       >
         <Loading />
@@ -22,13 +22,13 @@ export const AdminSuspense = ({ children }: { children: ReactNode }) => (
   >
     {children}
   </Suspense>
-)
+);
 
 const PUBLIC_LINKS: HeaderLink[] = [
-  { label: 'Apps', to: '/apps' },
-  { label: 'Recipes', to: '/recipes' },
-  { label: 'Blog', to: '/blog' },
-]
+  { label: "Apps", to: "/apps" },
+  { label: "Recipes", to: "/recipes" },
+  { label: "Blog", to: "/blog" },
+];
 
 /** Public site shell: Home/Apps/Blog/Recipes/etc. */
 export const RootLayout = () => (
@@ -39,7 +39,7 @@ export const RootLayout = () => (
     <ScrollToTop />
     <Outlet />
   </PageShell>
-)
+);
 
 /**
  * Login sits outside the admin shell (its own "logged-out" header — brand +
@@ -47,14 +47,11 @@ export const RootLayout = () => (
  * the admin-shell Footer too, so no `email` (no authenticated user yet).
  */
 export const LoginLayout = () => (
-  <PageShell
-    header={<Header variant="logged-out" />}
-    footer={<Footer variant="admin" />}
-  >
+  <PageShell header={<Header variant="logged-out" />} footer={<Footer variant="admin" />}>
     <ScrollToTop />
     <Outlet />
   </PageShell>
-)
+);
 
 /** Admin site shell: AdminLayout composes the admin Header/Footer + skip link. */
 export const AdminRootLayout = () => (
@@ -62,7 +59,7 @@ export const AdminRootLayout = () => (
     <ScrollToTop />
     <Outlet />
   </AdminLayout>
-)
+);
 
 /**
  * Recipe Preview sits outside the admin shell entirely — no admin Header nav
@@ -80,4 +77,4 @@ export const RecipePreviewLayout = () => (
     <Outlet />
     <Footer variant="public" />
   </>
-)
+);

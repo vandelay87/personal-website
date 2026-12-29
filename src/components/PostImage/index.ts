@@ -1,2 +1,2 @@
-export { default } from './PostImage'
-export type { PostImageProps } from './PostImage'
+export { default } from "./PostImage";
+export type { PostImageProps } from "./PostImage";
