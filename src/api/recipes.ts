@@ -1,13 +1,27 @@
-import type { RecipeIndex, Recipe, Tag } from "@models/recipe";
+import {
+  adminRecipeSummarySchema,
+  recipeIndexSchema,
+  recipeSchema,
+  tagSchema,
+  type AdminRecipeSummary,
+  type Recipe,
+  type RecipeIndex,
+  type Tag,
+} from "@models/recipe";
+import { z } from "zod/mini";
+
+import { readJson } from "./readJson";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
+
+const createdDraftSchema = z.object({ id: z.string(), slug: z.string() });
 
 export const fetchRecipes = async (): Promise<RecipeIndex[]> => {
   const response = await fetch(`${API_BASE}/recipes`);
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, z.array(recipeIndexSchema));
 };
 
 export const fetchRecipe = async (slug: string): Promise<Recipe> => {
@@ -15,7 +29,7 @@ export const fetchRecipe = async (slug: string): Promise<Recipe> => {
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, recipeSchema);
 };
 
 export const fetchTags = async (): Promise<Tag[]> => {
@@ -23,7 +37,7 @@ export const fetchTags = async (): Promise<Tag[]> => {
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, z.array(tagSchema));
 };
 
 export const fetchMyRecipes = async (token: string): Promise<Recipe[]> => {
@@ -33,7 +47,7 @@ export const fetchMyRecipes = async (token: string): Promise<Recipe[]> => {
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, z.array(recipeSchema));
 };
 
 export const createDraft = async (token: string): Promise<{ id: string; slug: string }> => {
@@ -47,17 +61,17 @@ export const createDraft = async (token: string): Promise<{ id: string; slug: st
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, createdDraftSchema);
 };
 
-export const fetchAllRecipes = async (token: string): Promise<Recipe[]> => {
+export const fetchAllRecipes = async (token: string): Promise<AdminRecipeSummary[]> => {
   const response = await fetch(`${API_BASE}/recipes/admin`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, z.array(adminRecipeSummarySchema));
 };
 
 export const fetchRecipeByIdAdmin = async (
@@ -72,7 +86,7 @@ export const fetchRecipeByIdAdmin = async (
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, recipeSchema);
 };
 
 export const updateRecipe = async (
@@ -93,7 +107,7 @@ export const updateRecipe = async (
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, recipeSchema);
 };
 
 export const publishRecipe = async (token: string, id: string): Promise<Recipe> => {
@@ -104,7 +118,7 @@ export const publishRecipe = async (token: string, id: string): Promise<Recipe> 
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, recipeSchema);
 };
 
 export const unpublishRecipe = async (token: string, id: string): Promise<Recipe> => {
@@ -115,7 +129,7 @@ export const unpublishRecipe = async (token: string, id: string): Promise<Recipe
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, recipeSchema);
 };
 
 export const deleteRecipe = async (token: string, id: string): Promise<void> => {
@@ -151,6 +165,6 @@ export const getUploadUrl = async (
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  const { uploadUrl }: { uploadUrl: string } = await response.json();
+  const { uploadUrl } = await readJson(response, z.object({ uploadUrl: z.string() }));
   return { uploadUrl: applyDevS3Proxy(uploadUrl) };
 };

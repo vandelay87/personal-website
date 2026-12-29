@@ -1350,10 +1350,10 @@ describe("RecipeEditor page", () => {
       });
 
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined();
+        expect(pollControls.lastArgs.recipe?.coverImage?.processedAt).toBeUndefined();
       });
       // The cover is encoded as absent → the real hook would skip it entirely.
-      expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true);
+      expect(pollControls.lastArgs.recipe?.coverImage?.absent).toBe(true);
       // And no false timeout banner is shown.
       expect(
         screen.queryByText(/processing is taking longer than expected/i),
@@ -1376,7 +1376,7 @@ describe("RecipeEditor page", () => {
 
       // Initially absent (no processed cover, no upload yet).
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.absent).toBe(true);
+        expect(pollControls.lastArgs.recipe?.coverImage?.absent).toBe(true);
       });
 
       // Fire the cover upload-started callback through the ImageUpload stub.
@@ -1385,9 +1385,9 @@ describe("RecipeEditor page", () => {
       // Now the cover is a live poll target — no longer marked absent, still no
       // processedAt (it is processing). The real hook polls it until ready.
       await waitFor(() => {
-        expect(pollControls.lastArgs.recipe?.coverImage.absent).not.toBe(true);
+        expect(pollControls.lastArgs.recipe?.coverImage?.absent).not.toBe(true);
       });
-      expect(pollControls.lastArgs.recipe?.coverImage.processedAt).toBeUndefined();
+      expect(pollControls.lastArgs.recipe?.coverImage?.processedAt).toBeUndefined();
     });
 
     it("renders the timeout banner when the poll hook reports timedOut: true (AC 8)", async () => {

@@ -27,7 +27,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Vite 8
 - CSS Modules
 - Vitest + Testing Library
-- Oxlint (`oxlint.config.ts`, extending the `base`, `react` and `vitest` layers of `@akli-dev/oxlint-config`, so shared rule changes go in that package) + Oxfmt (`.oxfmtrc.json`, defaults plus `sortImports`; blog post MDX and the vendored design bundle are excluded). Scripts: `lint` (fails on warnings), `lint:fix`, `format`, `check:format`, `typecheck`. CI gates on `lint`, `check:format` and `typecheck` at zero errors and zero warnings.
+- Oxlint (`oxlint.config.ts`, extending the `base`, `typeAware`, `react` and `vitest` layers of `@akli-dev/oxlint-config`, so shared rule changes go in that package; type-aware rules run through `oxlint-tsgolint`, and every file lint covers is in `tsconfig.json`) + Oxfmt (`.oxfmtrc.json`, defaults plus `sortImports`; blog post MDX and the vendored design bundle are excluded). Scripts: `lint` (fails on warnings), `lint:fix`, `format`, `check:format`, `typecheck`. CI gates on `lint`, `check:format` and `typecheck` at zero errors and zero warnings.
 - Package manager: pnpm (do not use npm or yarn)
 
 ## Conventions
@@ -36,6 +36,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - When classifying a new component: if it encodes UI style (spacing, color, typography, a generic interaction pattern), it belongs in `@akli-dev/ui`; if it encodes what personal-website specifically does (recipes, admin/auth flows), it stays in this repo. V1 split for reference: `Header`, `Footer`, `ThemeToggle`, `Button`, `Typography`, `Link`, `Input`, `Card`, `Callout`, `Grid`, `Image`, `Loading`, `List`/`ListItem`, `icons` moved to `@akli-dev/ui`; `RecipeCard`, `RecipeDetailView`, `AdminLayout`, `ProtectedRoute`, etc. stay here. See `docs/prds/akli-ui-component-classification.md` and the `akli-ui` repo's `akli-ui-package-and-storybook.md` PRD for full rationale.
 - Pages live in `src/pages/<Name>/<Name>.tsx` with a barrel `index.ts`
 - Each component/page has a co-located test file `<Name>.test.tsx`
+- API responses are parsed at the fetch boundary with the `zod/mini` schemas in `src/types/` (`readJson` in `src/api/`), and the types are inferred from them. The schemas follow what the API really returns, so drafts may lack times, servings and a cover
 - Use path aliases: `@api/`, `@components/`, `@contexts/`, `@hooks/`, `@pages/`, `@models/` (→ `src/types/`)
 - Dark mode via `data-theme` attribute on the document root
 - Warm "paper" design (soft radii, hairline borders, Geist/JetBrains Mono) per `docs/prds/paper-redesign.md` (source of truth `docs/design/paper/`) — `--radius-none` no longer exists; pick from the soft radius scale (`--radius-sm/md/lg/xl/2xl/full`) per `docs/design/paper/token-migration.md`. The paper redesign epic (`epic/paper-redesign`) is complete — the token layer (#218) and all component rebuilds have landed.

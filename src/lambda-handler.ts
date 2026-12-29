@@ -3,6 +3,7 @@ import type { Writable } from "node:stream";
 import type { RecipeData } from "./contexts/RecipeDataContext";
 import { render } from "./entry-server";
 import { getRecipeSlugForPath, isKnownRoute, normalisePath } from "./meta";
+import { recipeSchema } from "./types/recipe";
 
 export const handler = awslambda.streamifyResponse(
   async (event: Record<string, unknown>, responseStream: Writable, _context: unknown) => {
@@ -21,7 +22,8 @@ export const handler = awslambda.streamifyResponse(
           `https://api.akli.dev/recipes/${encodeURIComponent(recipeSlug)}`,
         );
         if (response.ok) {
-          recipeData = { recipe: await response.json() };
+          const parsed = recipeSchema.safeParse(await response.json());
+          if (parsed.success) recipeData = { recipe: parsed.data };
         } else if (response.status === 404) {
           statusCode = 404;
         }

@@ -1,4 +1,7 @@
-import type { AdminUser } from "@models/auth";
+import { adminUserSchema, type AdminUser } from "@models/auth";
+import { z } from "zod/mini";
+
+import { readJson } from "./readJson";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
 
@@ -16,7 +19,7 @@ export const fetchUsers = async (token: string): Promise<AdminUser[]> => {
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return readJson(response, z.array(adminUserSchema));
 };
 
 export const inviteUser = async (token: string, email: string, role: string): Promise<void> => {

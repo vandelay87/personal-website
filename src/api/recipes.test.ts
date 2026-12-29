@@ -1,4 +1,4 @@
-import type { RecipeIndex, Recipe, Tag } from "@models/recipe";
+import type { AdminRecipeSummary, RecipeIndex, Recipe, Tag } from "@models/recipe";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import {
@@ -84,6 +84,18 @@ describe("fetchRecipes", () => {
 
     expect(result).toEqual([mockRecipeIndex]);
     expect(fetch).toHaveBeenCalledWith("https://api.akli.dev/recipes");
+  });
+
+  it("rejects a response that is not a list of recipes", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve([{ ...mockRecipeIndex, tags: "Italian" }]),
+      }),
+    );
+
+    await expect(fetchRecipes()).rejects.toThrow(/"tags"/);
   });
 
   it("throws on HTTP 404", async () => {
@@ -270,19 +282,28 @@ describe("authenticated recipe endpoints", () => {
 
   describe("fetchAllRecipes", () => {
     it("GET /recipes/admin with token and returns the array verbatim", async () => {
-      // Deployed backend returns a plain Recipe[] (not { recipes: Recipe[] }).
+      // Deployed backend returns a plain array of summary rows (not { recipes: [...] }).
+      const {
+        intro: _intro,
+        ingredients: _ingredients,
+        steps: _steps,
+        authorId: _authorId,
+        authorName: _authorName,
+        ...summary
+      } = mockRecipe;
+      const mockSummary: AdminRecipeSummary = summary;
       vi.stubGlobal(
         "fetch",
         vi.fn().mockResolvedValue({
           ok: true,
-          json: () => Promise.resolve([mockRecipe]),
+          json: () => Promise.resolve([mockSummary]),
         }),
       );
 
       const mod = await import("./recipes");
       const result = await mod.fetchAllRecipes("token-123");
 
-      expect(result).toEqual([mockRecipe]);
+      expect(result).toEqual([mockSummary]);
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/recipes/admin"),
         expect.objectContaining({
@@ -309,6 +330,30 @@ describe("authenticated recipe endpoints", () => {
   });
 
   describe("fetchRecipeByIdAdmin", () => {
+    it("accepts a draft with a removed cover and no times or servings", async () => {
+      const {
+        prepTime: _prepTime,
+        cookTime: _cookTime,
+        servings: _servings,
+        ...draft
+      } = {
+        ...mockRecipe,
+        status: "draft" as const,
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: () => Promise.resolve({ ...draft, coverImage: null }),
+        }),
+      );
+
+      const mod = await import("./recipes");
+      const result = await mod.fetchRecipeByIdAdmin("token-123", "r1");
+
+      expect(result).toEqual({ ...draft, coverImage: undefined });
+    });
+
     it("GET /recipes/admin/{id} with token and returns the Recipe", async () => {
       vi.stubGlobal(
         "fetch",

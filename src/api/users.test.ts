@@ -18,7 +18,7 @@ describe("fetchUsers", () => {
               email: "admin@example.com",
               userId: "u1",
               role: "admin",
-              status: "active",
+              status: "confirmed",
             },
           ]),
       }),
@@ -31,7 +31,7 @@ describe("fetchUsers", () => {
         email: "admin@example.com",
         userId: "u1",
         role: "admin",
-        status: "active",
+        status: "confirmed",
       },
     ]);
   });

@@ -51,7 +51,7 @@ const mergeReadiness = (recipe: Recipe, updates: ImageReadyUpdate[]): Recipe => 
   const coverUpdate = byImageType.get("cover");
   const nextCover =
     coverUpdate !== undefined
-      ? { ...recipe.coverImage, processedAt: coverUpdate }
+      ? { alt: "", ...recipe.coverImage, processedAt: coverUpdate }
       : recipe.coverImage;
 
   const nextSteps = applyStepReadiness(recipe.steps, updates);
@@ -114,8 +114,8 @@ const RecipePreview: FC = () => {
   // that is already processed stays a (settled) image and never polls anyway.
   const pollRecipe = useMemo<Recipe | null>(() => {
     if (!recipe) return null;
-    if (recipe.coverImage.processedAt !== undefined) return recipe;
-    return { ...recipe, coverImage: { ...recipe.coverImage, absent: true } };
+    if (recipe.coverImage?.processedAt !== undefined) return recipe;
+    return { ...recipe, coverImage: { alt: "", ...recipe.coverImage, absent: true } };
   }, [recipe]);
 
   useImageProcessingPoll(pollRecipe, (updates) => {

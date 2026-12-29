@@ -29,7 +29,7 @@ const RecipeDetailView: FC<RecipeDetailViewProps> = ({ recipe }) => (
     </Link>
 
     <figure className={styles.hero}>
-      {recipe.coverImage.processedAt ? (
+      {recipe.coverImage?.processedAt ? (
         <Image
           src={recipeImageUrl(recipe.slug, "cover", "medium")}
           srcSet={imageSrcSet(

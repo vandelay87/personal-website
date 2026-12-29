@@ -24,7 +24,7 @@ const RecipeCard: FC<RecipeCardProps> = ({
   return (
     <article className={styles.card}>
       <div className={styles.imageWrapper}>
-        {recipe.coverImage.processedAt ? (
+        {recipe.coverImage?.processedAt ? (
           <Image
             src={thumbnailSrc}
             alt={recipe.coverImage.alt}

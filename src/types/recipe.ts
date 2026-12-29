@@ -1,3 +1,5 @@
+import { z } from "zod/mini";
+
 import { IMAGE_BASE, type ImageVariant } from "./image";
 
 export type ImageType = "cover" | `step-${string}`;
@@ -29,57 +31,78 @@ export const sluggify = (input: string): string =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 100);
 
-export interface RecipeImage {
-  alt: string;
-  processedAt?: number;
+// Schemas describe what the recipes API actually returns, which is looser than
+// a published recipe: drafts can lack times, servings and a cover image (the
+// API stores a removed cover as null).
+const recipeImageSchema = z.object({
+  alt: z.string(),
+  processedAt: z.optional(z.number()),
   // Editor-only signal: true when the editor knows there is no image to poll
   // for (e.g. a coverless recipe with no upload in flight). The recipe shape
   // alone cannot distinguish "no cover" from "cover uploaded, still processing"
   // (both lack processedAt), so the editor encodes absence explicitly. Never
   // persisted — it exists only to gate image-processing polling.
-  absent?: boolean;
-}
+  absent: z.optional(z.boolean()),
+});
 
-export interface Ingredient {
-  item: string;
-  quantity: string;
-  unit: string;
-}
+const coverImageSchema = z.pipe(
+  z.nullish(recipeImageSchema),
+  z.transform((cover) => cover ?? undefined),
+);
 
-export interface Step {
-  stepId: string;
-  order: number;
-  text: string;
-  image?: RecipeImage;
-}
+const ingredientSchema = z.object({
+  item: z.string(),
+  quantity: z.string(),
+  unit: z.string(),
+});
 
-export interface Tag {
-  tag: string;
-  count: number;
-}
+const stepSchema = z.object({
+  stepId: z.string(),
+  order: z.number(),
+  text: z.string(),
+  image: z.optional(recipeImageSchema),
+});
 
-export interface RecipeIndex {
-  id: string;
-  title: string;
-  slug: string;
-  coverImage: RecipeImage;
-  tags: string[];
-  prepTime: number;
-  cookTime: number;
-  servings: number;
-  createdAt: string;
-}
+export const tagSchema = z.object({
+  tag: z.string(),
+  count: z.number(),
+});
 
-export interface Recipe extends RecipeIndex {
-  intro: string;
-  ingredients: Ingredient[];
-  steps: Step[];
-  authorId: string;
-  authorName: string;
-  updatedAt: string;
-  status: "draft" | "published";
-  ttl?: number;
-}
+export const recipeIndexSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  slug: z.string(),
+  coverImage: coverImageSchema,
+  tags: z.array(z.string()),
+  prepTime: z.optional(z.number()),
+  cookTime: z.optional(z.number()),
+  servings: z.optional(z.number()),
+  createdAt: z.string(),
+});
+
+const recipeStatusSchema = z.enum(["draft", "published"]);
+
+export const adminRecipeSummarySchema = z.extend(recipeIndexSchema, {
+  status: recipeStatusSchema,
+  updatedAt: z.string(),
+});
+
+export const recipeSchema = z.extend(adminRecipeSummarySchema, {
+  intro: z.string(),
+  ingredients: z.array(ingredientSchema),
+  steps: z.array(stepSchema),
+  authorId: z.string(),
+  authorName: z.string(),
+  ttl: z.optional(z.number()),
+});
+
+export type RecipeImage = z.output<typeof recipeImageSchema>;
+export type Ingredient = z.output<typeof ingredientSchema>;
+export type Step = z.output<typeof stepSchema>;
+export type Tag = z.output<typeof tagSchema>;
+export type RecipeIndex = z.output<typeof recipeIndexSchema>;
+export type AdminRecipeSummary = z.output<typeof adminRecipeSummarySchema>;
+export type Recipe = z.output<typeof recipeSchema>;
 
 export const applyStepReadiness = (steps: Step[], updates: ImageReadyUpdate[]): Step[] => {
   const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]));

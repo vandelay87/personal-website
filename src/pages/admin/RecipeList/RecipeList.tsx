@@ -20,7 +20,7 @@ import StateBox from "@components/StateBox";
 import StatusBadge from "@components/StatusBadge";
 import { useAuth } from "@contexts/AuthContext";
 import { useToast } from "@contexts/ToastContext";
-import type { Recipe } from "@models/recipe";
+import type { AdminRecipeSummary } from "@models/recipe";
 import { Suspense, use, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -76,7 +76,7 @@ const RecipeListContent = ({
   resource,
   onRefresh,
 }: {
-  resource: Promise<Recipe[]>;
+  resource: Promise<AdminRecipeSummary[]>;
   onRefresh: () => void;
 }) => {
   const recipes = use(resource);
@@ -84,7 +84,7 @@ const RecipeListContent = ({
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [deleteTarget, setDeleteTarget] = useState<Recipe | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminRecipeSummary | null>(null);
   const [mutationError, setMutationError] = useState<Error | null>(null);
 
   // Surfaces a mutation failure (publish/delete, run outside render) to the
@@ -109,7 +109,7 @@ const RecipeListContent = ({
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
-  const handlePublish = async (recipe: Recipe) => {
+  const handlePublish = async (recipe: AdminRecipeSummary) => {
     try {
       const token = await getAccessToken();
       if (recipe.status === "published") {
