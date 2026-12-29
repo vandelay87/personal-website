@@ -29,14 +29,11 @@
     "src/**/*.tsx",
     "src/**/*.mdx",
     "src/mdx.d.ts",
-    "vite.config.ts",
+    "*.ts",
     "plugins/**/*.ts",
     "tests/**/*.ts",
     "tests/**/*.tsx",
-    "scripts/**/*.ts",
-    "sitemap-plugin.ts",
-    "sitemap-plugin.test.ts",
-    "oxlint.config.ts"
+    "scripts/**/*.ts"
   ],
   "exclude": ["node_modules", "dist", "coverage"]
 }

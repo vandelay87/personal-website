@@ -24,12 +24,13 @@ export const adminUserSchema = z.object({
   status: z.enum(["confirmed", "pending"]),
 });
 
+export const adminUserListSchema = z.array(adminUserSchema);
+
 export type AuthTokens = z.output<typeof authTokensSchema>;
 export type RefreshedTokens = z.output<typeof refreshedTokensSchema>;
 export type AuthChallenge = z.output<typeof authChallengeSchema>;
 export type AuthResult = z.output<typeof authResultSchema>;
 export type AdminRole = z.output<typeof adminRoleSchema>;
-export type AdminUserStatus = AdminUser["status"];
 export type AdminUser = z.output<typeof adminUserSchema>;
 
 export interface User {

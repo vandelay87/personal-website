@@ -92,9 +92,11 @@ afterAll(() => {
   configure({ asyncUtilTimeout: 1000 });
 });
 
+const mockOnReady = () => vi.fn<(updates: ImageReadyUpdate[]) => void>();
+
 describe("useImageProcessingPoll — state machine", () => {
   it("does not fetch when recipe is null", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     renderHook(() => useImageProcessingPoll(null, onReady));
 
     // Give the hook a few microtasks to settle any effects.
@@ -110,7 +112,7 @@ describe("useImageProcessingPoll — state machine", () => {
   // collectImages always included the cover, so a coverless recipe looked
   // "unready" and the hook polled every interval and eventually timed out.
   it("does not fetch or time out when the cover is absent and no step has an image", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "", absent: true },
       steps: [{ stepId: "s1", order: 1, text: "Step 1" }],
@@ -136,7 +138,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("does not fetch when all images already have processedAt", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover", processedAt: 1000 },
       steps: [
@@ -159,7 +161,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("fetches when recipe has at least one image without a processedAt", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });
@@ -177,7 +179,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("invokes onReady with { imageType: 'cover', processedAt } for the cover image", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
       steps: [{ stepId: "s1", order: 1, text: "Step 1", image: { alt: "step" } }],
@@ -203,7 +205,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("invokes onReady with imageType `step-${stepId}` for a ready step image", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover", processedAt: 5000 },
       steps: [{ stepId: "abc", order: 1, text: "Step 1", image: { alt: "step" } }],
@@ -237,7 +239,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("does not duplicate onReady entries across ticks", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
       steps: [{ stepId: "s1", order: 1, text: "Step 1", image: { alt: "step" } }],
@@ -292,7 +294,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("attributes a newly-ready step image by stepId even when steps are reordered between polls", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     // Initial: two steps, both images processing. step-a is at order 1, step-b at order 2.
     const recipe = makeRecipe({
       coverImage: { alt: "cover", processedAt: 5000 },
@@ -335,7 +337,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("delegates 401 responses to handleSessionError and stops polling", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });
@@ -374,7 +376,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("stops polling silently on 404 (recipe deleted)", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });
@@ -405,7 +407,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("aborts the in-flight request and suppresses state updates on unmount", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });
@@ -443,7 +445,7 @@ describe("useImageProcessingPoll — state machine", () => {
   });
 
   it("aborts in-flight and re-evaluates readiness when recipe.id changes", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipeA = makeRecipe({
       id: "recipe-a",
       coverImage: { alt: "cover" },
@@ -509,7 +511,7 @@ describe("useImageProcessingPoll — timing", () => {
   });
 
   it("fires exactly N fetches after N × 1500ms have elapsed", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });
@@ -555,7 +557,7 @@ describe("useImageProcessingPoll — timing", () => {
   });
 
   it("stops polling after 60s timeout and reports timedOut: true", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });
@@ -591,7 +593,7 @@ describe("useImageProcessingPoll — timing", () => {
   });
 
   it("honours custom intervalMs and timeoutMs overrides", async () => {
-    const onReady = vi.fn<(updates: ImageReadyUpdate[]) => void>();
+    const onReady = mockOnReady();
     const recipe = makeRecipe({
       coverImage: { alt: "cover" },
     });

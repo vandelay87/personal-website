@@ -6,12 +6,10 @@ declare global {
   }
 }
 
-const RECIPE_DATA_GLOBAL = "__RECIPE_DATA__";
-
 export const injectRecipeDataScript = (data: RecipeData): string => {
   if (!data.recipe) return "";
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  return `<script>window.${RECIPE_DATA_GLOBAL}=${json}</script>`;
+  return `<script>window.__RECIPE_DATA__=${json}</script>`;
 };
 
 export const readRecipeData = (): RecipeData => {

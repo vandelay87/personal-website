@@ -5,12 +5,7 @@ import type { AuthChallenge } from "@models/auth";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { isRecord } from "../../../utils/guards";
-
 import styles from "./Login.module.css";
-
-const isChallenge = (result: unknown): result is AuthChallenge =>
-  isRecord(result) && result.challengeName === "NEW_PASSWORD_REQUIRED";
 
 const Login = () => {
   const { login } = useAuth();
@@ -51,7 +46,7 @@ const Login = () => {
     try {
       const result = await login(email, password);
 
-      if (isChallenge(result)) {
+      if ("challengeName" in result) {
         setChallenge(result);
       } else {
         void navigate(redirectTo);

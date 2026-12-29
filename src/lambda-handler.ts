@@ -3,7 +3,7 @@ import type { Writable } from "node:stream";
 import type { RecipeData } from "./contexts/RecipeDataContext";
 import { render } from "./entry-server";
 import { getRecipeSlugForPath, isKnownRoute, normalisePath } from "./meta";
-import { recipeSchema } from "./types/recipe";
+import { recipeSchema } from "./types/recipeSchemas";
 
 export const handler = awslambda.streamifyResponse(
   async (event: Record<string, unknown>, responseStream: Writable, _context: unknown) => {

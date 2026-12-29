@@ -16,7 +16,7 @@ import RecipeDetailView, { RecipeDetailViewSkeleton } from "@components/RecipeDe
 import { useAuth } from "@contexts/AuthContext";
 import { useImageProcessingPoll, type ImageReadyUpdate } from "@hooks/useImageProcessingPoll";
 import { useMeasuredHeightVar } from "@hooks/useMeasuredHeightVar";
-import { applyStepReadiness, type Recipe } from "@models/recipe";
+import { applyStepReadiness, type Recipe, type RecipeImage } from "@models/recipe";
 import { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -44,6 +44,8 @@ const iconStatusPublished = (
   </svg>
 );
 
+const coverOf = (recipe: Recipe): RecipeImage => recipe.coverImage ?? { alt: "" };
+
 const mergeReadiness = (recipe: Recipe, updates: ImageReadyUpdate[]): Recipe => {
   const byImageType = new Map(updates.map((u) => [u.imageType, u.processedAt]));
   if (byImageType.size === 0) return recipe;
@@ -51,7 +53,7 @@ const mergeReadiness = (recipe: Recipe, updates: ImageReadyUpdate[]): Recipe => 
   const coverUpdate = byImageType.get("cover");
   const nextCover =
     coverUpdate !== undefined
-      ? { alt: "", ...recipe.coverImage, processedAt: coverUpdate }
+      ? { ...coverOf(recipe), processedAt: coverUpdate }
       : recipe.coverImage;
 
   const nextSteps = applyStepReadiness(recipe.steps, updates);
@@ -115,7 +117,7 @@ const RecipePreview: FC = () => {
   const pollRecipe = useMemo<Recipe | null>(() => {
     if (!recipe) return null;
     if (recipe.coverImage?.processedAt !== undefined) return recipe;
-    return { ...recipe, coverImage: { alt: "", ...recipe.coverImage, absent: true } };
+    return { ...recipe, coverImage: { ...coverOf(recipe), absent: true } };
   }, [recipe]);
 
   useImageProcessingPoll(pollRecipe, (updates) => {

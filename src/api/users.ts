@@ -1,5 +1,4 @@
-import { adminUserSchema, type AdminUser } from "@models/auth";
-import { z } from "zod/mini";
+import { adminUserListSchema, type AdminUser } from "@models/auth";
 
 import { readJson } from "./readJson";
 
@@ -16,10 +15,7 @@ export const fetchUsers = async (token: string): Promise<AdminUser[]> => {
   const response = await fetch(`${API_BASE}/auth/users`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return readJson(response, z.array(adminUserSchema));
+  return readJson(response, adminUserListSchema);
 };
 
 export const inviteUser = async (token: string, email: string, role: string): Promise<void> => {

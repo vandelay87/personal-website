@@ -1,16 +1,13 @@
+import type { AdminRecipeSummary, Recipe, RecipeIndex, Tag } from "@models/recipe";
 import {
-  adminRecipeSummarySchema,
+  adminRecipeSummaryListSchema,
   createdDraftSchema,
-  recipeIndexSchema,
+  recipeIndexListSchema,
+  recipeListSchema,
   recipeSchema,
-  tagSchema,
+  tagListSchema,
   uploadUrlSchema,
-  type AdminRecipeSummary,
-  type Recipe,
-  type RecipeIndex,
-  type Tag,
-} from "@models/recipe";
-import { z } from "zod/mini";
+} from "@models/recipeSchemas";
 
 import { readJson } from "./readJson";
 
@@ -18,36 +15,24 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
 
 export const fetchRecipes = async (): Promise<RecipeIndex[]> => {
   const response = await fetch(`${API_BASE}/recipes`);
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return readJson(response, z.array(recipeIndexSchema));
+  return readJson(response, recipeIndexListSchema);
 };
 
 export const fetchRecipe = async (slug: string): Promise<Recipe> => {
   const response = await fetch(`${API_BASE}/recipes/${slug}`);
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   return readJson(response, recipeSchema);
 };
 
 export const fetchTags = async (): Promise<Tag[]> => {
   const response = await fetch(`${API_BASE}/recipes/tags`);
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return readJson(response, z.array(tagSchema));
+  return readJson(response, tagListSchema);
 };
 
 export const fetchMyRecipes = async (token: string): Promise<Recipe[]> => {
   const response = await fetch(`${API_BASE}/me/recipes`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return readJson(response, z.array(recipeSchema));
+  return readJson(response, recipeListSchema);
 };
 
 export const createDraft = async (token: string): Promise<{ id: string; slug: string }> => {
@@ -58,9 +43,6 @@ export const createDraft = async (token: string): Promise<{ id: string; slug: st
       Authorization: `Bearer ${token}`,
     },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   return readJson(response, createdDraftSchema);
 };
 
@@ -68,10 +50,7 @@ export const fetchAllRecipes = async (token: string): Promise<AdminRecipeSummary
   const response = await fetch(`${API_BASE}/recipes/admin`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-  return readJson(response, z.array(adminRecipeSummarySchema));
+  return readJson(response, adminRecipeSummaryListSchema);
 };
 
 export const fetchRecipeByIdAdmin = async (
@@ -83,9 +62,6 @@ export const fetchRecipeByIdAdmin = async (
     headers: { Authorization: `Bearer ${token}` },
     signal,
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   return readJson(response, recipeSchema);
 };
 
@@ -104,9 +80,6 @@ export const updateRecipe = async (
     body: JSON.stringify(data),
     signal,
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   return readJson(response, recipeSchema);
 };
 
@@ -115,9 +88,6 @@ export const publishRecipe = async (token: string, id: string): Promise<Recipe> 
     method: "PATCH",
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   return readJson(response, recipeSchema);
 };
 
@@ -126,9 +96,6 @@ export const unpublishRecipe = async (token: string, id: string): Promise<Recipe
     method: "PATCH",
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   return readJson(response, recipeSchema);
 };
 
@@ -162,9 +129,6 @@ export const getUploadUrl = async (
     },
     body: JSON.stringify(params),
   });
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
   const { uploadUrl } = await readJson(response, uploadUrlSchema);
   return { uploadUrl: applyDevS3Proxy(uploadUrl) };
 };

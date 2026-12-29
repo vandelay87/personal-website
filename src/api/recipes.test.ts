@@ -1,4 +1,5 @@
-import type { AdminRecipeSummary, RecipeIndex, Recipe, Tag } from "@models/recipe";
+import type { RecipeIndex, Recipe, Tag } from "@models/recipe";
+import { adminRecipeSummarySchema } from "@models/recipeSchemas";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import {
@@ -283,15 +284,7 @@ describe("authenticated recipe endpoints", () => {
   describe("fetchAllRecipes", () => {
     it("GET /recipes/admin with token and returns the array verbatim", async () => {
       // Deployed backend returns a plain array of summary rows (not { recipes: [...] }).
-      const {
-        intro: _intro,
-        ingredients: _ingredients,
-        steps: _steps,
-        authorId: _authorId,
-        authorName: _authorName,
-        ...summary
-      } = mockRecipe;
-      const mockSummary: AdminRecipeSummary = summary;
+      const mockSummary = adminRecipeSummarySchema.parse(mockRecipe);
       vi.stubGlobal(
         "fetch",
         vi.fn().mockResolvedValue({
