@@ -64,11 +64,13 @@ describe("ScrollToTop", () => {
 
   it("scrolls to anchor element when hash is present", () => {
     const mockElement = { scrollIntoView: vi.fn(), focus: vi.fn() };
-    vi.spyOn(document, "querySelector").mockReturnValue(mockElement as unknown as Element);
+    const querySelector = vi
+      .spyOn(document, "querySelector")
+      .mockReturnValue(mockElement as unknown as Element);
 
     renderWithRouter("/apps#section");
 
-    expect(document.querySelector).toHaveBeenCalledWith("#section");
+    expect(querySelector).toHaveBeenCalledWith("#section");
     expect(mockElement.scrollIntoView).toHaveBeenCalled();
     expect(window.scrollTo).not.toHaveBeenCalled();
     expect(document.activeElement).not.toBe(document.getElementById("main"));
@@ -84,11 +86,11 @@ describe("ScrollToTop", () => {
   });
 
   it("scrolls to top when hash element does not exist", () => {
-    vi.spyOn(document, "querySelector").mockReturnValue(null);
+    const querySelector = vi.spyOn(document, "querySelector").mockReturnValue(null);
 
     renderWithRouter("/apps#nonexistent");
 
-    expect(document.querySelector).toHaveBeenCalledWith("#nonexistent");
+    expect(querySelector).toHaveBeenCalledWith("#nonexistent");
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 

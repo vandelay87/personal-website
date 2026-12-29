@@ -69,7 +69,7 @@ const AutosaveStatus: FC<AutosaveStatusProps> = ({ status, lastSavedAt, onRetry 
   const [now, setNow] = useState<number>(() => Date.now());
 
   useEffect(() => {
-    if (status !== "saved" || lastSavedAt === null) return;
+    if (status !== "saved" || lastSavedAt === null) return undefined;
 
     const intervalId = setInterval(() => {
       setNow(Date.now());

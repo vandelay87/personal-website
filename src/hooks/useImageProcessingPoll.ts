@@ -117,7 +117,7 @@ export const useImageProcessingPoll = (
 
   useEffect(() => {
     if (recipeId === null || unreadyImageTypesSignature.length === 0) {
-      return;
+      return undefined;
     }
 
     activeRecipeIdRef.current = recipeId;

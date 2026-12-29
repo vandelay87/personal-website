@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
 
+import { actAsync } from "../../../tests/actAsync";
 import CodeBlock from "./CodeBlock";
 
 /**
@@ -58,7 +59,7 @@ describe("CodeBlock", () => {
     expect(copyButton).toBeInTheDocument();
   });
 
-  it("copy button calls navigator.clipboard.writeText with the code text content", async () => {
+  it("copy button calls navigator.clipboard.writeText with the code text content", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, {
       clipboard: { writeText },
@@ -87,7 +88,7 @@ describe("CodeBlock", () => {
     expect(screen.queryByText("Copied to clipboard")).not.toBeInTheDocument();
 
     const copyButton = screen.getByRole("button", { name: /copy/i });
-    await act(async () => {
+    await actAsync(() => {
       fireEvent.click(copyButton);
     });
 

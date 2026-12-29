@@ -75,11 +75,11 @@ export const isSessionError = (err: unknown): boolean => {
 export const handleSessionError = (
   err: unknown,
   onLogout: () => void,
-  navigate: (path: string) => void,
+  navigate: (path: string) => void | Promise<void>,
 ): boolean => {
   if (!isSessionError(err)) return false;
   onLogout();
-  navigate("/admin/login");
+  void navigate("/admin/login");
   return true;
 };
 
@@ -91,7 +91,7 @@ export const withSessionRecovery = async <T>(
   fetchFn: (token: string) => Promise<T>,
   getAccessToken: () => Promise<string>,
   onLogout: () => void,
-  navigate: (path: string) => void,
+  navigate: (path: string) => void | Promise<void>,
 ): Promise<T> => {
   try {
     const token = await getAccessToken();

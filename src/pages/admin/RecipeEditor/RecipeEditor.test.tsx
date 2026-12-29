@@ -10,7 +10,7 @@ import {
 } from "@api/recipes";
 import { useAuth } from "@contexts/AuthContext";
 import { ToastProvider } from "@contexts/ToastContext";
-import { useAutosave, type AutosaveStatus, type UseAutosaveResult } from "@hooks/useAutosave";
+import type { UseAutosaveResult } from "@hooks/useAutosave";
 import type { ImageReadyUpdate, UseImageProcessingPollResult } from "@hooks/useImageProcessingPoll";
 import type { Recipe } from "@models/recipe";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
@@ -475,7 +475,7 @@ describe("RecipeEditor page", () => {
   describe("AutosaveStatus rendering", () => {
     it('renders "Saving…" when the hook reports status === "saving"', async () => {
       autosaveControls.hookResult = {
-        status: "saving" as AutosaveStatus,
+        status: "saving",
         lastSavedAt: null,
         retry: vi.fn(),
         flush: vi.fn().mockResolvedValue(undefined),
@@ -490,7 +490,7 @@ describe("RecipeEditor page", () => {
 
     it('renders "Saved" when the hook reports status === "saved"', async () => {
       autosaveControls.hookResult = {
-        status: "saved" as AutosaveStatus,
+        status: "saved",
         lastSavedAt: new Date("2026-04-19T12:00:00Z"),
         retry: vi.fn(),
         flush: vi.fn().mockResolvedValue(undefined),
@@ -1860,6 +1860,3 @@ describe("RecipeEditor page", () => {
     });
   });
 });
-
-// Suppress unused-import lint — useAutosave is referenced in types only.
-void useAutosave;

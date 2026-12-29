@@ -77,7 +77,7 @@ const RecipePreview: FC = () => {
   const [publishing, setPublishing] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) return undefined;
     const controller = new AbortController();
 
     const load = async () => {
@@ -91,7 +91,7 @@ const RecipePreview: FC = () => {
         if (controller.signal.aborted) return;
         if (isSessionError(err)) {
           logout();
-          navigate("/admin/login");
+          void navigate("/admin/login");
           return;
         }
         setNotFound(true);
@@ -100,7 +100,7 @@ const RecipePreview: FC = () => {
       }
     };
 
-    load();
+    void load();
 
     return () => {
       controller.abort();
@@ -204,7 +204,7 @@ const RecipePreview: FC = () => {
         </Link>
         {isDraft ? (
           <Button
-            onClick={handlePublish}
+            onClick={() => void handlePublish()}
             size="sm"
             loading={publishing}
             iconLeft={iconPublish}

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
+import { NavigationType, useLocation, useNavigationType } from "react-router-dom";
 
 import { MAIN_LANDMARK_ID } from "../../constants/mainLandmark";
 
@@ -9,7 +9,7 @@ export default function ScrollToTop() {
 
   useEffect(() => {
     // Only scroll to top on new navigations (link clicks), not back/forward
-    if (navigationType !== "POP") {
+    if (navigationType !== NavigationType.Pop) {
       if (hash) {
         try {
           const element = document.querySelector(hash);

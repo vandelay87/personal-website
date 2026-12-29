@@ -8,6 +8,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
+import { actAsync } from "../../../../tests/actAsync";
 import UserManagement from "./UserManagement";
 
 vi.mock("@api/users", () => ({
@@ -53,7 +54,7 @@ const pendingUser: AdminUser = {
 // settles.
 const renderUserManagement = async (): Promise<RenderResult> => {
   let result!: RenderResult;
-  await act(async () => {
+  await actAsync(() => {
     result = render(
       <MemoryRouter initialEntries={["/admin/users"]}>
         <ToastProvider>
@@ -139,7 +140,7 @@ describe("Admin UserManagement page", () => {
       vi.mocked(fetchUsers).mockResolvedValueOnce([adminUser]);
       // Retrying remounts and refetches (suspends again), so this click
       // must be awaited inside act().
-      await act(async () => {
+      await actAsync(() => {
         fireEvent.click(retryButton);
       });
 

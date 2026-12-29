@@ -103,7 +103,7 @@ const RecipeListContent = ({
     const state = location.state as { accessDenied?: boolean } | null;
     if (state?.accessDenied) {
       showToast("Access denied", "error");
-      navigate(location.pathname, { replace: true, state: null });
+      void navigate(location.pathname, { replace: true, state: null });
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
@@ -205,7 +205,7 @@ const RecipeListContent = ({
                 <button
                   type="button"
                   className={`${interactions.focusRing} ${styles.actionButton} ${styles.publishAction}`}
-                  onClick={() => handlePublish(recipe)}
+                  onClick={() => void handlePublish(recipe)}
                 >
                   {isPublished ? iconUnpublish : iconPublish}
                   {isPublished ? "Unpublish" : "Publish"}
@@ -236,7 +236,7 @@ const RecipeListContent = ({
         title="Delete recipe"
         danger
         open={deleteTarget !== null}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={() => void handleDeleteConfirm()}
         onCancel={() => setDeleteTarget(null)}
       >
         Are you sure you want to delete &quot;{deleteTarget?.title ?? ""}

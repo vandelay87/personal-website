@@ -179,6 +179,8 @@ const formReducer = (state: FormState, action: FormAction): FormState => {
       };
     case "IMAGE_STATUS_UPDATE":
       return applyImageStatusUpdates(state, action.updates);
+    default:
+      return action satisfies never;
   }
 };
 
@@ -317,7 +319,7 @@ const RecipeEditor: FC = () => {
   const blocker = useBlocker(form.dirty);
 
   useEffect(() => {
-    if (!form.dirty) return;
+    if (!form.dirty) return undefined;
     const handler = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
@@ -335,7 +337,7 @@ const RecipeEditor: FC = () => {
         // Tags are non-critical
       }
     };
-    loadTags();
+    void loadTags();
   }, []);
 
   // Draft-on-mount: when landing on /admin/recipes/new, create a draft and
@@ -354,12 +356,12 @@ const RecipeEditor: FC = () => {
           recipe: draftFromCreated(id, slug),
           freshDraft: true,
         });
-        navigate(`/admin/recipes/${id}/edit`, { replace: true });
+        void navigate(`/admin/recipes/${id}/edit`, { replace: true });
       } catch (err) {
         handleError(err, "Error creating draft");
       }
     };
-    createNewDraft();
+    void createNewDraft();
   }, [isNewPath, getAccessToken, navigate, handleError]);
 
   // Fetch on edit mount, skipping the draft we just created.
@@ -387,7 +389,7 @@ const RecipeEditor: FC = () => {
         setLoading(false);
       }
     };
-    loadRecipe();
+    void loadRecipe();
   }, [routeId, getAccessToken, handleError]);
 
   const saveFn = useCallback(
@@ -543,7 +545,7 @@ const RecipeEditor: FC = () => {
       await deleteRecipe(token, form.id);
       dispatch({ type: "MARK_PRISTINE" });
       setDiscardDialogOpen(false);
-      navigate("/admin/recipes");
+      void navigate("/admin/recipes");
     } catch (err) {
       setDiscardDialogOpen(false);
       handleError(err);
@@ -847,7 +849,7 @@ const RecipeEditor: FC = () => {
               <>
                 <div className={styles.actionsCol}>
                   <Button
-                    onClick={handlePublish}
+                    onClick={() => void handlePublish()}
                     type="button"
                     loading={submitting}
                     disabled={!canPublish}
@@ -893,11 +895,16 @@ const RecipeEditor: FC = () => {
             ) : (
               <>
                 <div className={styles.actionsCol}>
-                  <Button onClick={handleUpdate} type="button" loading={submitting} fullWidth>
+                  <Button
+                    onClick={() => void handleUpdate()}
+                    type="button"
+                    loading={submitting}
+                    fullWidth
+                  >
                     Update
                   </Button>
                   <Button
-                    onClick={handleUnpublish}
+                    onClick={() => void handleUnpublish()}
                     type="button"
                     variant="outline"
                     disabled={submitting}
@@ -945,7 +952,7 @@ const RecipeEditor: FC = () => {
         danger
         confirmLabel="Discard draft"
         cancelLabel="Keep editing"
-        onConfirm={handleDiscardConfirm}
+        onConfirm={() => void handleDiscardConfirm()}
         onCancel={() => setDiscardDialogOpen(false)}
       >
         This draft and everything in it will be permanently deleted. This can&rsquo;t be undone.

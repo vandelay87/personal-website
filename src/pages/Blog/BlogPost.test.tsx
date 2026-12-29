@@ -112,7 +112,7 @@ const renderWithRoute = (slug: string) => {
 };
 
 describe("BlogPost", () => {
-  it("renders post title for valid slug", async () => {
+  it("renders post title for valid slug", () => {
     renderWithRoute("test-post");
     expect(screen.getByRole("heading", { level: 1, name: "Test Post" })).toBeInTheDocument();
   });

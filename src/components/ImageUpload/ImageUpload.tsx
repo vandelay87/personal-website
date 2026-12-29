@@ -105,11 +105,11 @@ const ImageUpload: FC<ImageUploadProps> = ({
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) upload(file);
+    if (file) void upload(file);
   };
 
   const handleRetry = () => {
-    if (lastFile) upload(lastFile);
+    if (lastFile) void upload(lastFile);
   };
 
   const previewAspectRatio = isCover ? "16 / 9" : "4 / 3";

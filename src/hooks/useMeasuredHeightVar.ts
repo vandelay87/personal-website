@@ -11,7 +11,7 @@ import { useCallback, type RefCallback } from "react";
 export const useMeasuredHeightVar = (propertyName: string): RefCallback<HTMLElement> =>
   useCallback(
     (element: HTMLElement | null) => {
-      if (!element) return;
+      if (!element) return undefined;
 
       // Rounded height cache, so sub-pixel jitter mid-resize doesn't trigger
       // redundant writes — every setProperty ripples a style/layout recalc out

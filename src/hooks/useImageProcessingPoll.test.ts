@@ -5,6 +5,7 @@ import type { Recipe } from "@models/recipe";
 import { act, configure, renderHook, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { actAsync } from "../../tests/actAsync";
 import { useImageProcessingPoll } from "./useImageProcessingPoll";
 
 vi.mock(import("@api/auth"), async (importOriginal) => {
@@ -431,7 +432,7 @@ describe("useImageProcessingPoll — state machine", () => {
     expect(seenSignals[0].aborted).toBe(true);
 
     // Resolve the already-aborted request — no onReady should fire.
-    await act(async () => {
+    await actAsync(() => {
       resolveFirst?.(
         makeRecipe({
           coverImage: { alt: "cover", processedAt: 9999 },
@@ -486,7 +487,7 @@ describe("useImageProcessingPoll — state machine", () => {
     });
 
     // Resolving recipe A's request late must NOT trigger onReady for recipe B.
-    await act(async () => {
+    await actAsync(() => {
       resolveRecipeA?.(
         makeRecipe({
           id: "recipe-a",

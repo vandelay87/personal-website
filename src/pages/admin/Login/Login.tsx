@@ -55,7 +55,7 @@ const Login = () => {
       if (isChallenge(result)) {
         setChallenge(result);
       } else {
-        navigate(redirectTo);
+        void navigate(redirectTo);
       }
     } catch (err) {
       if (err instanceof TypeError) {
@@ -86,7 +86,7 @@ const Login = () => {
 
     try {
       await completeNewPassword(email, challenge!.session, newPassword);
-      navigate(redirectTo);
+      void navigate(redirectTo);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -133,7 +133,7 @@ const Login = () => {
 
           <form
             className={styles.form}
-            onSubmit={isSetPassword ? handleNewPassword : handleLogin}
+            onSubmit={(e) => void (isSetPassword ? handleNewPassword(e) : handleLogin(e))}
             noValidate
           >
             {isSetPassword ? (

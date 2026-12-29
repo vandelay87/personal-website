@@ -49,7 +49,7 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (!dialog) return undefined;
 
     const handleClose = () => {
       triggerRef.current?.focus();

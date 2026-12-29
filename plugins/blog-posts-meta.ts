@@ -64,9 +64,10 @@ export const blogPostsMeta = (postsDir: string): Plugin => ({
   name: "blog-posts-meta",
   resolveId(id) {
     if (id === VIRTUAL_MODULE_ID) return RESOLVED_VIRTUAL_MODULE_ID;
+    return undefined;
   },
   load(id) {
-    if (id !== RESOLVED_VIRTUAL_MODULE_ID) return;
+    if (id !== RESOLVED_VIRTUAL_MODULE_ID) return undefined;
 
     const files = readdirSync(postsDir).filter((file) => file.endsWith(".mdx"));
     const frontmatterMap: Record<string, PostFrontmatter> = {};
@@ -82,7 +83,7 @@ export const blogPostsMeta = (postsDir: string): Plugin => ({
       try {
         frontmatterMap[key] = validateFrontmatter(parseFrontmatter(raw, frontmatterMatch));
       } catch (error) {
-        throw new Error(`${file}: ${(error as Error).message}`, {
+        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, {
           cause: error,
         });
       }

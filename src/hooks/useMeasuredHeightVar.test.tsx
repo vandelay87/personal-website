@@ -28,7 +28,7 @@ const originalResizeObserver = window.ResizeObserver;
 
 const makeEntry = (blockSize: number, element: Element): Partial<ResizeObserverEntry> => ({
   target: element,
-  borderBoxSize: [{ blockSize, inlineSize: 0 } as ResizeObserverSize],
+  borderBoxSize: [{ blockSize, inlineSize: 0 }],
 });
 
 beforeEach(() => {
