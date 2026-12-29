@@ -1,7 +1,7 @@
-import { Skeleton } from '@akli-dev/ui'
-import type { FC } from 'react'
+import { Skeleton } from "@akli-dev/ui";
+import type { FC } from "react";
 
-import styles from './RecipeSearch.module.css'
+import styles from "./RecipeSearch.module.css";
 
 /**
  * `RecipeSearch`'s pill-shaped field as a Skeleton, for while the recipes
@@ -12,6 +12,6 @@ const RecipeSearchSkeleton: FC = () => (
     {/* 47px: the rendered height of Input's field. */}
     <Skeleton height="47px" radius="var(--radius-full)" />
   </div>
-)
+);
 
-export default RecipeSearchSkeleton
+export default RecipeSearchSkeleton;

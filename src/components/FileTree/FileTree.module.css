@@ -16,8 +16,8 @@
 }
 
 .title {
-  composes: codeHeaderLabel from '../../styles/text.module.css';
-  composes: codeHeaderPanel from '../../styles/interactions.module.css';
+  composes: codeHeaderLabel from "../../styles/text.module.css";
+  composes: codeHeaderPanel from "../../styles/interactions.module.css";
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
 }
@@ -45,7 +45,7 @@
 }
 
 .list > .item::before {
-  content: '';
+  content: "";
   position: absolute;
   left: calc(-1 * var(--space-4));
   top: 0.75em;
@@ -54,7 +54,7 @@
 }
 
 .list > .item:last-child::after {
-  content: '';
+  content: "";
   position: absolute;
   left: calc(-1 * var(--space-4) - 1px);
   top: calc(0.75em + 1px);

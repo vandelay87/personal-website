@@ -1,8 +1,8 @@
-import type { Recipe } from '@models/recipe'
-import { createContext } from 'react'
+import type { Recipe } from "@models/recipe";
+import { createContext } from "react";
 
 export interface RecipeData {
-  recipe?: Recipe
+  recipe?: Recipe;
 }
 
-export const RecipeDataContext = createContext<RecipeData>({})
+export const RecipeDataContext = createContext<RecipeData>({});

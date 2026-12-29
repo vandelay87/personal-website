@@ -1,5 +1,6 @@
-import { Typography } from '@akli-dev/ui'
-import styles from './NotFound.module.css'
+import { Typography } from "@akli-dev/ui";
+
+import styles from "./NotFound.module.css";
 
 export default function NotFound() {
   return (
@@ -14,5 +15,5 @@ export default function NotFound() {
         Go back home
       </a>
     </section>
-  )
+  );
 }

@@ -5,7 +5,7 @@
    the lift shadow is a literal, matching the shared utility. */
 
 .card {
-  composes: cardLift focusRing nudgeUpRight from '../../styles/interactions.module.css';
+  composes: cardLift focusRing nudgeUpRight from "../../styles/interactions.module.css";
   position: relative;
   display: flex;
   flex-direction: column;
@@ -24,11 +24,7 @@
 }
 
 .card:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--color-primary) 35%,
-    var(--color-border)
-  );
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
 }
 
 .imageWrapper {
@@ -53,7 +49,7 @@
 /* Applied to the underlying <img> (via Image's `className` prop) — pairs
    with `.card`'s composed `cardLift` for the cover-zoom-on-hover effect. */
 .imageScaled {
-  composes: cardLiftImage from '../../styles/interactions.module.css';
+  composes: cardLiftImage from "../../styles/interactions.module.css";
 }
 
 /* Tech-stack pill overlaying the top-left corner of the preview image —
@@ -104,7 +100,7 @@
 }
 
 .arrowIcon {
-  composes: linkIcon from '../../styles/interactions.module.css';
+  composes: linkIcon from "../../styles/interactions.module.css";
   flex-shrink: 0;
   color: var(--color-primary);
   font-size: var(--font-size-lg);

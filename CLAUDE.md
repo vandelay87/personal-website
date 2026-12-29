@@ -27,6 +27,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Vite 8
 - CSS Modules
 - Vitest + Testing Library
+- Oxlint (`oxlint.config.ts`, extending the `base`, `react` and `vitest` layers of `@akli-dev/oxlint-config`, so shared rule changes go in that package) + Oxfmt (`.oxfmtrc.json`, defaults plus `sortImports`; blog post MDX and the vendored design bundle are excluded). Scripts: `lint` (fails on warnings), `lint:fix`, `format`, `check:format`, `typecheck`. CI gates on `lint`, `check:format` and `typecheck` at zero errors and zero warnings.
 - Package manager: pnpm (do not use npm or yarn)
 
 ## Conventions
@@ -38,9 +39,9 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Use path aliases: `@api/`, `@components/`, `@contexts/`, `@hooks/`, `@pages/`, `@models/` (→ `src/types/`)
 - Dark mode via `data-theme` attribute on the document root
 - Warm "paper" design (soft radii, hairline borders, Geist/JetBrains Mono) per `docs/prds/paper-redesign.md` (source of truth `docs/design/paper/`) — `--radius-none` no longer exists; pick from the soft radius scale (`--radius-sm/md/lg/xl/2xl/full`) per `docs/design/paper/token-migration.md`. The paper redesign epic (`epic/paper-redesign`) is complete — the token layer (#218) and all component rebuilds have landed.
-- Accessibility test bar: `vitest-axe` + `eslint-plugin-jsx-a11y` are the project's standard for a11y coverage. New components/pages that render meaningful content should follow the pattern already used across `Home`, `RecipeDetailView`, `RecipeList`, `Recipes`, `Blog`/`BlogPost`, `Apps`, and `Login`: `import { axe } from 'vitest-axe'` and `expect(await axe(container)).toHaveNoViolations()` on the key rendered states.
-- Use const arrow functions, not function declarations — enforced by ESLint (`func-style: expression`)
-- After modifying TSX files, run `pnpm exec eslint --fix` on changed files to auto-fix import order
+- Accessibility test bar: `vitest-axe` + Oxlint's `jsx-a11y` rules are the project's standard for a11y coverage. New components/pages that render meaningful content should follow the pattern already used across `Home`, `RecipeDetailView`, `RecipeList`, `Recipes`, `Blog`/`BlogPost`, `Apps`, and `Login`: `import { axe } from 'vitest-axe'` and `expect(await axe(container)).toHaveNoViolations()` on the key rendered states.
+- Use const arrow functions, not function declarations — enforced by Oxlint (`func-style: expression`)
+- Run `pnpm format` after changes: Oxfmt formats the code and sorts imports
 - Before creating new UI elements, check `src/components/` for existing reusable components (Image, Typography, Button, Card, Link, Loading, etc.). Always prefer existing components over raw HTML tags.
 - Site images (cards, hero) live in `src/assets/` — imported via Vite, get hashed filenames and responsive srcSet
 - Blog post images live in `public/blog/<post-slug>/` — no Vite processing, served from `https://images.akli.dev/blog/<post-slug>/<file>-<size>.webp`. MDX posts reference them as `<PostImage stem="<file>" alt="…" />` (`src/components/PostImage`), which builds `src`/`srcSet` from the current post's slug (`-medium`/`-full` by default; `variants={['thumb', 'medium']}` for smaller images), and frontmatter `hero.stem` takes the same bare file stem. Add a source `.webp` and run `pnpm resize:blog-images` (`scripts/resize-blog-images.ts`) to replace it with `-thumb`/`-medium`/`-full` variants. The same script rewrites `src/types/blogImageDimensions.json` (each image's width/height, from its `-full` variant), and `blogImageSources` turns that into an `aspectRatio` so the image's space is reserved while it loads. Commit the JSON with the images: `src/pages/Blog/posts/postImages.test.ts` fails for any hero or `<PostImage>` without an entry, and `stem` must be a string literal so that test can read it.

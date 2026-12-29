@@ -1,1 +1,1 @@
-export { default } from './RecipePreview'
+export { default } from "./RecipePreview";

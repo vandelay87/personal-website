@@ -1,20 +1,20 @@
 .hero {
-  composes: pageHero from '../../styles/text.module.css';
+  composes: pageHero from "../../styles/text.module.css";
   /* Matches the design's Apps hero exactly (Blog's own hero wants a
      different value here, see Blog.module.css). */
   --page-hero-pad-end: clamp(40px, 6vw, 60px);
 }
 
 .eyebrow {
-  composes: eyebrow from '../../styles/text.module.css';
+  composes: eyebrow from "../../styles/text.module.css";
 }
 
 .heading {
-  composes: pageHeading from '../../styles/text.module.css';
+  composes: pageHeading from "../../styles/text.module.css";
 }
 
 .lead {
-  composes: pageLead from '../../styles/text.module.css';
+  composes: pageLead from "../../styles/text.module.css";
 }
 
 .gridSection {
@@ -25,7 +25,7 @@
 }
 
 .countRow {
-  composes: metaText dividerFill from '../../styles/text.module.css';
+  composes: metaText dividerFill from "../../styles/text.module.css";
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
@@ -60,5 +60,5 @@
   /* Matches the design's "Read the blog" link exactly; it was
      previously unstyled, inheriting the ambient body size/weight/color
      instead. */
-  composes: ctaText from '../../styles/text.module.css';
+  composes: ctaText from "../../styles/text.module.css";
 }

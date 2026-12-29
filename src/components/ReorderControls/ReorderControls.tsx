@@ -1,20 +1,15 @@
-import {
-  Button,
-  iconChevronDown,
-  iconChevronUp,
-  iconRemove,
-} from '@akli-dev/ui'
-import type { FC } from 'react'
+import { Button, iconChevronDown, iconChevronUp, iconRemove } from "@akli-dev/ui";
+import type { FC } from "react";
 
 export interface ReorderControlsProps {
-  index: number
-  count: number
-  itemLabel: string
-  onMoveUp: (index: number) => void
-  onMoveDown: (index: number) => void
-  onRemove: (index: number) => void
-  moveActionClassName: string
-  removeActionClassName: string
+  index: number;
+  count: number;
+  itemLabel: string;
+  onMoveUp: (index: number) => void;
+  onMoveDown: (index: number) => void;
+  onRemove: (index: number) => void;
+  moveActionClassName: string;
+  removeActionClassName: string;
 }
 
 const ReorderControls: FC<ReorderControlsProps> = ({
@@ -56,6 +51,6 @@ const ReorderControls: FC<ReorderControlsProps> = ({
       {iconRemove}
     </Button>
   </>
-)
+);
 
-export default ReorderControls
+export default ReorderControls;

@@ -1,7 +1,7 @@
 /* Mono chip — tech tag, category, removable, or filter button. */
 
 .tag {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -63,7 +63,7 @@ a.tag:hover:not(.active) {
    TagInput's former element-type-selector workaround for this exact rule. */
 @layer component-defaults {
   .remove {
-    composes: focusRing from '../../styles/interactions.module.css';
+    composes: focusRing from "../../styles/interactions.module.css";
     display: inline-flex;
     align-items: center;
     justify-content: center;

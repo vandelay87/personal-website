@@ -61,7 +61,7 @@ Create `src/styles/tokens.css` — imported once in `main.tsx`. Define all desig
   /* spacing, font sizes, radii, shadows, etc. */
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   --color-bg: #111827;
   --color-text: #f9fafb;
   /* dark overrides */

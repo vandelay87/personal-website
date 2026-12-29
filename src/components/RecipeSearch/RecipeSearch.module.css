@@ -15,7 +15,7 @@
 }
 
 .clearButton {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: center;

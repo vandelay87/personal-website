@@ -1,2 +1,2 @@
-export { default } from './AdminLayout'
-export type { AdminLayoutProps } from './AdminLayout'
+export { default } from "./AdminLayout";
+export type { AdminLayoutProps } from "./AdminLayout";

@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState } from "react";
 
 export interface SuspenseResource<T> {
-  resource: Promise<T>
-  retryKey: number
-  refresh: () => void
+  resource: Promise<T>;
+  retryKey: number;
+  refresh: () => void;
 }
 
 // Known caveat (shared by any component that creates a raw Promise for
@@ -13,17 +13,15 @@ export interface SuspenseResource<T> {
 // to surface impure work in useMemo. Dev-only network noise, not a
 // production issue — see the `use` API reference's caveats on this exact
 // trade-off.
-export const useSuspenseResource = <T>(
-  fetcher: () => Promise<T>
-): SuspenseResource<T> => {
-  const [retryKey, setRetryKey] = useState(0)
+export const useSuspenseResource = <T>(fetcher: () => Promise<T>): SuspenseResource<T> => {
+  const [retryKey, setRetryKey] = useState(0);
   // Only retryKey should force a refetch — fetcher's identity changing
   // shouldn't retrigger it.
-  const resource = useMemo(() => fetcher(), [retryKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const resource = useMemo(() => fetcher(), [retryKey]); // oxlint-disable-line react/exhaustive-deps
 
   return {
     resource,
     retryKey,
     refresh: () => setRetryKey((k) => k + 1),
-  }
-}
+  };
+};

@@ -1,90 +1,87 @@
-import type { AuthResult, AuthTokens } from '@models/auth'
+import type { AuthResult, AuthTokens } from "@models/auth";
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'https://api.akli.dev'
+const API_BASE = import.meta.env.VITE_API_BASE ?? "https://api.akli.dev";
 
-export const login = async (
-  email: string,
-  password: string
-): Promise<AuthResult> => {
+export const login = async (email: string, password: string): Promise<AuthResult> => {
   const response = await fetch(`${API_BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
-  })
+  });
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
+    throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json()
-}
+  return response.json();
+};
 
 export const completeNewPassword = async (
   email: string,
   session: string,
-  newPassword: string
+  newPassword: string,
 ): Promise<AuthTokens> => {
   const response = await fetch(`${API_BASE}/auth/confirm-new-password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, session, newPassword }),
-  })
+  });
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
+    throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json()
-}
+  return response.json();
+};
 
 export const refreshSession = async (
-  refreshToken: string
+  refreshToken: string,
 ): Promise<{ accessToken: string; idToken: string }> => {
   const response = await fetch(`${API_BASE}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
-  })
+  });
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
+    throw new Error(`${response.status} ${response.statusText}`);
   }
-  return response.json()
-}
+  return response.json();
+};
 
 export const getCurrentSession = (): {
-  accessToken: string
-  refreshToken: string
-  idToken: string
+  accessToken: string;
+  refreshToken: string;
+  idToken: string;
 } | null => {
-  if (typeof window === 'undefined') return null
-  const accessToken = localStorage.getItem('accessToken')
-  const refreshToken = localStorage.getItem('refreshToken')
-  const idToken = localStorage.getItem('idToken')
+  if (typeof window === "undefined") return null;
+  const accessToken = localStorage.getItem("accessToken");
+  const refreshToken = localStorage.getItem("refreshToken");
+  const idToken = localStorage.getItem("idToken");
 
   if (!accessToken || !refreshToken || !idToken) {
-    return null
+    return null;
   }
 
-  return { accessToken, refreshToken, idToken }
-}
+  return { accessToken, refreshToken, idToken };
+};
 
 export const logout = (): void => {
-  localStorage.removeItem('accessToken')
-  localStorage.removeItem('refreshToken')
-  localStorage.removeItem('idToken')
-}
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("idToken");
+};
 
 export const isSessionError = (err: unknown): boolean => {
-  const message = err instanceof Error ? err.message : ''
-  return /session expired|no session|401/i.test(message)
-}
+  const message = err instanceof Error ? err.message : "";
+  return /session expired|no session|401/i.test(message);
+};
 
 export const handleSessionError = (
   err: unknown,
-  logout: () => void,
-  navigate: (path: string) => void
+  onLogout: () => void,
+  navigate: (path: string) => void,
 ): boolean => {
-  if (!isSessionError(err)) return false
-  logout()
-  navigate('/admin/login')
-  return true
-}
+  if (!isSessionError(err)) return false;
+  onLogout();
+  navigate("/admin/login");
+  return true;
+};
 
 // Wraps a Suspense resource fetch so a session error redirects (via
 // handleSessionError) instead of surfacing to the nearest ErrorBoundary —
@@ -93,21 +90,21 @@ export const handleSessionError = (
 export const withSessionRecovery = async <T>(
   fetchFn: (token: string) => Promise<T>,
   getAccessToken: () => Promise<string>,
-  logout: () => void,
-  navigate: (path: string) => void
+  onLogout: () => void,
+  navigate: (path: string) => void,
 ): Promise<T> => {
   try {
-    const token = await getAccessToken()
-    return await fetchFn(token)
+    const token = await getAccessToken();
+    return await fetchFn(token);
   } catch (err) {
-    if (handleSessionError(err, logout, navigate)) {
-      return new Promise<never>(() => {})
+    if (handleSessionError(err, onLogout, navigate)) {
+      return new Promise<never>(() => {});
     }
-    throw err
+    throw err;
   }
-}
+};
 
 export const isNotFoundError = (err: unknown): boolean => {
-  const message = err instanceof Error ? err.message : ''
-  return /\b404\b/.test(message)
-}
+  const message = err instanceof Error ? err.message : "";
+  return /\b404\b/.test(message);
+};

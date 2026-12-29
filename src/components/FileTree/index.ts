@@ -1,2 +1,2 @@
-export { default } from './FileTree'
-export type { FileTreeProps } from './FileTree'
+export { default } from "./FileTree";
+export type { FileTreeProps } from "./FileTree";

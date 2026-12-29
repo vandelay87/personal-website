@@ -1,15 +1,15 @@
-import { Link, Skeleton, Typography } from '@akli-dev/ui'
-import type { FC } from 'react'
+import { Link, Skeleton, Typography } from "@akli-dev/ui";
+import type { FC } from "react";
 
-import interactions from '../../../styles/interactions.module.css'
-import text from '../../../styles/text.module.css'
-import styles from './RecipeEditor.module.css'
+import interactions from "../../../styles/interactions.module.css";
+import text from "../../../styles/text.module.css";
+import styles from "./RecipeEditor.module.css";
 
 const SkeletonField: FC<{
-  labelWidth: string
-  height?: string
-  hint?: boolean
-}> = ({ labelWidth, height = '45px', hint = false }) => (
+  labelWidth: string;
+  height?: string;
+  hint?: boolean;
+}> = ({ labelWidth, height = "45px", hint = false }) => (
   <div className={styles.field}>
     <span className={styles.fieldLabel}>
       <Skeleton shape="text" width={labelWidth} />
@@ -23,7 +23,7 @@ const SkeletonField: FC<{
       </div>
     )}
   </div>
-)
+);
 
 /**
  * The editor's major blocks (title bar, basics, cover, timing, rail) with
@@ -44,11 +44,7 @@ const RecipeEditorSkeleton: FC = () => (
     </Link>
 
     <div className={styles.titleBar}>
-      <Typography
-        variant="heading1"
-        className={styles.pageHeading}
-        aria-hidden="true"
-      >
+      <Typography variant="heading1" className={styles.pageHeading} aria-hidden="true">
         <Skeleton shape="text" width="140px" />
       </Typography>
       <p role="status" className={styles.hint}>
@@ -100,6 +96,6 @@ const RecipeEditorSkeleton: FC = () => (
       </div>
     </div>
   </div>
-)
+);
 
-export default RecipeEditorSkeleton
+export default RecipeEditorSkeleton;

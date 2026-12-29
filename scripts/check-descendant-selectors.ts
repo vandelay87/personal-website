@@ -64,16 +64,17 @@
  * current release, not bugs in this check.
  */
 
-import { readFileSync } from 'node:fs'
-import { basename, dirname, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { globSync } from 'glob'
+import { readFileSync } from "node:fs";
+import { basename, dirname, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const REPO_ROOT = resolve(__dirname, '..')
+import { globSync } from "glob";
 
-const TEXT_MODULE_CSS_PATH = 'src/styles/text.module.css'
-const LAYER_NAME = 'component-defaults'
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(__dirname, "..");
+
+const TEXT_MODULE_CSS_PATH = "src/styles/text.module.css";
+const LAYER_NAME = "component-defaults";
 /**
  * Scoped to `dist/components/**\/*.css` rather than a bare `dist/**\/*.css`:
  * `dist/styles/interactions.css` also contains a real `@layer component-defaults`
@@ -83,79 +84,78 @@ const LAYER_NAME = 'component-defaults'
  * to invite a spurious discovered candidate when this narrower glob matches
  * the package's actual per-component file layout just as easily.
  */
-const PACKAGE_COMPONENTS_CSS_GLOB =
-  'node_modules/@akli-dev/ui/dist/components/**/*.css'
+const PACKAGE_COMPONENTS_CSS_GLOB = "node_modules/@akli-dev/ui/dist/components/**/*.css";
 
 export interface Finding {
-  tsxFile: string
-  tsxLine: number
-  cssFile: string
-  cssLine: number
-  component: string
-  variant: string
-  className: string
-  selector: string
-  reason: string
+  tsxFile: string;
+  tsxLine: number;
+  cssFile: string;
+  cssLine: number;
+  component: string;
+  variant: string;
+  className: string;
+  selector: string;
+  reason: string;
 }
 
 /** A single `composes:`-based tie finding (see `checkComposesTies`). */
 export interface ComposesFinding {
-  cssFile: string
-  composesLine: number
-  selectorLine: number
-  localClassName: string
-  variant: string
-  selector: string
-  reason: string
+  cssFile: string;
+  composesLine: number;
+  selectorLine: number;
+  localClassName: string;
+  variant: string;
+  selector: string;
+  reason: string;
 }
 
 interface TagMatch {
-  text: string
-  index: number
+  text: string;
+  index: number;
 }
 
 interface TagUsage {
-  variant: string | undefined
-  classNames: string[]
+  variant: string | undefined;
+  classNames: string[];
 }
 
 interface SelectorGroup {
-  selectors: string[]
-  index: number
+  selectors: string[];
+  index: number;
 }
 
 interface SelectorMatch {
-  selector: string
-  index: number
+  selector: string;
+  index: number;
 }
 
 /** A component discovered by `discoverVariantComponents` (see its doc comment). */
 export interface DiscoveredComponent {
   /** JSX tag name, derived from the CSS module's basename (e.g. `Typography`). */
-  tag: string
+  tag: string;
   /** Path to the component's CSS module, relative to repo root. */
-  cssPath: string
+  cssPath: string;
   /** Class names confirmed inside that CSS module's `@layer component-defaults` block. */
-  layered: Set<string>
+  layered: Set<string>;
 }
 
 /** A single `composes:`-based tie found by `findTextModuleComposesTies` (see its doc comment). */
 interface ComposesTie {
-  localClassName: string
-  variant: string
+  localClassName: string;
+  variant: string;
   /** Index of the `composes:` declaration itself, for line-number reporting. */
-  composesIndex: number
+  composesIndex: number;
 }
 
 /** 1-based line number of `index` within `text`. */
 const lineOf = (text: string, index: number): number => {
-  let line = 1
-  const bound = Math.min(index, text.length)
+  let line = 1;
+  const bound = Math.min(index, text.length);
   for (let i = 0; i < bound; i++) {
-    if (text[i] === '\n') line++
+    if (text[i] === "\n") line++;
   }
-  return line
-}
+  return line;
+};
 
 /**
  * Blanks out CSS comment bodies (replacing their characters with spaces,
@@ -165,7 +165,7 @@ const lineOf = (text: string, index: number): number => {
  * original string using indices found in the stripped one.
  */
 const stripComments = (cssText: string): string =>
-  cssText.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+  cssText.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 
 /**
  * Finds the balanced-brace block belonging to `@layer <layerName>` in a CSS
@@ -184,27 +184,24 @@ const stripComments = (cssText: string): string =>
  * would otherwise resolve to its unrelated `.text { ... }` block). Stripping
  * comments first avoids that false match.
  */
-export const findLayerBlock = (
-  css: string,
-  layerName: string
-): string | null => {
-  const marker = `@layer ${layerName}`
-  const noComments = stripComments(css)
-  const markerIndex = noComments.indexOf(marker)
-  if (markerIndex === -1) return null
+export const findLayerBlock = (css: string, layerName: string): string | null => {
+  const marker = `@layer ${layerName}`;
+  const noComments = stripComments(css);
+  const markerIndex = noComments.indexOf(marker);
+  if (markerIndex === -1) return null;
 
-  const openBrace = noComments.indexOf('{', markerIndex)
-  if (openBrace === -1) return null
+  const openBrace = noComments.indexOf("{", markerIndex);
+  if (openBrace === -1) return null;
 
-  let depth = 1
-  let i = openBrace + 1
+  let depth = 1;
+  let i = openBrace + 1;
   while (i < noComments.length && depth > 0) {
-    if (noComments[i] === '{') depth++
-    else if (noComments[i] === '}') depth--
-    i++
+    if (noComments[i] === "{") depth++;
+    else if (noComments[i] === "}") depth--;
+    i++;
   }
-  return css.slice(openBrace + 1, i - 1)
-}
+  return css.slice(openBrace + 1, i - 1);
+};
 
 /**
  * Walks a CSS text (or block) and yields each rule's selector list, skipping
@@ -213,46 +210,45 @@ export const findLayerBlock = (
  * still line up with the original text for accurate line-number reporting.
  */
 const iterateSelectorGroups = (cssText: string): SelectorGroup[] => {
-  const noComments = stripComments(cssText)
-  const parts = noComments.split('{')
-  const groups: SelectorGroup[] = []
-  let offset = 0
+  const noComments = stripComments(cssText);
+  const parts = noComments.split("{");
+  const groups: SelectorGroup[] = [];
+  let offset = 0;
 
   for (let i = 0; i < parts.length - 1; i++) {
-    const chunk = parts[i]
-    const lastDelim = Math.max(chunk.lastIndexOf(';'), chunk.lastIndexOf('}'))
-    const selectorText = chunk.slice(lastDelim + 1)
-    const trimmed = selectorText.trim()
+    const chunk = parts[i];
+    const lastDelim = Math.max(chunk.lastIndexOf(";"), chunk.lastIndexOf("}"));
+    const selectorText = chunk.slice(lastDelim + 1);
+    const trimmed = selectorText.trim();
 
-    if (trimmed && !trimmed.startsWith('@')) {
-      const leadingWhitespace =
-        selectorText.length - selectorText.trimStart().length
-      const index = offset + lastDelim + 1 + leadingWhitespace
+    if (trimmed && !trimmed.startsWith("@")) {
+      const leadingWhitespace = selectorText.length - selectorText.trimStart().length;
+      const index = offset + lastDelim + 1 + leadingWhitespace;
       const selectors = trimmed
-        .split(',')
+        .split(",")
         .map((s) => s.trim())
-        .filter(Boolean)
-      if (selectors.length) groups.push({ selectors, index })
+        .filter(Boolean);
+      if (selectors.length) groups.push({ selectors, index });
     }
 
-    offset += chunk.length + 1 // +1 restores the '{' character split() consumed
+    offset += chunk.length + 1; // +1 restores the '{' character split() consumed
   }
 
-  return groups
-}
+  return groups;
+};
 
 /** All simple single-class selector names declared directly in a CSS block (e.g. Typography's `.heading1`, Link's `.ghost`/`.solid`). */
 export const extractTopLevelClassNames = (cssBlock: string): Set<string> => {
-  const names = new Set<string>()
+  const names = new Set<string>();
   for (const { selectors } of iterateSelectorGroups(cssBlock)) {
     for (const selector of selectors) {
       if (/^\.[\w-]+$/.test(selector)) {
-        names.add(selector.slice(1))
+        names.add(selector.slice(1));
       }
     }
   }
-  return names
-}
+  return names;
+};
 
 /**
  * Finds compound descendant selectors of the exact shape `.ancestor .className`
@@ -263,12 +259,9 @@ export const extractTopLevelClassNames = (cssBlock: string): Set<string> => {
  */
 export const findCompoundSelectorsForClass = (
   cssText: string,
-  className: string
+  className: string,
 ): SelectorMatch[] =>
-  findCompoundSelectorsForClassInGroups(
-    iterateSelectorGroups(cssText),
-    className
-  )
+  findCompoundSelectorsForClassInGroups(iterateSelectorGroups(cssText), className);
 
 /**
  * Same matching logic as `findCompoundSelectorsForClass`, but operates on an
@@ -280,23 +273,23 @@ export const findCompoundSelectorsForClass = (
  */
 export const findCompoundSelectorsForClassInGroups = (
   groups: SelectorGroup[],
-  className: string
+  className: string,
 ): SelectorMatch[] => {
-  const matches: SelectorMatch[] = []
+  const matches: SelectorMatch[] = [];
   for (const { selectors, index } of groups) {
     for (const selector of selectors) {
-      const words = selector.split(/\s+/)
-      if (words.length !== 2) continue
-      const [ancestor, child] = words
-      if (!/^\.[\w-]+$/.test(ancestor)) continue
-      const childBase = child.match(/^\.([\w-]+)/)
+      const words = selector.split(/\s+/);
+      if (words.length !== 2) continue;
+      const [ancestor, child] = words;
+      if (!/^\.[\w-]+$/.test(ancestor)) continue;
+      const childBase = child.match(/^\.([\w-]+)/);
       if (childBase && childBase[1] === className) {
-        matches.push({ selector, index })
+        matches.push({ selector, index });
       }
     }
   }
-  return matches
-}
+  return matches;
+};
 
 /**
  * Extracts every `<TagName ...>` opening tag from a .tsx source, handling
@@ -306,72 +299,70 @@ export const findCompoundSelectorsForClassInGroups = (
  * contiguously.
  */
 export const extractJsxTags = (source: string, tagName: string): TagMatch[] => {
-  const tags: TagMatch[] = []
-  const openRe = new RegExp(`<${tagName}(?=[\\s/>])`, 'g')
-  let match: RegExpExecArray | null
+  const tags: TagMatch[] = [];
+  const openRe = new RegExp(`<${tagName}(?=[\\s/>])`, "g");
+  let match: RegExpExecArray | null;
 
   while ((match = openRe.exec(source))) {
-    const start = match.index
-    let i = start + tagName.length + 1
-    let braceDepth = 0
-    let inString: string | null = null
-    let closedAt = -1
+    const start = match.index;
+    let i = start + tagName.length + 1;
+    let braceDepth = 0;
+    let inString: string | null = null;
+    let closedAt = -1;
 
     while (i < source.length) {
-      const ch = source[i]
+      const ch = source[i];
 
       if (inString) {
-        if (ch === '\\') {
-          i += 2
-          continue
+        if (ch === "\\") {
+          i += 2;
+          continue;
         }
-        if (ch === inString) inString = null
-        i++
-        continue
+        if (ch === inString) inString = null;
+        i++;
+        continue;
       }
 
-      if (ch === '"' || ch === "'" || ch === '`') {
-        inString = ch
-        i++
-        continue
+      if (ch === '"' || ch === "'" || ch === "`") {
+        inString = ch;
+        i++;
+        continue;
       }
-      if (ch === '{') {
-        braceDepth++
-        i++
-        continue
+      if (ch === "{") {
+        braceDepth++;
+        i++;
+        continue;
       }
-      if (ch === '}') {
-        braceDepth--
-        i++
-        continue
+      if (ch === "}") {
+        braceDepth--;
+        i++;
+        continue;
       }
-      if (braceDepth === 0 && ch === '>') {
-        closedAt = i
-        break
+      if (braceDepth === 0 && ch === ">") {
+        closedAt = i;
+        break;
       }
-      i++
+      i++;
     }
 
-    if (closedAt === -1) break // unterminated tag — malformed source, bail out of this tagName
+    if (closedAt === -1) break; // unterminated tag — malformed source, bail out of this tagName
 
-    tags.push({ text: source.slice(start, closedAt + 1), index: start })
-    openRe.lastIndex = closedAt + 1
+    tags.push({ text: source.slice(start, closedAt + 1), index: start });
+    openRe.lastIndex = closedAt + 1;
   }
 
-  return tags
-}
+  return tags;
+};
 
 /** Pulls the `variant="X"` value and every `styles.Y` className reference out of a single JSX opening tag's text. */
 export const parseTagUsage = (tagText: string): TagUsage => {
-  const variantMatch = tagText.match(/\bvariant\s*=\s*"([^"]*)"/)
-  const classNames = [...tagText.matchAll(/\bstyles\.([A-Za-z0-9_$]+)/g)].map(
-    (m) => m[1]
-  )
+  const variantMatch = tagText.match(/\bvariant\s*=\s*"([^"]*)"/);
+  const classNames = [...tagText.matchAll(/\bstyles\.([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
   return {
     variant: variantMatch ? variantMatch[1] : undefined,
     classNames: [...new Set(classNames)],
-  }
-}
+  };
+};
 
 /**
  * Pure core check: cross-references one .tsx file's JSX usages of any
@@ -382,28 +373,28 @@ export const parseTagUsage = (tagText: string): TagUsage => {
  * components' confirmed-layered class name sets directly.
  */
 export const checkPair = (params: {
-  tsxSource: string
-  cssSource: string
-  components: Array<Pick<DiscoveredComponent, 'tag' | 'layered'>>
-}): Array<Omit<Finding, 'tsxFile' | 'cssFile'>> => {
-  const { tsxSource, cssSource, components } = params
-  const findings: Array<Omit<Finding, 'tsxFile' | 'cssFile'>> = []
-  const cssGroups = iterateSelectorGroups(cssSource)
+  tsxSource: string;
+  cssSource: string;
+  components: Array<Pick<DiscoveredComponent, "tag" | "layered">>;
+}): Array<Omit<Finding, "tsxFile" | "cssFile">> => {
+  const { tsxSource, cssSource, components } = params;
+  const findings: Array<Omit<Finding, "tsxFile" | "cssFile">> = [];
+  const cssGroups = iterateSelectorGroups(cssSource);
 
   for (const { tag: component, layered } of components) {
     for (const tag of extractJsxTags(tsxSource, component)) {
-      const { variant, classNames } = parseTagUsage(tag.text)
+      const { variant, classNames } = parseTagUsage(tag.text);
       // No variant → either the component's `variant` prop is required and
       // this wouldn't typecheck (Typography), or a default/unlayered
       // fallback applies instead (Link's `tone` classes), or the component
       // has no `variant` prop at all (Tag — see this file's header comment)
       // — either way, there's no confirmed-layered base class to tie against.
-      if (!variant || !layered.has(variant)) continue
+      if (!variant || !layered.has(variant)) continue;
 
       for (const className of classNames) {
         for (const { selector, index } of findCompoundSelectorsForClassInGroups(
           cssGroups,
-          className
+          className,
         )) {
           findings.push({
             tsxLine: lineOf(tsxSource, tag.index),
@@ -416,14 +407,14 @@ export const checkPair = (params: {
               `${component}'s own ".${variant}" now lives in @layer ${LAYER_NAME}, so an unlayered ` +
               `".${className}" wins the cascade unconditionally regardless of specificity — the compound ` +
               `selector "${selector}" no longer needs the extra specificity it was written for.`,
-          })
+          });
         }
       }
     }
   }
 
-  return findings
-}
+  return findings;
+};
 
 /**
  * Discovers every component using the same `variant`-prop shape as
@@ -447,23 +438,23 @@ export const checkPair = (params: {
  * attempted here.
  */
 export const discoverVariantComponentsFromSources = (
-  files: Array<{ path: string; source: string }>
+  files: Array<{ path: string; source: string }>,
 ): DiscoveredComponent[] => {
-  const discovered: DiscoveredComponent[] = []
+  const discovered: DiscoveredComponent[] = [];
 
   for (const { path, source } of files) {
-    const block = findLayerBlock(source, LAYER_NAME)
-    if (block === null) continue
+    const block = findLayerBlock(source, LAYER_NAME);
+    if (block === null) continue;
 
     discovered.push({
-      tag: basename(path, '.module.css'),
+      tag: basename(path, ".module.css"),
       cssPath: path,
       layered: extractTopLevelClassNames(block),
-    })
+    });
   }
 
-  return discovered
-}
+  return discovered;
+};
 
 /**
  * A package component's shipped CSS paired with its sidecar `.module.js`
@@ -473,10 +464,10 @@ export const discoverVariantComponentsFromSources = (
  */
 export interface PackageComponentSource {
   /** Path to the component's shipped CSS, relative to repo root. */
-  cssPath: string
-  cssSource: string
+  cssPath: string;
+  cssSource: string;
   /** Text of the sibling `<Name>.module.js` sidecar. */
-  moduleJsSource: string
+  moduleJsSource: string;
   /**
    * `findLayerBlock(cssSource, LAYER_NAME)`'s result, computed once by
    * `globAndReadPackageComponentSources` (which already needs it to decide
@@ -487,7 +478,7 @@ export interface PackageComponentSource {
    * checks this field for `null` itself (a component with no layer at all,
    * e.g. Button today), it just no longer has to recompute it.
    */
-  layerBlock: string | null
+  layerBlock: string | null;
 }
 
 /**
@@ -522,30 +513,28 @@ export interface PackageComponentSource {
  * caller then skips that one component with a clear reason instead of
  * crashing discovery for every other component.
  */
-export const parsePackageModuleMap = (
-  moduleJsSource: string
-): Map<string, string> | null => {
-  const varValues = new Map<string, string>()
+export const parsePackageModuleMap = (moduleJsSource: string): Map<string, string> | null => {
+  const varValues = new Map<string, string>();
   for (const [, varName, hashedValue] of moduleJsSource.matchAll(
-    /\b([A-Za-z_$][\w$]*)\s*=\s*"([^"]*)"/g
+    /\b([A-Za-z_$][\w$]*)\s*=\s*"([^"]*)"/g,
   )) {
-    varValues.set(varName, hashedValue)
+    varValues.set(varName, hashedValue);
   }
-  if (varValues.size === 0) return null
+  if (varValues.size === 0) return null;
 
-  const objectLiteralMatch = moduleJsSource.match(/=\s*\{([\s\S]*?)\}\s*;/)
-  if (!objectLiteralMatch) return null
+  const objectLiteralMatch = moduleJsSource.match(/=\s*\{([\s\S]*?)\}\s*;/);
+  if (!objectLiteralMatch) return null;
 
-  const semanticMap = new Map<string, string>()
+  const semanticMap = new Map<string, string>();
   for (const [, semanticName, varName] of objectLiteralMatch[1].matchAll(
-    /([\w$]+)\s*:\s*([A-Za-z_$][\w$]*)/g
+    /([\w$]+)\s*:\s*([A-Za-z_$][\w$]*)/g,
   )) {
-    const hashedValue = varValues.get(varName)
-    if (hashedValue !== undefined) semanticMap.set(semanticName, hashedValue)
+    const hashedValue = varValues.get(varName);
+    if (hashedValue !== undefined) semanticMap.set(semanticName, hashedValue);
   }
 
-  return semanticMap.size > 0 ? semanticMap : null
-}
+  return semanticMap.size > 0 ? semanticMap : null;
+};
 
 /**
  * Same discovery logic as `discoverVariantComponentsFromSources`, but for
@@ -577,57 +566,52 @@ export const parsePackageModuleMap = (
  * the same convention as local-file discovery.
  */
 export const discoverVariantComponentsFromPackageSources = (
-  sources: PackageComponentSource[]
+  sources: PackageComponentSource[],
 ): DiscoveredComponent[] => {
-  const discovered: DiscoveredComponent[] = []
+  const discovered: DiscoveredComponent[] = [];
 
   for (const { cssPath, layerBlock, moduleJsSource } of sources) {
-    if (layerBlock === null) continue
+    if (layerBlock === null) continue;
 
-    const semanticMap = parsePackageModuleMap(moduleJsSource)
+    const semanticMap = parsePackageModuleMap(moduleJsSource);
     if (semanticMap === null) {
       warnSkippingPackageComponent(
         cssPath,
         `its .module.js sidecar didn't match the expected esbuild/rollup CSS-Modules shape, so the ` +
           `authoritative semantic-name mapping couldn't be parsed. Excluding this component from ` +
-          `discovery rather than guessing.`
-      )
-      continue
+          `discovery rather than guessing.`,
+      );
+      continue;
     }
 
-    const rawLayeredNames = extractTopLevelClassNames(layerBlock)
-    const layered = new Set<string>()
+    const rawLayeredNames = extractTopLevelClassNames(layerBlock);
+    const layered = new Set<string>();
     for (const [semanticName, hashedValue] of semanticMap) {
-      if (
-        hashedValue.split(/\s+/).some((token) => rawLayeredNames.has(token))
-      ) {
-        layered.add(semanticName)
+      if (hashedValue.split(/\s+/).some((token) => rawLayeredNames.has(token))) {
+        layered.add(semanticName);
       }
     }
 
-    discovered.push({ tag: basename(cssPath, '.css'), cssPath, layered })
+    discovered.push({ tag: basename(cssPath, ".css"), cssPath, layered });
   }
 
-  return discovered
-}
+  return discovered;
+};
 
 /** Logs why one @akli-dev/ui package component is being excluded from discovery, so a bad file doesn't crash the whole script. */
-const warnSkippingPackageComponent = (
-  cssPath: string,
-  reason: string
-): void => {
-  console.warn(`check-descendant-selectors: skipping ${cssPath} — ${reason}`)
-}
+const warnSkippingPackageComponent = (cssPath: string, reason: string): void => {
+  console.warn(`check-descendant-selectors: skipping ${cssPath} — ${reason}`);
+};
 
 /** Globs `pattern` under `repoRoot` and reads each match into a `{path, source}` pair (path relative to `repoRoot`). */
 export const globAndReadFiles = (
   repoRoot: string,
-  pattern: string
+  pattern: string,
 ): Array<{ path: string; source: string }> =>
   globSync(pattern, { cwd: repoRoot, absolute: true }).map((absPath) => ({
     path: relative(repoRoot, absPath),
-    source: readFileSync(absPath, 'utf8'),
-  }))
+    source: readFileSync(absPath, "utf8"),
+  }));
 
 /**
  * Globs `cssPattern` under `repoRoot` via `globAndReadFiles`, then — for
@@ -649,38 +633,32 @@ export const globAndReadFiles = (
  */
 export const globAndReadPackageComponentSources = (
   repoRoot: string,
-  cssPattern: string
+  cssPattern: string,
 ): PackageComponentSource[] => {
-  const sources: PackageComponentSource[] = []
+  const sources: PackageComponentSource[] = [];
 
-  for (const { path: cssPath, source: cssSource } of globAndReadFiles(
-    repoRoot,
-    cssPattern
-  )) {
-    const layerBlock = findLayerBlock(cssSource, LAYER_NAME)
-    if (layerBlock === null) continue
+  for (const { path: cssPath, source: cssSource } of globAndReadFiles(repoRoot, cssPattern)) {
+    const layerBlock = findLayerBlock(cssSource, LAYER_NAME);
+    if (layerBlock === null) continue;
 
-    const moduleJsAbsPath = resolve(repoRoot, cssPath).replace(
-      /\.css$/,
-      '.module.js'
-    )
-    let moduleJsSource: string
+    const moduleJsAbsPath = resolve(repoRoot, cssPath).replace(/\.css$/, ".module.js");
+    let moduleJsSource: string;
     try {
-      moduleJsSource = readFileSync(moduleJsAbsPath, 'utf8')
+      moduleJsSource = readFileSync(moduleJsAbsPath, "utf8");
     } catch {
       warnSkippingPackageComponent(
         cssPath,
         `no sibling ${basename(moduleJsAbsPath)} sidecar found; can't confirm its @layer class names ` +
-          `without the authoritative semantic-name mapping.`
-      )
-      continue
+          `without the authoritative semantic-name mapping.`,
+      );
+      continue;
     }
 
-    sources.push({ cssPath, cssSource, moduleJsSource, layerBlock })
+    sources.push({ cssPath, cssSource, moduleJsSource, layerBlock });
   }
 
-  return sources
-}
+  return sources;
+};
 
 /**
  * Impure wrapper: globs+reads local component CSS modules
@@ -691,40 +669,32 @@ export const globAndReadPackageComponentSources = (
  */
 const discoverVariantComponents = (repoRoot: string): DiscoveredComponent[] => [
   ...discoverVariantComponentsFromSources(
-    globAndReadFiles(repoRoot, 'src/components/**/*.module.css')
+    globAndReadFiles(repoRoot, "src/components/**/*.module.css"),
   ),
   ...discoverVariantComponentsFromPackageSources(
-    globAndReadPackageComponentSources(repoRoot, PACKAGE_COMPONENTS_CSS_GLOB)
+    globAndReadPackageComponentSources(repoRoot, PACKAGE_COMPONENTS_CSS_GLOB),
   ),
-]
+];
 
-const loadLayeredClassNames = (
-  repoRoot: string,
-  relativeCssPath: string
-): Set<string> => {
-  const absolutePath = resolve(repoRoot, relativeCssPath)
-  const css = readFileSync(absolutePath, 'utf8')
-  const block = findLayerBlock(css, LAYER_NAME)
+const loadLayeredClassNames = (repoRoot: string, relativeCssPath: string): Set<string> => {
+  const absolutePath = resolve(repoRoot, relativeCssPath);
+  const css = readFileSync(absolutePath, "utf8");
+  const block = findLayerBlock(css, LAYER_NAME);
   if (block === null) {
     throw new Error(
       `check-descendant-selectors: could not find "@layer ${LAYER_NAME}" in ${relativeCssPath} — ` +
-        `has this file moved, been restructured, or lost its layer?`
-    )
+        `has this file moved, been restructured, or lost its layer?`,
+    );
   }
-  return extractTopLevelClassNames(block)
-}
+  return extractTopLevelClassNames(block);
+};
 
 /** Finds a same-directory `import styles from './X.module.css'` in a .tsx file's source, and resolves it to an absolute path. */
-const resolvePairedCssPath = (
-  tsxFile: string,
-  tsxSource: string
-): string | null => {
-  const importMatch = tsxSource.match(
-    /import\s+styles\s+from\s+['"](\.[^'"]+\.module\.css)['"]/
-  )
-  if (!importMatch) return null
-  return resolve(dirname(tsxFile), importMatch[1])
-}
+const resolvePairedCssPath = (tsxFile: string, tsxSource: string): string | null => {
+  const importMatch = tsxSource.match(/import\s+styles\s+from\s+['"](\.[^'"]+\.module\.css)['"]/);
+  if (!importMatch) return null;
+  return resolve(dirname(tsxFile), importMatch[1]);
+};
 
 /**
  * Scans the whole repo for the `variant`-prop anti-pattern (extension 1) and
@@ -733,41 +703,41 @@ const resolvePairedCssPath = (
  * runs fresh each call rather than being hardcoded to Typography/Link.
  */
 export const scanRepo = (repoRoot: string = REPO_ROOT): Finding[] => {
-  const components = discoverVariantComponents(repoRoot)
+  const components = discoverVariantComponents(repoRoot);
 
-  const tsxFiles = globSync('src/**/*.tsx', {
+  const tsxFiles = globSync("src/**/*.tsx", {
     cwd: repoRoot,
     absolute: true,
-  }).filter((f) => !f.endsWith('.test.tsx'))
+  }).filter((f) => !f.endsWith(".test.tsx"));
 
-  const findings: Finding[] = []
+  const findings: Finding[] = [];
 
   for (const tsxFile of tsxFiles) {
-    const tsxSource = readFileSync(tsxFile, 'utf8')
-    if (!components.some(({ tag }) => tsxSource.includes(`<${tag}`))) continue
+    const tsxSource = readFileSync(tsxFile, "utf8");
+    if (!components.some(({ tag }) => tsxSource.includes(`<${tag}`))) continue;
 
-    const cssPath = resolvePairedCssPath(tsxFile, tsxSource)
-    if (!cssPath) continue
+    const cssPath = resolvePairedCssPath(tsxFile, tsxSource);
+    if (!cssPath) continue;
 
-    let cssSource: string
+    let cssSource: string;
     try {
-      cssSource = readFileSync(cssPath, 'utf8')
+      cssSource = readFileSync(cssPath, "utf8");
     } catch {
-      continue
+      continue;
     }
 
-    const pairFindings = checkPair({ tsxSource, cssSource, components })
+    const pairFindings = checkPair({ tsxSource, cssSource, components });
     for (const finding of pairFindings) {
       findings.push({
         ...finding,
         tsxFile: relative(repoRoot, tsxFile),
         cssFile: relative(repoRoot, cssPath),
-      })
+      });
     }
   }
 
-  return findings
-}
+  return findings;
+};
 
 /**
  * Extension 2: the `composes:`-based tie (the pre-#334 `Recipes.module.css`
@@ -784,48 +754,48 @@ export const scanRepo = (repoRoot: string = REPO_ROOT): Finding[] => {
  * is supplied resolved by the caller.
  */
 const findTextModuleComposesTies = (params: {
-  cssSource: string
-  cssFilePath: string
-  repoRoot: string
-  textModuleAbsPath: string
+  cssSource: string;
+  cssFilePath: string;
+  repoRoot: string;
+  textModuleAbsPath: string;
 }): ComposesTie[] => {
-  const { cssSource, cssFilePath, repoRoot, textModuleAbsPath } = params
-  const consumerDir = dirname(resolve(repoRoot, cssFilePath))
-  const ties: ComposesTie[] = []
+  const { cssSource, cssFilePath, repoRoot, textModuleAbsPath } = params;
+  const consumerDir = dirname(resolve(repoRoot, cssFilePath));
+  const ties: ComposesTie[] = [];
 
   for (const { selectors, index } of iterateSelectorGroups(cssSource)) {
     // composes: is only valid on a simple single-class selector — a bare
     // `.someLocalClass`, never a compound one — so this only ever matches
     // the "tie" side of the pattern, not the descendant-selector side.
-    if (selectors.length !== 1 || !/^\.[\w-]+$/.test(selectors[0])) continue
-    const localClassName = selectors[0].slice(1)
+    if (selectors.length !== 1 || !/^\.[\w-]+$/.test(selectors[0])) continue;
+    const localClassName = selectors[0].slice(1);
 
-    const openBrace = cssSource.indexOf('{', index)
-    if (openBrace === -1) continue
-    let depth = 1
-    let i = openBrace + 1
+    const openBrace = cssSource.indexOf("{", index);
+    if (openBrace === -1) continue;
+    let depth = 1;
+    let i = openBrace + 1;
     while (i < cssSource.length && depth > 0) {
-      if (cssSource[i] === '{') depth++
-      else if (cssSource[i] === '}') depth--
-      i++
+      if (cssSource[i] === "{") depth++;
+      else if (cssSource[i] === "}") depth--;
+      i++;
     }
-    const body = cssSource.slice(openBrace + 1, i - 1)
+    const body = cssSource.slice(openBrace + 1, i - 1);
 
-    const composesRe = /\bcomposes:\s*([^;]+?)\s+from\s+['"]([^'"]+)['"]/g
-    let match: RegExpExecArray | null
+    const composesRe = /\bcomposes:\s*([^;]+?)\s+from\s+['"]([^'"]+)['"]/g;
+    let match: RegExpExecArray | null;
     while ((match = composesRe.exec(body))) {
-      const [, namesRaw, importPath] = match
-      if (resolve(consumerDir, importPath) !== textModuleAbsPath) continue
+      const [, namesRaw, importPath] = match;
+      if (resolve(consumerDir, importPath) !== textModuleAbsPath) continue;
 
-      const composesIndex = openBrace + 1 + match.index
+      const composesIndex = openBrace + 1 + match.index;
       for (const variant of namesRaw.trim().split(/\s+/).filter(Boolean)) {
-        ties.push({ localClassName, variant, composesIndex })
+        ties.push({ localClassName, variant, composesIndex });
       }
     }
   }
 
-  return ties
-}
+  return ties;
+};
 
 /**
  * Pure core check for extension 2: cross-references a single `.module.css`
@@ -836,34 +806,28 @@ const findTextModuleComposesTies = (params: {
  * rather than a variant of `checkPair`.
  */
 export const checkComposesTies = (params: {
-  cssSource: string
-  cssFilePath: string
-  repoRoot: string
-  textModuleAbsPath: string
-  textModuleLayered: Set<string>
+  cssSource: string;
+  cssFilePath: string;
+  repoRoot: string;
+  textModuleAbsPath: string;
+  textModuleLayered: Set<string>;
 }): ComposesFinding[] => {
-  const {
-    cssSource,
-    cssFilePath,
-    repoRoot,
-    textModuleAbsPath,
-    textModuleLayered,
-  } = params
-  const cssGroups = iterateSelectorGroups(cssSource)
+  const { cssSource, cssFilePath, repoRoot, textModuleAbsPath, textModuleLayered } = params;
+  const cssGroups = iterateSelectorGroups(cssSource);
   const ties = findTextModuleComposesTies({
     cssSource,
     cssFilePath,
     repoRoot,
     textModuleAbsPath,
-  })
-  const findings: ComposesFinding[] = []
+  });
+  const findings: ComposesFinding[] = [];
 
   for (const { localClassName, variant, composesIndex } of ties) {
-    if (!textModuleLayered.has(variant)) continue
+    if (!textModuleLayered.has(variant)) continue;
 
     for (const { selector, index } of findCompoundSelectorsForClassInGroups(
       cssGroups,
-      localClassName
+      localClassName,
     )) {
       findings.push({
         cssFile: cssFilePath,
@@ -877,33 +841,28 @@ export const checkComposesTies = (params: {
           `".${localClassName}" (composes: ${variant} from text.module.css) wins the cascade ` +
           `unconditionally regardless of specificity — the compound selector "${selector}" no longer ` +
           `needs the extra specificity it was written for.`,
-      })
+      });
     }
   }
 
-  return findings
-}
+  return findings;
+};
 
 /** Scans the whole repo for the `composes:`-based tie anti-pattern (extension 2) and returns every finding. */
-export const scanComposesRepo = (
-  repoRoot: string = REPO_ROOT
-): ComposesFinding[] => {
-  const textModuleAbsPath = resolve(repoRoot, TEXT_MODULE_CSS_PATH)
-  const textModuleLayered = loadLayeredClassNames(
-    repoRoot,
-    TEXT_MODULE_CSS_PATH
-  )
+export const scanComposesRepo = (repoRoot: string = REPO_ROOT): ComposesFinding[] => {
+  const textModuleAbsPath = resolve(repoRoot, TEXT_MODULE_CSS_PATH);
+  const textModuleLayered = loadLayeredClassNames(repoRoot, TEXT_MODULE_CSS_PATH);
 
-  const cssFiles = globSync('src/**/*.module.css', {
+  const cssFiles = globSync("src/**/*.module.css", {
     cwd: repoRoot,
     absolute: true,
-  }).filter((f) => resolve(f) !== textModuleAbsPath)
+  }).filter((f) => resolve(f) !== textModuleAbsPath);
 
-  const findings: ComposesFinding[] = []
+  const findings: ComposesFinding[] = [];
 
   for (const absPath of cssFiles) {
-    const cssSource = readFileSync(absPath, 'utf8')
-    if (!cssSource.includes('composes:')) continue
+    const cssSource = readFileSync(absPath, "utf8");
+    if (!cssSource.includes("composes:")) continue;
 
     findings.push(
       ...checkComposesTies({
@@ -912,55 +871,51 @@ export const scanComposesRepo = (
         repoRoot,
         textModuleAbsPath,
         textModuleLayered,
-      })
-    )
+      }),
+    );
   }
 
-  return findings
-}
+  return findings;
+};
 
 const isMainModule = (): boolean => {
-  const entry = process.argv[1]
-  return Boolean(entry) && resolve(entry) === fileURLToPath(import.meta.url)
-}
+  const entry = process.argv[1];
+  return Boolean(entry) && resolve(entry) === fileURLToPath(import.meta.url);
+};
 
 if (isMainModule()) {
-  const findings = scanRepo()
-  const composesFindings = scanComposesRepo()
-  const total = findings.length + composesFindings.length
+  const findings = scanRepo();
+  const composesFindings = scanComposesRepo();
+  const total = findings.length + composesFindings.length;
 
   if (total === 0) {
     console.log(
-      'check:descendant-selectors — no stale descendant-selector specificity workarounds found.'
-    )
-    process.exit(0)
+      "check:descendant-selectors — no stale descendant-selector specificity workarounds found.",
+    );
+    process.exit(0);
   }
 
   console.error(
-    `check:descendant-selectors — found ${total} stale descendant-selector workaround(s):\n`
-  )
+    `check:descendant-selectors — found ${total} stale descendant-selector workaround(s):\n`,
+  );
 
   for (const finding of findings) {
     console.error(
       `${finding.tsxFile}:${finding.tsxLine} — <${finding.component} variant="${finding.variant}"> ` +
-        `className={styles.${finding.className}}`
-    )
-    console.error(
-      `  ${finding.cssFile}:${finding.cssLine} — "${finding.selector}"`
-    )
-    console.error(`  ${finding.reason}\n`)
+        `className={styles.${finding.className}}`,
+    );
+    console.error(`  ${finding.cssFile}:${finding.cssLine} — "${finding.selector}"`);
+    console.error(`  ${finding.reason}\n`);
   }
 
   for (const finding of composesFindings) {
     console.error(
       `${finding.cssFile}:${finding.composesLine} — .${finding.localClassName} composes: ${finding.variant} ` +
-        `from text.module.css`
-    )
-    console.error(
-      `  ${finding.cssFile}:${finding.selectorLine} — "${finding.selector}"`
-    )
-    console.error(`  ${finding.reason}\n`)
+        `from text.module.css`,
+    );
+    console.error(`  ${finding.cssFile}:${finding.selectorLine} — "${finding.selector}"`);
+    console.error(`  ${finding.reason}\n`);
   }
 
-  process.exit(1)
+  process.exit(1);
 }

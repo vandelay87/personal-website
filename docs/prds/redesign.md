@@ -64,11 +64,8 @@ The target sits between these: the cleanliness of rauno/leerob with the structur
 Use system font stacks — zero external font requests.
 
 ```css
---font-sans:
-  system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-  sans-serif;
---font-mono:
-  ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+--font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 ```
 
 | Role                 | Size                                           | Weight          | Font          |

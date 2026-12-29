@@ -1,44 +1,44 @@
-import type { Root, Text } from 'mdast'
-import { visit } from 'unist-util-visit'
+import type { Root, Text } from "mdast";
+import { visit } from "unist-util-visit";
 
-const WORDS_PER_MINUTE = 200
+const WORDS_PER_MINUTE = 200;
 
 export const calculateReadingTime = (text: string): number => {
-  const words = text.split(/\s+/).filter(Boolean)
-  return Math.ceil(words.length / WORDS_PER_MINUTE)
-}
+  const words = text.split(/\s+/).filter(Boolean);
+  return Math.ceil(words.length / WORDS_PER_MINUTE);
+};
 
 const remarkReadingTime = () => {
   return (tree: Root) => {
-    let textContent = ''
+    let textContent = "";
 
-    visit(tree, 'text', (node: Text) => {
-      textContent += node.value + ' '
-    })
+    visit(tree, "text", (node: Text) => {
+      textContent += node.value + " ";
+    });
 
-    const readingTime = calculateReadingTime(textContent)
+    const readingTime = calculateReadingTime(textContent);
 
     tree.children.push({
-      type: 'mdxjsEsm',
+      type: "mdxjsEsm",
       value: `export const readingTime = ${readingTime}`,
       data: {
         estree: {
-          type: 'Program',
-          sourceType: 'module',
+          type: "Program",
+          sourceType: "module",
           body: [
             {
-              type: 'ExportNamedDeclaration',
+              type: "ExportNamedDeclaration",
               specifiers: [],
               source: null,
               declaration: {
-                type: 'VariableDeclaration',
-                kind: 'const',
+                type: "VariableDeclaration",
+                kind: "const",
                 declarations: [
                   {
-                    type: 'VariableDeclarator',
-                    id: { type: 'Identifier', name: 'readingTime' },
+                    type: "VariableDeclarator",
+                    id: { type: "Identifier", name: "readingTime" },
                     init: {
-                      type: 'Literal',
+                      type: "Literal",
                       value: readingTime,
                       raw: String(readingTime),
                     },
@@ -49,8 +49,8 @@ const remarkReadingTime = () => {
           ],
         },
       },
-    } as unknown as Root['children'][number])
-  }
-}
+    } as unknown as Root["children"][number]);
+  };
+};
 
-export default remarkReadingTime
+export default remarkReadingTime;

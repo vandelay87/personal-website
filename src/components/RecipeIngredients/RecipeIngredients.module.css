@@ -16,7 +16,7 @@
   --checked-ingredient-color: #736d63;
 }
 
-:global([data-theme='dark']) .list {
+:global([data-theme="dark"]) .list {
   --checked-ingredient-color: var(--color-text-faint-on-surface);
 }
 
@@ -34,7 +34,7 @@
 }
 
 .checkbox {
-  composes: focusRing from '../../styles/interactions.module.css';
+  composes: focusRing from "../../styles/interactions.module.css";
   appearance: none;
   flex-shrink: 0;
   width: 17px;
@@ -57,7 +57,7 @@
 }
 
 .checkbox:checked::after {
-  content: '✓';
+  content: "✓";
   position: absolute;
   inset: 0;
   display: flex;

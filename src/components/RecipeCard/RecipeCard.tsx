@@ -1,15 +1,16 @@
-import { Image, Typography } from '@akli-dev/ui'
-import ProcessingPlaceholder from '@components/ProcessingPlaceholder'
-import { recipeImageUrl, type RecipeIndex } from '@models/recipe'
-import type { FC } from 'react'
-import { Link } from 'react-router-dom'
-import styles from './RecipeCard.module.css'
+import { Image, Typography } from "@akli-dev/ui";
+import ProcessingPlaceholder from "@components/ProcessingPlaceholder";
+import { recipeImageUrl, type RecipeIndex } from "@models/recipe";
+import type { FC } from "react";
+import { Link } from "react-router-dom";
+
+import styles from "./RecipeCard.module.css";
 
 export interface RecipeCardProps {
-  recipe: RecipeIndex
-  eager?: boolean
-  hideTags?: boolean
-  hideMeta?: boolean
+  recipe: RecipeIndex;
+  eager?: boolean;
+  hideTags?: boolean;
+  hideMeta?: boolean;
 }
 
 const RecipeCard: FC<RecipeCardProps> = ({
@@ -18,7 +19,7 @@ const RecipeCard: FC<RecipeCardProps> = ({
   hideTags = false,
   hideMeta = false,
 }) => {
-  const thumbnailSrc = recipeImageUrl(recipe.slug, 'cover', 'thumb')
+  const thumbnailSrc = recipeImageUrl(recipe.slug, "cover", "thumb");
 
   return (
     <article className={styles.card}>
@@ -64,7 +65,7 @@ const RecipeCard: FC<RecipeCardProps> = ({
         )}
       </div>
     </article>
-  )
-}
+  );
+};
 
-export default RecipeCard
+export default RecipeCard;

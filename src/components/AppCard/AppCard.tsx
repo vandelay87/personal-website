@@ -1,34 +1,25 @@
-import { Image, Typography, type ImageProps } from '@akli-dev/ui'
-import Tag from '@components/Tag'
-import type { FC } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
-import { isExternalHref } from '../../utils/url'
-import styles from './AppCard.module.css'
+import { Image, Typography, type ImageProps } from "@akli-dev/ui";
+import Tag from "@components/Tag";
+import type { FC } from "react";
+import { Link as RouterLink } from "react-router-dom";
+
+import { isExternalHref } from "../../utils/url";
+
+import styles from "./AppCard.module.css";
 
 export interface AppCardProps {
-  title: string
-  description: string
-  href: string
-  image: ImageProps
-  tag?: string
+  title: string;
+  description: string;
+  href: string;
+  image: ImageProps;
+  tag?: string;
 }
 
-const AppCard: FC<AppCardProps> = ({
-  title,
-  description,
-  href,
-  image,
-  tag,
-}) => {
+const AppCard: FC<AppCardProps> = ({ title, description, href, image, tag }) => {
   const content = (
     <>
       <div className={styles.imageWrapper} aria-hidden="true">
-        <Image
-          {...image}
-          className={styles.imageScaled}
-          aspectRatio="16/9"
-          objectFit="cover"
-        />
+        <Image {...image} className={styles.imageScaled} aspectRatio="16/9" objectFit="cover" />
       </div>
 
       {/* Sibling of imageWrapper, not nested in it — imageWrapper is
@@ -55,7 +46,7 @@ const AppCard: FC<AppCardProps> = ({
         <span className={styles.openApp}>Open app</span>
       </div>
     </>
-  )
+  );
 
   if (isExternalHref(href)) {
     return (
@@ -64,7 +55,7 @@ const AppCard: FC<AppCardProps> = ({
           {content}
         </a>
       </article>
-    )
+    );
   }
 
   return (
@@ -73,7 +64,7 @@ const AppCard: FC<AppCardProps> = ({
         {content}
       </RouterLink>
     </article>
-  )
-}
+  );
+};
 
-export default AppCard
+export default AppCard;

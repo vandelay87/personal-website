@@ -1,2 +1,2 @@
-export { default } from './IngredientList'
-export type { IngredientListProps } from './IngredientList'
+export { default } from "./IngredientList";
+export type { IngredientListProps } from "./IngredientList";

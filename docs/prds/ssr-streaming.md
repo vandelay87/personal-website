@@ -80,28 +80,26 @@ The head HTML (meta tags) must be written before the stream starts, since it's i
 The handler wraps with `awslambda.streamifyResponse` to enable streaming:
 
 ```typescript
-import * as awslambda from 'awslambda'
+import * as awslambda from "awslambda";
 
-export const handler = awslambda.streamifyResponse(
-  async (event, responseStream, context) => {
-    // Write HTTP metadata
-    const metadata = {
-      statusCode: 200,
-      headers: { 'Content-Type': 'text/html; charset=utf-8' },
-    }
-    responseStream = awslambda.HttpResponseStream.from(responseStream, metadata)
+export const handler = awslambda.streamifyResponse(async (event, responseStream, context) => {
+  // Write HTTP metadata
+  const metadata = {
+    statusCode: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  };
+  responseStream = awslambda.HttpResponseStream.from(responseStream, metadata);
 
-    // Write head HTML
-    responseStream.write(headHtml)
+  // Write head HTML
+  responseStream.write(headHtml);
 
-    // Pipe React stream
-    const { pipe } = renderToPipeableStream(app, {
-      onShellReady() {
-        pipe(responseStream)
-      },
-    })
-  }
-)
+  // Pipe React stream
+  const { pipe } = renderToPipeableStream(app, {
+    onShellReady() {
+      pipe(responseStream);
+    },
+  });
+});
 ```
 
 ### Suspense and `React.lazy` in SSR

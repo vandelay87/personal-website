@@ -1,2 +1,2 @@
-export { default } from './StateBox'
-export type { StateBoxAction, StateBoxProps } from './StateBox'
+export { default } from "./StateBox";
+export type { StateBoxAction, StateBoxProps } from "./StateBox";

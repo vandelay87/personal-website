@@ -1,30 +1,30 @@
-import Toast from '@components/Toast'
-import { render, screen, fireEvent } from '@testing-library/react'
+import Toast from "@components/Toast";
+import { render, screen, fireEvent } from "@testing-library/react";
 
-describe('Toast', () => {
-  let mockOnDismiss = vi.fn()
+describe("Toast", () => {
+  let mockOnDismiss = vi.fn();
 
   beforeEach(() => {
-    mockOnDismiss = vi.fn()
-  })
+    mockOnDismiss = vi.fn();
+  });
 
-  it('renders its message text', () => {
-    render(<Toast tone="success">Recipe saved</Toast>)
+  it("renders its message text", () => {
+    render(<Toast tone="success">Recipe saved</Toast>);
 
-    expect(screen.getByText('Recipe saved')).toBeInTheDocument()
-  })
+    expect(screen.getByText("Recipe saved")).toBeInTheDocument();
+  });
 
-  it('is a single button so the whole pill is clickable to dismiss', () => {
+  it("is a single button so the whole pill is clickable to dismiss", () => {
     render(
       <Toast tone="success" onDismiss={mockOnDismiss}>
         Recipe saved
-      </Toast>
-    )
+      </Toast>,
+    );
 
-    const toast = screen.getByRole('button', { name: /recipe saved/i })
+    const toast = screen.getByRole("button", { name: /recipe saved/i });
 
-    fireEvent.click(toast)
+    fireEvent.click(toast);
 
-    expect(mockOnDismiss).toHaveBeenCalledTimes(1)
-  })
-})
+    expect(mockOnDismiss).toHaveBeenCalledTimes(1);
+  });
+});

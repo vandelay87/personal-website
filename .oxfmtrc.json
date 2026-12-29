@@ -1,0 +1,5 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "sortImports": true,
+  "ignorePatterns": ["pnpm-lock.yaml", "docs/design/paper/", "src/pages/Blog/posts/*.mdx"]
+}

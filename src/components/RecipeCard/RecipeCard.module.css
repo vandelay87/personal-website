@@ -108,7 +108,7 @@
    design has no separate hover color for the title text — only the
    card-level lift/shadow/zoom — so none is added here either. */
 .titleLink::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
 }
