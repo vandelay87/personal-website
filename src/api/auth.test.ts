@@ -67,7 +67,7 @@ describe('login', () => {
       })
     )
 
-    await expect(login('user@example.com', 'wrong')).rejects.toThrow()
+    await expect(login('user@example.com', 'wrong')).rejects.toThrow('401 Unauthorized')
   })
 })
 

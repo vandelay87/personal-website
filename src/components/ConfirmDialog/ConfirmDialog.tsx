@@ -97,7 +97,7 @@ const ConfirmDialog: FC<ConfirmDialogProps> = ({
     // descendant) from a click inside the dialog's content; Escape/close is
     // handled natively by <dialog>. There is no interactive-element
     // alternative for this check.
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
     <dialog
       ref={dialogRef}
       aria-labelledby={TITLE_ID}

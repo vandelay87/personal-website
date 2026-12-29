@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, it, expect, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import BlogPost from './BlogPost'
-import { HERO_IMAGE_SIZES, type PostMeta } from './posts'
+import { HERO_IMAGE_SIZES, type lazyPosts, type PostMeta } from './posts'
 
 const mockPosts = await vi.hoisted(async () => {
   const { testPostHero } = await import('./posts/fixtures')
@@ -70,10 +70,10 @@ const createLazyPost = (content: string, hasExternalLink = false) =>
     })
   )
 
-const mockLazyPosts = vi.hoisted(() => ({}) as Record<string, unknown>)
+const mockLazyPosts = vi.hoisted(() => ({}) as typeof lazyPosts)
 
-vi.mock('./posts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./posts')>()),
+vi.mock(import('./posts'), async (importOriginal) => ({
+  ...(await importOriginal()),
   posts: mockPosts,
   getPost: (slug: string) => mockPosts.find((p: PostMeta) => p.slug === slug),
   lazyPosts: mockLazyPosts,

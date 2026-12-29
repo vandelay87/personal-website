@@ -9,7 +9,7 @@ const Bomb = ({ message }: { message: string }) => {
 describe('ErrorBoundary', () => {
   it('renders children when nothing throws', () => {
     render(
-      <ErrorBoundary fallback={() => <p>fallback</p>}>
+      <ErrorBoundary renderFallback={() => <p>fallback</p>}>
         <p>content</p>
       </ErrorBoundary>
     )
@@ -23,7 +23,7 @@ describe('ErrorBoundary', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     render(
-      <ErrorBoundary fallback={(error) => <p>Caught: {error.message}</p>}>
+      <ErrorBoundary renderFallback={(error) => <p>Caught: {error.message}</p>}>
         <Bomb message="boom" />
       </ErrorBoundary>
     )
@@ -36,7 +36,7 @@ describe('ErrorBoundary', () => {
     const onError = vi.fn()
 
     render(
-      <ErrorBoundary fallback={() => <p>fallback</p>} onError={onError}>
+      <ErrorBoundary renderFallback={() => <p>fallback</p>} onError={onError}>
         <Bomb message="boom" />
       </ErrorBoundary>
     )

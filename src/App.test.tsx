@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect, vi } from 'vitest'
 
-vi.mock('@akli-dev/ui', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@akli-dev/ui')>()
+vi.mock(import('@akli-dev/ui'), async (importOriginal) => {
+  const actual = await importOriginal()
   return {
     ...actual,
     Header: () => <div data-testid="header-mock">Header</div>,

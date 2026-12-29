@@ -22,8 +22,8 @@ const mockPostData = await vi.hoisted(async () => ({
   },
 }))
 
-vi.mock('./pages/Blog/posts/index', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./pages/Blog/posts/index')>()),
+vi.mock(import('./pages/Blog/posts/index'), async (importOriginal) => ({
+  ...(await importOriginal()),
   posts: [mockPostData.testPost, mockPostData.testPostNoImage],
   getPost: (slug: string) =>
     [mockPostData.testPost, mockPostData.testPostNoImage].find(

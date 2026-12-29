@@ -40,7 +40,7 @@ export default function ScrollToTop() {
     // POP -> PUSH on that first such change, and if it were a dependency
     // this effect would spuriously re-run (and scroll to top) for that one
     // change alone, even though neither pathname nor hash actually changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [pathname, hash])
 
   return null

@@ -133,6 +133,7 @@ export const render = async (
     const { pipe } = renderToPipeableStream(
       <AuthProvider>
         <ToastProvider>
+          {/* oxlint-disable-next-line react/jsx-no-constructed-context-values */}
           <RecipeDataContext.Provider value={data ?? {}}>
             <StaticRouterProvider router={router} context={context} />
           </RecipeDataContext.Provider>

@@ -85,8 +85,8 @@ const autosaveControls: AutosaveMockControls = {
   callCount: 0,
 }
 
-vi.mock('@hooks/useAutosave', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@hooks/useAutosave')>()
+vi.mock(import('@hooks/useAutosave'), async (importOriginal) => {
+  const actual = await importOriginal()
   const { useState, useRef } = await import('react')
 
   const useAutosaveMock = <T extends { dirty: boolean }>(

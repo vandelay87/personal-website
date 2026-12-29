@@ -352,7 +352,7 @@ describe('entry-server render', () => {
       try {
         const { render: renderWithError } = await import('./entry-server')
 
-        await expect(renderWithError('/')).rejects.toThrow()
+        await expect(renderWithError('/')).rejects.toThrow('Simulated render crash')
       } finally {
         vi.doUnmock('./routes')
         vi.resetModules()

@@ -16,16 +16,16 @@ import {
 
 import { useImageProcessingPoll } from './useImageProcessingPoll'
 
-vi.mock('@api/auth', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@api/auth')>()
+vi.mock(import('@api/auth'), async (importOriginal) => {
+  const actual = await importOriginal()
   return {
     ...actual,
     handleSessionError: vi.fn(),
   }
 })
 
-vi.mock('@api/recipes', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@api/recipes')>()
+vi.mock(import('@api/recipes'), async (importOriginal) => {
+  const actual = await importOriginal()
   return {
     ...actual,
     fetchRecipeByIdAdmin: vi.fn(),
@@ -33,8 +33,8 @@ vi.mock('@api/recipes', async (importOriginal) => {
 })
 
 // Mock useNavigate so the hook can resolve it without a router.
-vi.mock('react-router-dom', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router-dom')>()
+vi.mock(import('react-router-dom'), async (importOriginal) => {
+  const actual = await importOriginal()
   return {
     ...actual,
     useNavigate: () => navigateMock,

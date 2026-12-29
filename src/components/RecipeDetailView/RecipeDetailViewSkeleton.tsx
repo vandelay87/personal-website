@@ -112,10 +112,12 @@ const RecipeDetailViewSkeleton: FC<RecipeDetailViewSkeletonProps> = ({
         </p>
         <ol className={stepStyles.list}>
           {STEP_LINES.map((lines, index) => (
+            // oxlint-disable-next-line react/no-array-index-key
             <li key={index} className={stepStyles.item}>
               <div className={stepStyles.content}>
                 <Typography variant="body" className={stepStyles.text}>
                   {lines.map((width, lineIndex) => (
+                    // oxlint-disable-next-line react/no-array-index-key
                     <Skeleton key={lineIndex} shape="text" width={width} />
                   ))}
                 </Typography>

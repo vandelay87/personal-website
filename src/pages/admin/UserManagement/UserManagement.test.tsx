@@ -21,7 +21,7 @@ vi.mock('@api/users', () => ({
   fetchUsers: vi.fn(),
   inviteUser: vi.fn(),
   removeUser: vi.fn(),
-  UserExistsError: class UserExistsError extends Error {
+  UserExistsError: class extends Error {
     constructor(message = 'User already exists') {
       super(message)
       this.name = 'UserExistsError'

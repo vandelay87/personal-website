@@ -1,7 +1,7 @@
 import { statSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 import { glob } from 'glob'
-import { Plugin } from 'vite'
+import type { Plugin } from 'vite'
 
 interface RouteConfig {
   priority?: number

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import AppCard, { AppCardProps } from './AppCard'
+import AppCard, { type AppCardProps } from './AppCard'
 
 describe('AppCard', () => {
   beforeEach(() => {

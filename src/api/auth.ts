@@ -77,11 +77,11 @@ export const isSessionError = (err: unknown): boolean => {
 
 export const handleSessionError = (
   err: unknown,
-  logout: () => void,
+  onLogout: () => void,
   navigate: (path: string) => void
 ): boolean => {
   if (!isSessionError(err)) return false
-  logout()
+  onLogout()
   navigate('/admin/login')
   return true
 }
@@ -93,14 +93,14 @@ export const handleSessionError = (
 export const withSessionRecovery = async <T>(
   fetchFn: (token: string) => Promise<T>,
   getAccessToken: () => Promise<string>,
-  logout: () => void,
+  onLogout: () => void,
   navigate: (path: string) => void
 ): Promise<T> => {
   try {
     const token = await getAccessToken()
     return await fetchFn(token)
   } catch (err) {
-    if (handleSessionError(err, logout, navigate)) {
+    if (handleSessionError(err, onLogout, navigate)) {
       return new Promise<never>(() => {})
     }
     throw err

@@ -21,6 +21,7 @@ const RecipeSteps: FC<RecipeStepsProps> = ({ steps, slug }) => (
             .split('\n')
             .filter((line) => line.trim())
             .map((line, lineIdx) => (
+              // oxlint-disable-next-line react/no-array-index-key
               <Typography key={lineIdx} variant="body" className={styles.text}>
                 {line}
               </Typography>

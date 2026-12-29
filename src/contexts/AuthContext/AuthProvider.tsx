@@ -56,7 +56,7 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
         // localStorage during the client's hydration render itself and
         // mismatch the server-rendered (always logged-out) markup — this
         // has to resolve after hydration completes, not during it.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // oxlint-disable-next-line react/set-state-in-effect
         setUser(decoded)
         setIsAuthenticated(true)
       } else {

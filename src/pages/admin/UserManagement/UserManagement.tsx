@@ -117,6 +117,7 @@ const UserManagementLoading = () => (
     />
     <ul className={styles.list} aria-hidden="true">
       {SKELETON_ROWS.map((row, index) => (
+        // oxlint-disable-next-line react/no-array-index-key
         <li key={index} className={styles.row}>
           <div className={styles.rowMain}>
             <Skeleton shape="circle" width="36px" />
@@ -432,7 +433,7 @@ const UserManagement = () => {
   return (
     <ErrorBoundary
       key={retryKey}
-      fallback={() => <UserManagementError onRetry={refresh} />}
+      renderFallback={() => <UserManagementError onRetry={refresh} />}
     >
       <Suspense fallback={<UserManagementLoading />}>
         <UserManagementContent resource={resource} onRefresh={refresh} />

@@ -14,8 +14,8 @@ vi.mock('@api/recipes', () => ({
 
 // Four posts, newest first (the order `posts` guarantees), so the Home blog
 // section has more posts than it may show.
-vi.mock('../Blog/posts', async (importOriginal) => {
-  const original = await importOriginal<typeof import('../Blog/posts')>()
+vi.mock(import('../Blog/posts'), async (importOriginal) => {
+  const original = await importOriginal()
   const post = (slug: string, title: string, date: string): PostMeta => ({
     slug,
     title,

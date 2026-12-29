@@ -508,7 +508,7 @@ const RecipeEditor: FC = () => {
       updatedAt: '',
       status: form.mode,
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [
     form.id,
     form.coverImageAlt,

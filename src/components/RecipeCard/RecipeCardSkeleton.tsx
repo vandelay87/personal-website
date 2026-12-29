@@ -44,6 +44,7 @@ const RecipeCardSkeleton: FC<RecipeCardSkeletonProps> = ({
     <div className={styles.body}>
       <Typography variant="heading3" as="h2" className={styles.title}>
         {TITLE_LINES[index % TITLE_LINES.length].map((width, line) => (
+          // oxlint-disable-next-line react/no-array-index-key
           <Skeleton key={line} shape="text" width={width} />
         ))}
       </Typography>

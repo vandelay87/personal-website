@@ -121,7 +121,7 @@ const RecipeListContent = ({
       showToast('Access denied', 'error')
       navigate(location.pathname, { replace: true, state: null })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   const handlePublish = async (recipe: Recipe) => {
@@ -300,6 +300,7 @@ const RecipeListLoading = () => (
     <RecipeListHeader subtitle="Loading recipes…" loading />
     <ul className={styles.list} aria-hidden="true">
       {SKELETON_ROWS.map((row, index) => (
+        // oxlint-disable-next-line react/no-array-index-key
         <li key={index} className={styles.row}>
           <div className={styles.rowMain}>
             <div className={`${styles.rowTop} ${styles.skeletonRowTop}`}>
@@ -327,6 +328,7 @@ const RecipeListLoading = () => (
           </div>
           <div className={styles.rowActions}>
             {SKELETON_ACTIONS.map((action, actionIndex) => (
+              // oxlint-disable-next-line react/no-array-index-key
               <Skeleton key={actionIndex} {...action} radius="var(--radius)" />
             ))}
           </div>
@@ -351,7 +353,7 @@ const RecipeList = () => {
   return (
     <ErrorBoundary
       key={retryKey}
-      fallback={() => <RecipeListError onRetry={refresh} />}
+      renderFallback={() => <RecipeListError onRetry={refresh} />}
     >
       <Suspense fallback={<RecipeListLoading />}>
         <RecipeListContent resource={resource} onRefresh={refresh} />

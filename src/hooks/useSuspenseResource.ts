@@ -19,7 +19,7 @@ export const useSuspenseResource = <T>(
   const [retryKey, setRetryKey] = useState(0)
   // Only retryKey should force a refetch — fetcher's identity changing
   // shouldn't retrigger it.
-  const resource = useMemo(() => fetcher(), [retryKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const resource = useMemo(() => fetcher(), [retryKey]) // oxlint-disable-line react/exhaustive-deps
 
   return {
     resource,

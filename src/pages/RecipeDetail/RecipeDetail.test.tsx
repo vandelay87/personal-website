@@ -54,6 +54,7 @@ const mockRecipe: Recipe = {
 
 const renderRecipeDetail = (recipe?: Recipe) =>
   render(
+    // oxlint-disable-next-line react/jsx-no-constructed-context-values
     <RecipeDataContext.Provider value={{ recipe }}>
       <MemoryRouter initialEntries={['/recipes/test-recipe']}>
         <Routes>
@@ -183,6 +184,7 @@ describe('RecipeDetail page', () => {
     vi.mocked(fetchRecipe).mockResolvedValue(otherRecipe)
 
     render(
+      // oxlint-disable-next-line react/jsx-no-constructed-context-values
       <RecipeDataContext.Provider value={{ recipe: mockRecipe }}>
         <MemoryRouter initialEntries={['/recipes/test-recipe']}>
           <Link to="/recipes/other-recipe">Go to other recipe</Link>

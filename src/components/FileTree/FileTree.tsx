@@ -47,8 +47,8 @@ const renderNodes = (nodes: TreeNode[], isRoot: boolean): ReactNode => {
 
   return (
     <List className={isRoot ? styles.rootList : styles.list}>
-      {nodes.map((node, index) => (
-        <ListItem key={`${node.name}-${index}`} className={styles.item}>
+      {nodes.map((node) => (
+        <ListItem key={node.name} className={styles.item}>
           <span>
             <span aria-hidden="true">{node.isFolder ? '📁 ' : '📄 '}</span>
             {node.name}

@@ -72,9 +72,7 @@ const main = async (): Promise<void> => {
     console.log('No unprocessed .webp files found in public/blog/<post-slug>/.')
   }
 
-  for (const sourcePath of sources) {
-    await resizeOne(sourcePath)
-  }
+  await Promise.all(sources.map(resizeOne))
 
   await writeDimensionsManifest()
 }

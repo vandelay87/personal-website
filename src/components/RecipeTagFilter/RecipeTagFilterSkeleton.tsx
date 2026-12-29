@@ -21,6 +21,7 @@ const RecipeTagFilterSkeleton: FC = () => (
     {CHIP_WIDTHS.map((width, index) => (
       // 24px: the rendered height of a Tag chip.
       <Skeleton
+        // oxlint-disable-next-line react/no-array-index-key
         key={index}
         width={`${width}px`}
         height="24px"

@@ -12,10 +12,12 @@ export interface TagInputProps {
   placeholder?: string
 }
 
+const NO_TAGS: string[] = []
+
 const TagInput: FC<TagInputProps> = ({
   tags,
   onChange,
-  existingTags = [],
+  existingTags = NO_TAGS,
   inputId,
   placeholder,
 }) => {
@@ -123,7 +125,7 @@ const TagInput: FC<TagInputProps> = ({
               // Keyboard selection is handled by the input's own onKeyDown (Enter
               // selects filtered[highlightedIndex] via the same addTag call); DOM
               // focus never leaves the input, per the WAI-ARIA combobox pattern.
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
               <li
                 key={tag}
                 id={`${listboxId}-option-${index}`}

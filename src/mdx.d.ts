@@ -8,7 +8,7 @@ declare module '*.mdx' {
   import type { ComponentType, ReactNode, JSX } from 'react'
 
   export interface MDXComponents {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
     [key: string]: ComponentType<any>
   }
 

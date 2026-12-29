@@ -182,7 +182,7 @@ const Recipes: FC = () => {
   return (
     <ErrorBoundary
       key={retryKey}
-      fallback={() => <RecipesError onRetry={refresh} />}
+      renderFallback={() => <RecipesError onRetry={refresh} />}
     >
       <Suspense fallback={<RecipesLoading />}>
         <RecipesContent resource={resource} />
