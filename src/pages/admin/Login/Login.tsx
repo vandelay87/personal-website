@@ -5,13 +5,12 @@ import type { AuthChallenge } from "@models/auth";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+import { isRecord } from "../../../utils/guards";
+
 import styles from "./Login.module.css";
 
 const isChallenge = (result: unknown): result is AuthChallenge =>
-  typeof result === "object" &&
-  result !== null &&
-  "challengeName" in result &&
-  (result as AuthChallenge).challengeName === "NEW_PASSWORD_REQUIRED";
+  isRecord(result) && result.challengeName === "NEW_PASSWORD_REQUIRED";
 
 const Login = () => {
   const { login } = useAuth();

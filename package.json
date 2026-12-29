@@ -46,6 +46,7 @@
     "@vitest/coverage-v8": "^4.1.11",
     "glob": "^15.0.5",
     "jsdom": "^31.3.0",
+    "mdast-util-mdxjs-esm": "^2.0.1",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.100.0",
     "oxlint-tsgolint": "^7.1.2000",

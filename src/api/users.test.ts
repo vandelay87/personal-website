@@ -50,9 +50,9 @@ describe("fetchUsers", () => {
     expect(fetch).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
-        headers: expect.objectContaining({
+        headers: {
           Authorization: "Bearer token-123",
-        }),
+        },
       }),
     );
   });
@@ -74,9 +74,10 @@ describe("inviteUser", () => {
       expect.any(String),
       expect.objectContaining({
         method: "POST",
-        headers: expect.objectContaining({
+        headers: {
+          "Content-Type": "application/json",
           Authorization: "Bearer token-123",
-        }),
+        },
         body: JSON.stringify({ email: "new@example.com", role: "editor" }),
       }),
     );
@@ -114,9 +115,9 @@ describe("removeUser", () => {
       expect.stringContaining("u1"),
       expect.objectContaining({
         method: "DELETE",
-        headers: expect.objectContaining({
+        headers: {
           Authorization: "Bearer token-123",
-        }),
+        },
       }),
     );
   });

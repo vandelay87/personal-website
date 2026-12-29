@@ -75,6 +75,9 @@ importers:
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
+      mdast-util-mdxjs-esm:
+        specifier: ^2.0.1
+        version: 2.0.1
       oxfmt:
         specifier: ^0.84.0
         version: 0.84.0

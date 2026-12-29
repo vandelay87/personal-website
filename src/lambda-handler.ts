@@ -6,7 +6,7 @@ import { getRecipeSlugForPath, isKnownRoute, normalisePath } from "./meta";
 
 export const handler = awslambda.streamifyResponse(
   async (event: Record<string, unknown>, responseStream: Writable, _context: unknown) => {
-    let rawPath = (event.rawPath as string) || "/";
+    let rawPath = typeof event.rawPath === "string" && event.rawPath ? event.rawPath : "/";
     // CloudFront defaultRootObject rewrites / to /index.html
     if (rawPath === "/index.html") rawPath = "/";
     const path = normalisePath(rawPath);

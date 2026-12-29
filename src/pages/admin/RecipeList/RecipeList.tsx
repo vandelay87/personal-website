@@ -25,6 +25,7 @@ import { Suspense, use, useEffect, useMemo, useState, type ReactNode } from "rea
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useSuspenseResource } from "../../../hooks/useSuspenseResource";
+import { isRecord } from "../../../utils/guards";
 import { pluralize } from "../../../utils/pluralize";
 import { relativeUpdatedLabel } from "../../../utils/relativeTime";
 
@@ -100,8 +101,8 @@ const RecipeListContent = ({
   );
 
   useEffect(() => {
-    const state = location.state as { accessDenied?: boolean } | null;
-    if (state?.accessDenied) {
+    const state: unknown = location.state;
+    if (isRecord(state) && state.accessDenied === true) {
       showToast("Access denied", "error");
       void navigate(location.pathname, { replace: true, state: null });
     }

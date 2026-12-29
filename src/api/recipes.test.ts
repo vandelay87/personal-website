@@ -219,9 +219,9 @@ describe("authenticated recipe endpoints", () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/me/recipes"),
         expect.objectContaining({
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -245,10 +245,10 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/drafts"),
         expect.objectContaining({
           method: "POST",
-          headers: expect.objectContaining({
+          headers: {
             "Content-Type": "application/json",
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -286,9 +286,9 @@ describe("authenticated recipe endpoints", () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/recipes/admin"),
         expect.objectContaining({
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -325,9 +325,9 @@ describe("authenticated recipe endpoints", () => {
       expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining("/recipes/admin/r1"),
         expect.objectContaining({
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -379,9 +379,10 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1"),
         expect.objectContaining({
           method: "PATCH",
-          headers: expect.objectContaining({
+          headers: {
+            "Content-Type": "application/json",
             Authorization: "Bearer token-123",
-          }),
+          },
           body: JSON.stringify(data),
         }),
       );
@@ -406,9 +407,9 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1/publish"),
         expect.objectContaining({
           method: "PATCH",
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -442,9 +443,9 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1/unpublish"),
         expect.objectContaining({
           method: "PATCH",
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -479,9 +480,9 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/r1"),
         expect.objectContaining({
           method: "DELETE",
-          headers: expect.objectContaining({
+          headers: {
             Authorization: "Bearer token-123",
-          }),
+          },
         }),
       );
     });
@@ -507,9 +508,10 @@ describe("authenticated recipe endpoints", () => {
         expect.stringContaining("/recipes/images/upload-url"),
         expect.objectContaining({
           method: "POST",
-          headers: expect.objectContaining({
+          headers: {
+            "Content-Type": "application/json",
             Authorization: "Bearer token-123",
-          }),
+          },
           body: JSON.stringify(params),
         }),
       );

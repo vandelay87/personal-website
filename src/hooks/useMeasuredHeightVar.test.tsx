@@ -2,16 +2,18 @@ import { act, render } from "@testing-library/react";
 import type { FC } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { makeResizeObserverEntry } from "../../tests/resizeObserverEntry";
 import { useMeasuredHeightVar } from "./useMeasuredHeightVar";
 
 // The shared MockResizeObserver in tests/setup.ts fires its callback exactly
 // once, synchronously, from `observe()` — it can't simulate a second resize.
 // This local mock captures the callback so tests can fire it repeatedly with
 // controlled entries.
-class ControllableResizeObserver {
+class ControllableResizeObserver implements ResizeObserver {
   static instances: ControllableResizeObserver[] = [];
   callback: ResizeObserverCallback;
   observe = vi.fn();
+  unobserve = vi.fn();
   disconnect = vi.fn();
 
   constructor(callback: ResizeObserverCallback) {
@@ -19,21 +21,19 @@ class ControllableResizeObserver {
     ControllableResizeObserver.instances.push(this);
   }
 
-  fire(entry: Partial<ResizeObserverEntry>) {
-    this.callback([entry as ResizeObserverEntry], this as unknown as ResizeObserver);
+  fire(entry: ResizeObserverEntry) {
+    this.callback([entry], this);
   }
 }
 
 const originalResizeObserver = window.ResizeObserver;
 
-const makeEntry = (blockSize: number, element: Element): Partial<ResizeObserverEntry> => ({
-  target: element,
-  borderBoxSize: [{ blockSize, inlineSize: 0 }],
-});
+const makeEntry = (blockSize: number, element: Element): ResizeObserverEntry =>
+  makeResizeObserverEntry(element, blockSize);
 
 beforeEach(() => {
   ControllableResizeObserver.instances = [];
-  window.ResizeObserver = ControllableResizeObserver as unknown as typeof ResizeObserver;
+  window.ResizeObserver = ControllableResizeObserver;
 });
 
 afterEach(() => {

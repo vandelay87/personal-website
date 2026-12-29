@@ -60,38 +60,46 @@ export const extractPlainText = (
 // regardless of which named export is referenced. Sourcing this metadata
 // outside the module graph entirely is what lets each post's content
 // actually code-split.
-export const blogPostsMeta = (postsDir: string): Plugin => ({
-  name: "blog-posts-meta",
-  resolveId(id) {
-    if (id === VIRTUAL_MODULE_ID) return RESOLVED_VIRTUAL_MODULE_ID;
-    return undefined;
-  },
-  load(id) {
-    if (id !== RESOLVED_VIRTUAL_MODULE_ID) return undefined;
+export const resolveBlogPostsMetaId = (id: string): string | undefined =>
+  id === VIRTUAL_MODULE_ID ? RESOLVED_VIRTUAL_MODULE_ID : undefined;
 
-    const files = readdirSync(postsDir).filter((file) => file.endsWith(".mdx"));
-    const frontmatterMap: Record<string, PostFrontmatter> = {};
-    const readingTimeMap: Record<string, number> = {};
+export const loadBlogPostsMeta = (
+  postsDir: string,
+  id: string,
+  addWatchFile: (file: string) => void,
+): string | undefined => {
+  if (id !== RESOLVED_VIRTUAL_MODULE_ID) return undefined;
 
-    for (const file of files) {
-      const filePath = join(postsDir, file);
-      this.addWatchFile(filePath);
+  const files = readdirSync(postsDir).filter((file) => file.endsWith(".mdx"));
+  const frontmatterMap: Record<string, PostFrontmatter> = {};
+  const readingTimeMap: Record<string, number> = {};
 
-      const raw = readFileSync(filePath, "utf-8");
-      const key = `./${file}`;
-      const frontmatterMatch = matchFrontmatterBlock(raw);
-      try {
-        frontmatterMap[key] = validateFrontmatter(parseFrontmatter(raw, frontmatterMatch));
-      } catch (error) {
-        throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, {
-          cause: error,
-        });
-      }
-      readingTimeMap[key] = calculateReadingTime(extractPlainText(raw, frontmatterMatch));
+  for (const file of files) {
+    const filePath = join(postsDir, file);
+    addWatchFile(filePath);
+
+    const raw = readFileSync(filePath, "utf-8");
+    const key = `./${file}`;
+    const frontmatterMatch = matchFrontmatterBlock(raw);
+    try {
+      frontmatterMap[key] = validateFrontmatter(parseFrontmatter(raw, frontmatterMatch));
+    } catch (error) {
+      throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, {
+        cause: error,
+      });
     }
+    readingTimeMap[key] = calculateReadingTime(extractPlainText(raw, frontmatterMatch));
+  }
 
-    return `export const frontmatterMap = ${JSON.stringify(frontmatterMap)}
+  return `export const frontmatterMap = ${JSON.stringify(frontmatterMap)}
 export const readingTimeMap = ${JSON.stringify(readingTimeMap)}
 `;
+};
+
+export const blogPostsMeta = (postsDir: string): Plugin => ({
+  name: "blog-posts-meta",
+  resolveId: (id) => resolveBlogPostsMetaId(id),
+  load(id) {
+    return loadBlogPostsMeta(postsDir, id, (file) => this.addWatchFile(file));
   },
 });

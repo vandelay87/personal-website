@@ -2,6 +2,8 @@ import { List, ListItem } from "@akli-dev/ui";
 import type { Ingredient } from "@models/recipe";
 import { useState, type FC } from "react";
 
+import { isRecord, isStringArray } from "../../utils/guards";
+
 import styles from "./RecipeIngredients.module.css";
 
 export interface RecipeIngredientsProps {
@@ -38,9 +40,10 @@ const loadChecked = (slug?: string): Set<string> => {
   try {
     const raw = localStorage.getItem(storageKey(slug));
     if (!raw) return new Set();
-    const parsed = JSON.parse(raw) as Partial<StoredIngredientsState>;
+    const parsed: unknown = JSON.parse(raw);
     if (
-      !Array.isArray(parsed.checked) ||
+      !isRecord(parsed) ||
+      !isStringArray(parsed.checked) ||
       typeof parsed.expiresAt !== "number" ||
       Date.now() > parsed.expiresAt
     ) {

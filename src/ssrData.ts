@@ -1,5 +1,11 @@
 import type { RecipeData } from "@contexts/RecipeDataContext";
 
+declare global {
+  interface Window {
+    __RECIPE_DATA__?: RecipeData;
+  }
+}
+
 const RECIPE_DATA_GLOBAL = "__RECIPE_DATA__";
 
 export const injectRecipeDataScript = (data: RecipeData): string => {
@@ -10,5 +16,5 @@ export const injectRecipeDataScript = (data: RecipeData): string => {
 
 export const readRecipeData = (): RecipeData => {
   if (typeof window === "undefined") return {};
-  return (window as unknown as Record<string, RecipeData | undefined>)[RECIPE_DATA_GLOBAL] ?? {};
+  return window.__RECIPE_DATA__ ?? {};
 };

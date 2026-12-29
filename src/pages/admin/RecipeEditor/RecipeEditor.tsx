@@ -143,26 +143,17 @@ const withStepIds = (steps: Step[]): Step[] =>
 const formReducer = (state: FormState, action: FormAction): FormState => {
   switch (action.type) {
     case "SET_FIELD": {
+      const next: FormState = { ...state, [action.field]: action.value, dirty: true };
       if (action.field === "slug") {
-        return {
-          ...state,
-          slug: action.value as string,
-          slugManuallyEdited: true,
-          dirty: true,
-        };
+        return { ...next, slugManuallyEdited: true };
       }
       if (action.field === "title" && !state.slugManuallyEdited) {
-        const title = action.value as string;
-        return { ...state, title, slug: sluggify(title), dirty: true };
+        return { ...next, slug: sluggify(next.title) };
       }
       if (action.field === "steps") {
-        return {
-          ...state,
-          steps: withStepIds(action.value as Step[]),
-          dirty: true,
-        };
+        return { ...next, steps: withStepIds(next.steps) };
       }
-      return { ...state, [action.field]: action.value, dirty: true };
+      return next;
     }
     case "LOAD_RECIPE":
       return recipeToFormState(action.recipe, action.freshDraft);

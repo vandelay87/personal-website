@@ -42,12 +42,8 @@ describe("remarkReadingTime", () => {
     const plugin = remarkReadingTime();
     plugin(tree);
 
-    const esmNode = tree.children[tree.children.length - 1] as unknown as {
-      type: string;
-      value: string;
-    };
-    expect(esmNode.type).toBe("mdxjsEsm");
-    expect(esmNode.value).toBe("export const readingTime = 1");
+    const esmNode = tree.children.at(-1);
+    expect(esmNode).toMatchObject({ type: "mdxjsEsm", value: "export const readingTime = 1" });
   });
 
   it("calculates reading time from multiple text nodes", () => {
@@ -69,11 +65,8 @@ describe("remarkReadingTime", () => {
     const plugin = remarkReadingTime();
     plugin(tree);
 
-    const esmNode = tree.children[tree.children.length - 1] as unknown as {
-      type: string;
-      value: string;
-    };
-    expect(esmNode.value).toBe("export const readingTime = 2");
+    const esmNode = tree.children.at(-1);
+    expect(esmNode).toMatchObject({ type: "mdxjsEsm", value: "export const readingTime = 2" });
   });
 
   it("returns 0 for a tree with no text nodes", () => {
@@ -85,10 +78,7 @@ describe("remarkReadingTime", () => {
     const plugin = remarkReadingTime();
     plugin(tree);
 
-    const esmNode = tree.children[tree.children.length - 1] as unknown as {
-      type: string;
-      value: string;
-    };
-    expect(esmNode.value).toBe("export const readingTime = 0");
+    const esmNode = tree.children.at(-1);
+    expect(esmNode).toMatchObject({ type: "mdxjsEsm", value: "export const readingTime = 0" });
   });
 });
