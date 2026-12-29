@@ -241,7 +241,7 @@ describe("Admin UserManagement page", () => {
       const adminRow = screen.getByText("admin@akli.dev").closest("li");
       expect(adminRow).not.toBeNull();
 
-      const removeButton = within(adminRow as HTMLElement).queryByRole("button", {
+      const removeButton = within(adminRow!).queryByRole("button", {
         name: /remove/i,
       });
       expect(removeButton).toBeNull();
@@ -252,7 +252,7 @@ describe("Admin UserManagement page", () => {
       await renderUserManagement();
 
       const contribRow = screen.getByText("contrib@akli.dev").closest("li");
-      const removeButton = within(contribRow as HTMLElement).getByRole("button", {
+      const removeButton = within(contribRow!).getByRole("button", {
         name: /remove/i,
       });
 
@@ -266,7 +266,7 @@ describe("Admin UserManagement page", () => {
       await renderUserManagement();
 
       const contribRow = screen.getByText("contrib@akli.dev").closest("li");
-      const removeButton = within(contribRow as HTMLElement).getByRole("button", {
+      const removeButton = within(contribRow!).getByRole("button", {
         name: /remove/i,
       });
       await user.click(removeButton);
@@ -316,7 +316,7 @@ describe("Admin UserManagement page", () => {
       const { container } = await renderUserManagement();
 
       const contribRow = screen.getByText("contrib@akli.dev").closest("li");
-      const removeButton = within(contribRow as HTMLElement).getByRole("button", {
+      const removeButton = within(contribRow!).getByRole("button", {
         name: /remove/i,
       });
       await user.click(removeButton);

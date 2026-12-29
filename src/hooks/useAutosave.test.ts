@@ -293,7 +293,7 @@ describe("useAutosave — debounce timing + lifecycle", () => {
   });
 
   it("fires with the latest state snapshot (stale-closure guard)", async () => {
-    const saveFn = vi.fn().mockResolvedValue(undefined);
+    const saveFn = vi.fn<(state: Draft) => Promise<void>>().mockResolvedValue(undefined);
 
     const { rerender } = renderHook(
       ({ state }: { state: Draft }) => useAutosave<Draft>(state, saveFn),
@@ -311,8 +311,7 @@ describe("useAutosave — debounce timing + lifecycle", () => {
     });
 
     expect(saveFn).toHaveBeenCalledTimes(1);
-    const [payload] = saveFn.mock.calls[0];
-    expect(payload.title).toBe("Latest");
+    expect(saveFn.mock.calls[0][0].title).toBe("Latest");
   });
 
   it("flushes the pending save immediately on visibilitychange → hidden", async () => {

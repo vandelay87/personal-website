@@ -295,8 +295,8 @@ describe("Admin RecipeList page", () => {
     expect(draftRow).not.toBeNull();
     expect(publishedRow).not.toBeNull();
 
-    expect(within(draftRow as HTMLElement).getByText(/draft/i)).toBeInTheDocument();
-    expect(within(publishedRow as HTMLElement).getByText(/^published$/i)).toBeInTheDocument();
+    expect(within(draftRow!).getByText(/draft/i)).toBeInTheDocument();
+    expect(within(publishedRow!).getByText(/^published$/i)).toBeInTheDocument();
   });
 
   describe("accessibility", () => {

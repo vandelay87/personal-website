@@ -54,7 +54,7 @@ describe("ToastProvider", () => {
         <TestConsumer />
       </ToastProvider>,
     );
-    const getLiveRegion = () => container.querySelector("[aria-live]") as HTMLElement;
+    const getLiveRegion = () => container.querySelector<HTMLElement>("[aria-live]");
 
     expect(getLiveRegion()).toHaveAttribute("aria-live", "polite");
 

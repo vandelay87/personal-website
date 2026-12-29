@@ -50,11 +50,11 @@ describe("ProcessingPlaceholder", () => {
   it("sizes its frame by aspectRatio and height and fills it with a hidden Skeleton", () => {
     const { container } = render(<ProcessingPlaceholder aspectRatio="16/9" height="120px" />);
 
-    const inner = container.querySelector(`.${styles.inner}`) as HTMLElement | null;
+    const inner = container.querySelector<HTMLElement>(`.${styles.inner}`);
     expect(inner).not.toBeNull();
     expect(inner).toHaveStyle({ aspectRatio: "16/9", height: "120px" });
 
-    const skeleton = inner?.firstElementChild as HTMLElement | null;
+    const skeleton = inner?.firstElementChild;
     expect(skeleton).not.toBeNull();
     expect(skeleton).toHaveAttribute("aria-hidden", "true");
     expect(skeleton).toHaveStyle({ height: "100%" });

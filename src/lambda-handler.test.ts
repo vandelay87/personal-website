@@ -12,7 +12,7 @@ interface CapturedMetadata {
 const createMockWritable = () => {
   const chunks: string[] = [];
   const writable = new Writable({
-    write(chunk, _encoding, callback) {
+    write(chunk: Buffer, _encoding, callback) {
       chunks.push(chunk.toString());
       callback();
     },

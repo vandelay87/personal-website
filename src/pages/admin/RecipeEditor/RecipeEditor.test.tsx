@@ -42,7 +42,7 @@ vi.mock("@contexts/AuthContext", () => ({
 interface AutosaveMockControls {
   lastArgs: {
     state: { dirty: boolean } | null;
-    saveFn: ((state: unknown, signal: AbortSignal) => Promise<void>) | null;
+    save: ((signal: AbortSignal) => Promise<void>) | null;
     options: { intervalMs?: number } | null;
   };
   setResult: (next: Partial<UseAutosaveResult>) => void;
@@ -55,7 +55,7 @@ interface AutosaveMockControls {
 }
 
 const autosaveControls: AutosaveMockControls = {
-  lastArgs: { state: null, saveFn: null, options: null },
+  lastArgs: { state: null, save: null, options: null },
   setResult: () => {},
   triggerSuccess: async () => {},
   reset: () => {},
@@ -82,7 +82,7 @@ vi.mock(import("@hooks/useAutosave"), async (importOriginal) => {
     autosaveControls.callCount += 1;
     autosaveControls.lastArgs = {
       state,
-      saveFn: saveFn as (state: unknown, signal: AbortSignal) => Promise<void>,
+      save: (signal) => saveFn(state, signal),
       options: options ?? null,
     };
     const [result, setResult] = useState<UseAutosaveResult>(autosaveControls.hookResult);
@@ -273,7 +273,7 @@ const renderEditor = (route = "/admin/recipes/new") => {
 describe("RecipeEditor page", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    autosaveControls.lastArgs = { state: null, saveFn: null, options: null };
+    autosaveControls.lastArgs = { state: null, save: null, options: null };
     autosaveControls.callCount = 0;
     autosaveControls.retryMock = vi.fn();
     autosaveControls.flushMock = vi.fn().mockResolvedValue(undefined);
@@ -448,7 +448,7 @@ describe("RecipeEditor page", () => {
       });
 
       expect(autosaveControls.lastArgs.options).toEqual({ intervalMs: 2000 });
-      expect(typeof autosaveControls.lastArgs.saveFn).toBe("function");
+      expect(typeof autosaveControls.lastArgs.save).toBe("function");
     });
 
     it("saveFn passed to useAutosave calls updateRecipe with the current recipe id", async () => {
@@ -458,13 +458,12 @@ describe("RecipeEditor page", () => {
         expect(createDraft).toHaveBeenCalled();
       });
       await waitFor(() => {
-        expect(autosaveControls.lastArgs.saveFn).not.toBeNull();
+        expect(autosaveControls.lastArgs.save).not.toBeNull();
       });
 
-      const saveFn = autosaveControls.lastArgs.saveFn!;
-      const state = autosaveControls.lastArgs.state as Record<string, unknown>;
+      const save = autosaveControls.lastArgs.save!;
       const controller = new AbortController();
-      await saveFn(state, controller.signal);
+      await save(controller.signal);
 
       expect(updateRecipe).toHaveBeenCalled();
       const callArgs = vi.mocked(updateRecipe).mock.calls[0];
@@ -584,7 +583,7 @@ describe("RecipeEditor page", () => {
       const describedBy = publishButton.getAttribute("aria-describedby");
       expect(describedBy).toBeTruthy();
 
-      const describer = document.getElementById(describedBy as string);
+      const describer = document.getElementById(describedBy!);
       expect(describer).not.toBeNull();
       expect(describer).toBeVisible();
       expect(describer?.textContent ?? "").not.toBe("");
@@ -618,15 +617,11 @@ describe("RecipeEditor page", () => {
 
       const publishButton = screen.getByRole("button", { name: /publish/i });
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const checklist = document.getElementById(describedBy as string);
+      const checklist = document.getElementById(describedBy!);
 
       await waitFor(() => {
-        const titleItem = within(checklist as HTMLElement)
-          .getByText("Title")
-          .closest("li");
-        const introItem = within(checklist as HTMLElement)
-          .getByText("Intro")
-          .closest("li");
+        const titleItem = within(checklist!).getByText("Title").closest("li");
+        const introItem = within(checklist!).getByText("Intro").closest("li");
         expect(titleItem).toHaveAttribute("data-done", "true");
         expect(introItem).toHaveAttribute("data-done", "true");
         expect(titleItem?.textContent).toContain("✓");
@@ -634,9 +629,7 @@ describe("RecipeEditor page", () => {
       });
 
       // Still-missing items remain present and unchecked.
-      const coverItem = within(checklist as HTMLElement)
-        .getByText("Cover image")
-        .closest("li");
+      const coverItem = within(checklist!).getByText("Cover image").closest("li");
       expect(coverItem).toHaveAttribute("data-done", "false");
       expect(coverItem?.textContent).not.toContain("✓");
     });
@@ -1160,7 +1153,7 @@ describe("RecipeEditor page", () => {
 
       const describedBy = publishButton.getAttribute("aria-describedby");
       expect(describedBy).toBeTruthy();
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList).not.toBeNull();
       // Cover presence is now signalled by coverImageProcessedAt — absent → "Cover image".
       expect(missingList?.textContent ?? "").toMatch(/cover image/i);
@@ -1180,7 +1173,7 @@ describe("RecipeEditor page", () => {
       expect(publishButton).toBeDisabled();
 
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList?.textContent ?? "").toMatch(/step 1 image still processing/i);
     });
 
@@ -1216,7 +1209,7 @@ describe("RecipeEditor page", () => {
       expect(publishButton).toBeDisabled();
 
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList?.textContent ?? "").toMatch(/step 1 image alt text/i);
     });
 
@@ -1312,7 +1305,7 @@ describe("RecipeEditor page", () => {
       const publishButton = screen.getByRole("button", { name: /^publish$/i });
       expect(publishButton).toBeDisabled();
       const describedBy = publishButton.getAttribute("aria-describedby");
-      const missingList = document.getElementById(describedBy as string);
+      const missingList = document.getElementById(describedBy!);
       expect(missingList?.textContent ?? "").toMatch(/cover image/i);
     });
 

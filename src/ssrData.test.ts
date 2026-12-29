@@ -47,9 +47,9 @@ describe("injectRecipeDataScript", () => {
     const match = result.match(/window\.__RECIPE_DATA__=(.*)<\/script>/);
     expect(match).not.toBeNull();
 
-    const parsed = JSON.parse(match![1]) as RecipeData;
-    expect(parsed.recipe?.id).toBe(mockRecipe.id);
-    expect(parsed.recipe?.title).toBe(mockRecipe.title);
+    const parsed: unknown = JSON.parse(match![1]);
+    expect(parsed).toHaveProperty("recipe.id", mockRecipe.id);
+    expect(parsed).toHaveProperty("recipe.title", mockRecipe.title);
   });
 
   it("neutralizes a </script> sequence inside recipe content so it cannot break out of the inline script tag", () => {
@@ -68,16 +68,16 @@ describe("injectRecipeDataScript", () => {
 
 describe("readRecipeData", () => {
   afterEach(() => {
-    delete (window as unknown as { __RECIPE_DATA__?: unknown }).__RECIPE_DATA__;
+    delete window.__RECIPE_DATA__;
   });
 
   it("returns {} when window.__RECIPE_DATA__ is not set", () => {
-    delete (window as unknown as { __RECIPE_DATA__?: unknown }).__RECIPE_DATA__;
+    delete window.__RECIPE_DATA__;
     expect(readRecipeData()).toEqual({});
   });
 
   it("returns the parsed value when window.__RECIPE_DATA__ is set", () => {
-    (window as unknown as { __RECIPE_DATA__?: unknown }).__RECIPE_DATA__ = {
+    window.__RECIPE_DATA__ = {
       recipe: mockRecipe,
     };
 

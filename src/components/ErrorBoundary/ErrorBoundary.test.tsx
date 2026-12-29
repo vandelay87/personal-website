@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import type { ErrorInfo } from "react";
 import { describe, it, expect, vi } from "vitest";
 
 import ErrorBoundary from "./ErrorBoundary";
@@ -34,7 +35,7 @@ describe("ErrorBoundary", () => {
 
   it("calls onError with the error and errorInfo when a child throws", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const onError = vi.fn();
+    const onError = vi.fn<(error: Error, errorInfo: ErrorInfo) => void>();
 
     render(
       <ErrorBoundary renderFallback={() => <p>fallback</p>} onError={onError}>

@@ -33,7 +33,7 @@ describe("StepList", () => {
   ];
 
   it("renders step rows with text textarea", () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(steps: Step[]) => void>();
     render(
       <StepList
         steps={twoSteps}
@@ -53,7 +53,7 @@ describe("StepList", () => {
   });
 
   it("exposes list/listitem roles for the rendered rows (Safari/VoiceOver list semantics)", () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(steps: Step[]) => void>();
     render(
       <StepList
         steps={twoSteps}
@@ -69,7 +69,7 @@ describe("StepList", () => {
   });
 
   it("step numbers auto-update", () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(steps: Step[]) => void>();
     render(
       <StepList
         steps={twoSteps}
@@ -95,7 +95,7 @@ describe("StepList", () => {
 
     it("appends a step carrying a crypto.randomUUID stepId", async () => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       render(
         <StepList
           steps={twoSteps}
@@ -119,7 +119,7 @@ describe("StepList", () => {
   });
 
   it("remove button removes a row (minimum 1 enforced)", () => {
-    const onChange = vi.fn();
+    const onChange = vi.fn<(steps: Step[]) => void>();
     render(
       <StepList
         steps={[makeStep(STEP_ID_1, 1, "Only step")]}
@@ -136,7 +136,7 @@ describe("StepList", () => {
 
   it("move up/down reorder and renumber steps", async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onChange = vi.fn<(steps: Step[]) => void>();
     render(
       <StepList
         steps={twoSteps}
@@ -162,7 +162,7 @@ describe("StepList", () => {
   // only `order` changes. This guarantees stepId-keyed image URLs survive reorder.
   it("reordering preserves each step's stepId — only order changes", async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onChange = vi.fn<(steps: Step[]) => void>();
     render(
       <StepList
         steps={twoSteps}
@@ -178,7 +178,7 @@ describe("StepList", () => {
     });
     await user.click(moveDownButtons[0]);
 
-    const next = onChange.mock.calls[0][0] as Step[];
+    const next = onChange.mock.calls[0][0];
     // The second step's content is now first, but it carries its original stepId.
     expect(next[0]).toMatchObject({
       stepId: STEP_ID_2,
@@ -221,7 +221,7 @@ describe("StepList", () => {
 
   describe("per-step image upload (when getToken is provided)", () => {
     it("renders an image upload control per step, with no alt-text input until the image is ready", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       render(
         <StepList
           steps={twoSteps}
@@ -247,7 +247,7 @@ describe("StepList", () => {
     });
 
     it("renders the alt-text input per step once each step image is ready", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       const readySteps: Step[] = [
         {
           stepId: STEP_ID_1,
@@ -277,7 +277,7 @@ describe("StepList", () => {
     });
 
     it("does not render the image upload control when getToken is not provided", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       render(
         <StepList
           steps={twoSteps}
@@ -292,7 +292,7 @@ describe("StepList", () => {
     });
 
     it("passes processedAt through to per-step ImageUpload so the correct render branch shows", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       const unreadyStep: Step = {
         stepId: STEP_ID_1,
         order: 1,
@@ -339,7 +339,7 @@ describe("StepList", () => {
 
     it("typing in the alt-text input calls onChange with the updated step, preserving processedAt", async () => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       const step: Step = {
         stepId: STEP_ID_1,
         order: 1,
@@ -404,8 +404,8 @@ describe("StepList", () => {
     const rowFor = (text: string): HTMLElement => {
       const textarea = screen.getByDisplayValue(text);
       const row = textarea.closest(`.${styles.row}`);
-      if (!row) throw new Error(`No row found for step text "${text}"`);
-      return row as HTMLElement;
+      if (!(row instanceof HTMLElement)) throw new Error(`No row found for step text "${text}"`);
+      return row;
     };
 
     it("moves the uploaded preview into the row of the step it belongs to after reorder", async () => {
@@ -480,7 +480,7 @@ describe("StepList", () => {
     });
 
     it("marks the step as carrying an image once the upload completes", async () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       const Wrapper = () => {
         const [steps, setSteps] = useState<Step[]>([makeStep(STEP_ID_1, 1, "Stir")]);
         return (
@@ -504,19 +504,15 @@ describe("StepList", () => {
       });
 
       await waitFor(() => {
-        expect(onChange).toHaveBeenCalledWith([
-          expect.objectContaining({
-            stepId: STEP_ID_1,
-            image: expect.objectContaining({ alt: expect.any(String) }),
-          }),
-        ]);
+        expect(onChange.mock.lastCall?.[0][0].image).toHaveProperty("alt", expect.any(String));
       });
+      expect(onChange.mock.lastCall?.[0][0].stepId).toBe(STEP_ID_1);
     });
   });
 
   describe("accessibility — touch targets", () => {
     it("move up buttons carry the action-button class (44x44px min)", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       render(
         <StepList
           steps={twoSteps}
@@ -534,7 +530,7 @@ describe("StepList", () => {
     });
 
     it("move down buttons carry the action-button class (44x44px min)", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       render(
         <StepList
           steps={twoSteps}
@@ -554,7 +550,7 @@ describe("StepList", () => {
     });
 
     it("remove buttons carry the action-button class (44x44px min)", () => {
-      const onChange = vi.fn();
+      const onChange = vi.fn<(steps: Step[]) => void>();
       render(
         <StepList
           steps={twoSteps}

@@ -119,7 +119,7 @@ describe("ConfirmDialog", () => {
 
     const dialog = screen.getByRole("dialog");
 
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
   it("restores focus to the triggering element after close", async () => {

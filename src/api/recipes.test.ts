@@ -533,8 +533,8 @@ describe("authenticated recipe endpoints", () => {
       };
       await getUploadUrl("token-123", params);
 
-      const body = vi.mocked(fetch).mock.calls[0][1]?.body as string;
-      const parsed = JSON.parse(body);
+      const body = vi.mocked(fetch).mock.calls[0][1]?.body;
+      const parsed: unknown = typeof body === "string" ? JSON.parse(body) : undefined;
       expect(parsed).toEqual({
         recipeId: "r1",
         imageType: "step",
