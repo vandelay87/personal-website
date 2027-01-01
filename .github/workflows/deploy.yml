@@ -3,6 +3,7 @@ name: Deploy Website
 on:
   push:
     branches: [main]
+  workflow_dispatch: # started by the dependabot-merge job
 
 permissions:
   id-token: write
@@ -10,6 +11,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
