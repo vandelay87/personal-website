@@ -1,7 +1,0 @@
-# Formatting-only commits, skipped by git blame (git config blame.ignoreRevsFile .git-blame-ignore-revs)
-
-# style: format the repo with Prettier (#513)
-bfacb84b95364fdfe68f120f601a5744938dffe8
-
-# style: format the repo with Oxfmt
-3d136d49f0fb2b1f45d8ce6fe63f829e53d3e33f
